@@ -12,11 +12,12 @@ import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
 // GUIDE_SLUGS lists every agent the prose names. A name that is renamed in the database
 // updates here automatically. A slug that does not exist renders its raw template, loudly.
-const GUIDE_SLUGS = ['adcreative-ai', 'agent-opus', 'invideo', 'luma-agents', 'lumen5', 'opus-clip', 'vidyard']
+const GUIDE_SLUGS = ['adcreative-ai', 'agent-opus', 'invideo', 'luma-agents', 'lumen5', 'opus-clip', 'superscale', 'vidyard']
 
 // The agents this guide lists, in this order, under the guide's four types.
 // Chosen 2026-11-03. Order is editorial, not a ranking. Free listings are left out.
 // Every plan fact below was read on the vendor page 2026-11-03.
+// Superscale added 2026-11-29 (it makes video ads again; plan facts read on superscale.ai/pricing that day).
 const GUIDE_GROUPS: GuideGroup[] = [
   {
     heading: 'Make a video from a brief',
@@ -31,7 +32,7 @@ const GUIDE_GROUPS: GuideGroup[] = [
   {
     heading: 'Video ads',
     intro: 'Tools built around paid social, with video as one of the ad formats.',
-    slugs: ['adcreative-ai'],
+    slugs: ['adcreative-ai', 'superscale'],
   },
   {
     heading: 'Video for sales and B2B teams',
@@ -84,13 +85,14 @@ const comparisonRows = [
   { slug: 'lumen5', start: 'Free plan, paid plans billed monthly or yearly', ai: 'Plan fee, with yearly limits on AI voice and animation minutes' },
   { slug: 'opus-clip', start: 'Free plan with 60 credits a month', ai: 'Monthly credits. On Pro, unused credits roll over for 2 months on yearly billing and 1 month on monthly billing' },
   { slug: 'adcreative-ai', start: 'Free trial with a card at sign-up, then paid plans', ai: 'Monthly credits. Ad videos, product videos and storytelling ads start on Professional, above the price on its card' },
+  { slug: 'superscale', start: 'Free plan with 3 credits a day, no card', ai: 'Credits from monthly packages, and a video costs 1 credit per 2 seconds' },
   { slug: 'vidyard', start: 'Free plan with 15 AI videos, no card', ai: 'Per seat, with Video Agent as an add-on on paid plans' },
 ]
 
 const faqItems = [
   {
     q: 'What is the best AI video tool for marketing in 2026?',
-    a: 'It depends on what you start with. {{invideo.name}}, {{agent-opus.name}} and {{luma-agents.name}} suit making new video from a brief, {{lumen5.name}} and {{opus-clip.name}} suit turning existing content into video, {{adcreative-ai.name}} suits paid social, and {{vidyard.name}} suits sales teams. Make the same 30-second video in two tools and compare the result and the credits used.',
+    a: 'It depends on what you start with. {{invideo.name}}, {{agent-opus.name}} and {{luma-agents.name}} suit making new video from a brief, {{lumen5.name}} and {{opus-clip.name}} suit turning existing content into video, {{adcreative-ai.name}} and {{superscale.name}} suit paid social, and {{vidyard.name}} suits sales teams. Make the same 30-second video in two tools and compare the result and the credits used.',
   },
   {
     q: 'Do I have to label AI-generated marketing videos?',
@@ -201,7 +203,7 @@ export default async function BestAiVideoMarketingAgentsPage() {
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '2.5rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
-          <strong>Quick recommendation:</strong> To make a new video from a brief, try <A s="invideo" r={refs} />, <A s="agent-opus" r={refs} /> or <A s="luma-agents" r={refs} />. To reuse content you already have, try <A s="lumen5" r={refs} /> or <A s="opus-clip" r={refs} />. For paid social ads, look at <A s="adcreative-ai" r={refs} />.
+          <strong>Quick recommendation:</strong> To make a new video from a brief, try <A s="invideo" r={refs} />, <A s="agent-opus" r={refs} /> or <A s="luma-agents" r={refs} />. To reuse content you already have, try <A s="lumen5" r={refs} /> or <A s="opus-clip" r={refs} />. For paid social ads, look at <A s="adcreative-ai" r={refs} /> or <A s="superscale" r={refs} />.
         </p>
       </div>
 
@@ -263,6 +265,7 @@ export default async function BestAiVideoMarketingAgentsPage() {
             { condition: 'you want to turn blog posts and documents into video', recommendation: <A s="lumen5" r={refs} /> },
             { condition: 'you want short clips from long videos', recommendation: <A s="opus-clip" r={refs} /> },
             { condition: 'you run paid social and want ads at volume', recommendation: <A s="adcreative-ai" r={refs} /> },
+            { condition: 'you want static and video ads made inside Claude, ChatGPT or Grok Bot', recommendation: <A s="superscale" r={refs} /> },
             { condition: 'you want personal video in sales outreach', recommendation: <A s="vidyard" r={refs} /> },
             { condition: 'you want agents for the rest of your marketing', recommendation: <Link href="/resources/guides/best-ai-agents-for-marketing-teams" style={AGENT_LINK_STYLE}>Best AI agents for marketing teams</Link> },
           ].map((row, i) => (
