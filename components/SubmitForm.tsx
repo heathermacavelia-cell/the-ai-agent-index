@@ -180,7 +180,7 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
     <div ref={doneRef} style={{ scrollMarginTop: '6rem', backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '0.875rem', padding: '2.5rem', textAlign: 'center' }}>
       <h2 style={{ fontWeight: 700, fontSize: '1.125rem', color: '#111827', marginBottom: '0.5rem' }}>Submission received!</h2>
       <p style={{ fontSize: '0.875rem', color: '#6B7280', lineHeight: 1.6 }}>
-        Our editorial team will independently research your agent and write the listing. If it qualifies, you&apos;ll get an email when it goes live with a link to claim your listing and access vendor options.
+        If your agent qualifies, the email we send when it goes live includes a link to claim your listing and access vendor options.
       </p>
 
       {(
