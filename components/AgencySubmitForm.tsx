@@ -217,9 +217,8 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
       <div ref={doneRef} style={{ scrollMarginTop: '6rem', textAlign: 'center', padding: '3rem 1.5rem', backgroundColor: '#F0FDF4', borderRadius: '0.75rem', border: '1px solid #A7F3D0' }}>
         <p style={{ fontSize: '1.5rem', fontWeight: 800, color: '#059669', marginBottom: '0.5rem' }}>Submission received!</p>
         <p style={{ fontSize: '1rem', color: '#065F46', lineHeight: 1.6, marginBottom: '1rem' }}>
-          {(freeWaitWeeks
-                ? 'Your free listing is estimated to go live in ' + waitText(freeWaitWeeks) + '. We publish free agency listings oldest first and will reach out if we need any additional details. This is an estimate, not a promise, and it is often sooner.'
-                : 'Your free listing is in our queue. We publish free agency listings oldest first and will reach out if we need any additional details.')}
+          {/* 2026-12-01 (Heather): no week count, same as the agent form. */}
+          Your free listing is saved. We publish free agency listings every week, oldest first, and will reach out if we need any additional details.
         </p>
         {interestedInAds && (
           <p style={{ fontSize: '0.875rem', color: '#065F46' }}>
@@ -386,7 +385,7 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
         <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1rem' }}>Listing Type</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           {([
-            { id: 'self' as AgencyTier, title: 'Free listing', text: 'Listed in the directory after we check the basics. ' + (freeWaitWeeks ? 'Estimated live in ' + waitText(freeWaitWeeks) + ' (current free queue, oldest first).' : 'We publish free listings oldest first.') + ' The link to your site is marked as unreviewed (rel="ugc") until our editors have reviewed your listing.' },
+            { id: 'self' as AgencyTier, title: 'Free listing', text: 'Listed in the directory after we check the basics. We publish free listings every week, oldest first. The link to your site is marked as unreviewed (rel="ugc").' },
             { id: 'review' as AgencyTier, title: 'Independently Reviewed: ' + AGENCY_REVIEW_PRICE + ' one-time', text: 'A full editorial review of your agency against your live site, the Independently Reviewed badge, placement above free listings, and your own logo on your card and listing page. Live within ' + AGENCY_REVIEW_TIMELINE + ' of payment.' },
           ]).map(opt => {
             const active = selectedTier === opt.id

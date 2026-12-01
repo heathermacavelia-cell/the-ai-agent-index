@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
       // Say so, as a fact that applies to every listing the same way. It is never sold as "a dofollow link".
       const linkLine = agent.last_verified_at
         ? ''
-        : `Until we audit your listing, the link to your site is marked as unreviewed (rel="ugc"), because its details are still as you supplied them. That applies to every listing we have not yet audited, free or paid, and it comes off when we audit yours. `
+        : `The link to your site is marked as unreviewed (rel="ugc"), because your listing shows the details as you sent them. That applies to every listing we have not audited, free or paid. `
 
       // Ladder ruled 2026-09-25: $39 once, then Featured Listing, then Comparison
       // Placement and Own the Category. Prices come from lib/vendorPlans.

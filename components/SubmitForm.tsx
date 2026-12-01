@@ -366,7 +366,7 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
                     <p style={{ margin: 0, fontSize: '0.8125rem', color: '#4B5563', lineHeight: 1.5 }}>
                       {tier.summary}{' '}
                       {tier.id === 'self'
-                        ? 'The link to your site stays marked as unreviewed until we audit it.'
+                        ? 'The link to your site is marked as unreviewed (rel="ugc").'
                         : tier.id === 'managed' ? 'Live in ' + tier.timeline + ', then re-checked every 14 days.' : 'Live in ' + tier.timeline + '.'}
                       {tier.id === 'managed' && (
                         <>{' '}<a href={FEATURED_EXAMPLE_REPORT} target="_blank" rel="noopener" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>See an example report</a> (opens in a new tab).</>

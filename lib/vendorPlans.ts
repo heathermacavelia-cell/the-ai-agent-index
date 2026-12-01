@@ -193,7 +193,7 @@ export const TIERS: Tier[] = [
       'A lighter check of the basics, and your listing says so',
       'The fields a reader needs: what it does, who it is for, category and pricing',
       'Published in our weekly batches, oldest first, and we email you the day it goes live',
-      'The link to your site is marked as unreviewed (rel="ugc") until we audit your listing',
+      'The link to your site is marked as unreviewed (rel="ugc")',
       'Open to community reviews',
     ],
   },
