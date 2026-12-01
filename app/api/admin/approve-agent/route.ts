@@ -103,7 +103,9 @@ export async function POST(req: NextRequest) {
 
       const reviewsLine = rated
         ? `Verified user reviews show on your listing, and once you have five they are folded into the rating buyers see.`
-        : `Your listing is not rated yet. We have recorded what you publish and have not audited it, so there is no editorial score for reviews to move. Reviews show on your page as community reviews, kept separate from any editorial score, and they are part of what earns a rating when the listing is audited.`
+        // 2026-12-01 (Heather): warmer. Still no promise that reviews move a score
+        // this row does not have yet.
+        : `Reviews from your customers show right on your listing, as community reviews.`
 
       // Option B, ruled 2026-09-24e: an unaudited listing's link to the vendor carries rel="ugc".
       // Say so, as a fact that applies to every listing the same way. It is never sold as "a dofollow link".
