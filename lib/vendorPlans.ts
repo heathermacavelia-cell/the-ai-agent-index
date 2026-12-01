@@ -204,12 +204,16 @@ export const TIERS: Tier[] = [
     cadence: 'one-time',
     timeline: '3 business days',
     checkout: EDITORIAL_REVIEW_PAYMENT_LINK,
-    summary: 'A full editorial audit against your live public sources.',
+    summary: 'A full editorial audit, checked against your own site.',
+    // 2026-12-01 (Heather): written positively. The old "Checked once. There is no
+    // scheduled re-check..." point was there to steer buyers to Featured, which is
+    // no longer offered on /submit. Re-checks are sold in the live-listing email.
     points: [
-      'A full editorial audit of pricing, features, integrations, security and MCP, checked against your live sources',
-      'The structured data AI systems read: agent type, workflows, languages, deployment, contract and data-training terms, MCP role',
-      'An audited badge with the date we checked it, and your own tracking link on the Visit buttons',
-      'Checked once. There is no scheduled re-check, so when your product changes, your listing waits for our next pass',
+      'A full audit of your pricing, features, integrations, security and MCP, checked against your own site',
+      'Live within 3 business days',
+      'An audited badge with the date we checked it, and the vendor pages we checked listed on your listing',
+      'The structured data AI assistants read: agent type, workflows, languages, deployment, contract and data-training terms, MCP role',
+      'Your own tracking link on the Visit buttons',
       'Paid up front and refunded in full if your agent does not qualify',
     ],
   },

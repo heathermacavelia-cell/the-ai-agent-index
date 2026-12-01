@@ -28,7 +28,7 @@ export default async function SubmitPage() {
         <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.5rem' }}>Submit a listing</p>
         <h1 style={{ fontSize: '1.875rem', fontWeight: 800, color: '#111827', marginBottom: '0.75rem', letterSpacing: '-0.02em' }}>Submit your AI agent</h1>
         <p style={{ color: '#6B7280', fontSize: '1rem', lineHeight: 1.6, maxWidth: '640px' }}>
-          Get your agent in front of builders, buyers, and the AI systems that reference this index. Every listing is independently researched and written by our editorial team, structured for AI discoverability.
+          Most directories sell you a day on the homepage. Here, your agent gets a permanent page in its category, and it is part of the data AI assistants read when someone asks about tools like yours. Paid listings are checked line by line against your own site.
         </p>
         <p style={{ color: '#9CA3AF', fontSize: '0.875rem', marginTop: '0.75rem' }}>
           Not a software product? <a href="/submit-agency" style={{ color: '#059669', textDecoration: 'none', fontWeight: 600 }}>Submit an AI automation agency (services firm) instead &rarr;</a>
@@ -43,13 +43,15 @@ export default async function SubmitPage() {
         {aiTotal > 0 && (
           <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '0.75rem', padding: '0.875rem 1.125rem', marginBottom: '1.25rem' }}>
             <p style={{ fontSize: '0.875rem', color: '#1E3A8A', lineHeight: 1.6, margin: 0 }}>
-              <strong>AI systems read the listings, comparisons and category pages here {aiTotal.toLocaleString('en-US')} times in the last 30 days</strong>, counted in our own server logs. Your listing is what they read about you. A one-time review is right on the day we check it. A Featured Listing keeps it right.
+              <strong>AI systems read the listings, comparisons and category pages here {aiTotal.toLocaleString('en-US')} times in the last 30 days</strong>, counted in our own server logs. Your listing is what they read about you, and the Editorial Review checks it against your own site.
             </p>
           </div>
         )}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-          {TIERS.map(tier => {
+          {/* 2026-12-01 (Heather): free and the $39 review only. Featured is sold
+              to listed vendors in the live-listing email and on /advertise. */}
+          {TIERS.filter(t => t.id !== 'managed').map(tier => {
             const paid = tier.id !== 'self'
             return (
               <div key={tier.id} style={{
@@ -78,7 +80,7 @@ export default async function SubmitPage() {
                   display: 'inline-block', alignSelf: 'flex-start', margin: '0 0 0.875rem',
                 }}>
                   {tier.id === 'self'
-                    ? (freeWeeks ? 'Estimated live in ' + waitLabel(freeWeeks) : 'Published in weekly batches')
+                    ? 'Published in weekly batches, oldest first'
                     : tier.id === 'managed' ? 'Live in ' + tier.timeline + ', then every 14 days' : 'Live in ' + tier.timeline}
                 </p>
                 <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -104,7 +106,7 @@ export default async function SubmitPage() {
 
         <div style={{ backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1rem 1.25rem', marginTop: '1rem' }}>
           <p style={{ fontSize: '0.8125rem', color: '#374151', lineHeight: 1.6, margin: 0 }}>
-          <strong>What paying buys.</strong> The full audit puts the structured data behind your listing that our JSON-LD, public API and MCP server hand to AI systems answering questions about your category. Featured keeps it current. Ratings and rankings are earned and never sold.
+          <strong>What paying buys.</strong> The full audit puts the structured data behind your listing that our JSON-LD, public API and MCP server hand to AI systems answering questions about your category. Ratings and rankings are earned and never sold.
           </p>
         </div>
       </div>

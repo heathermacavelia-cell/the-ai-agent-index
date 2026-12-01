@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { randomBytes } from 'crypto'
 import { isCompanyDomainMatch } from '@/lib/vendorDomain'
-import { getPlacement, getTier, EDITORIAL_REVIEW_PAYMENT_LINK, CATEGORY_SPONSORS, TRAFFIC_PERIOD } from '@/lib/vendorPlans'
+import { getPlacement, getTier, EDITORIAL_REVIEW_PAYMENT_LINK, FEATURED_PAYMENT_LINK, FEATURED_EXAMPLE_REPORT, CATEGORY_SPONSORS, TRAFFIC_PERIOD } from '@/lib/vendorPlans'
 
 export async function POST(req: NextRequest) {
   const pass = req.headers.get('x-admin-password')
@@ -145,30 +145,77 @@ Traffic and prices for every category: ${site}/advertise#availability
           </div>`
         : ''
 
+      // 2026-12-01 (Heather): the live email is where Featured is sold now that it
+      // is off /submit. The case for re-checks is a real number from our own
+      // changelog: vendor changes we LOGGED in the last 30 days (a floor, so the
+      // copy says "we logged"). Category figure when it is 10 or more, otherwise
+      // the whole catalog. If the query fails the sentence is simply left out.
+      let changeLine = ''
+      try {
+        const since = new Date(Date.now() - 30 * 86400000).toISOString()
+        const skip = '(new_listing,new_agent,verified,rating,rating_change,g2_update)'
+        const { data: catRows } = await supabase.from('agents').select('slug').eq('is_active', true).eq('primary_category', agent.primary_category)
+        const slugs = (catRows ?? []).map((r: { slug: string }) => r.slug)
+        const count = (rows: { agent_slug: string | null }[] | null) => ({ n: (rows ?? []).length, m: new Set((rows ?? []).map(r => r.agent_slug)).size })
+        let stat = { n: 0, m: 0 }
+        if (slugs.length) {
+          const { data } = await supabase.from('changelog').select('agent_slug').gte('published_at', since).not('change_type', 'in', skip).in('agent_slug', slugs)
+          stat = count(data)
+        }
+        const catLabel = CATEGORY_SPONSORS.find(c => c.slug === agent.primary_category)?.label
+        if (stat.n >= 10 && catLabel) {
+          changeLine = `In the last 30 days we logged ${stat.n} pricing and feature changes across ${stat.m} ${catLabel} agents on the index.`
+        } else {
+          const { data } = await supabase.from('changelog').select('agent_slug').gte('published_at', since).not('change_type', 'in', skip)
+          const all = count(data)
+          if (all.n >= 10) changeLine = `In the last 30 days we logged ${all.n} pricing and feature changes across ${all.m} agents on the index.`
+        }
+      } catch (statErr) {
+        console.error('Live email change count failed:', statErr)
+      }
+      const checkedOn = agent.last_verified_at
+        ? ' on ' + new Date(agent.last_verified_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Toronto' })
+        : ''
+      const reportWhat = `what we checked and changed, how often AI assistants read your pages, how often Google AI Overviews and AI Mode linked to you, and the questions Microsoft Copilot answered from your listing`
+
       const upgradeText =
         tier === 'managed' || tier === 'legacy'
           ? `Your listing is audited and kept current, so accuracy is handled. What it does not do is put you in front of buyers who are looking at someone else. Comparison Placement (${comparisonP.price} a month) puts you on the comparison and alternatives pages where buyers decide, and Own the Category (${categoryP.price} a month, one per category) puts you at the top of your category page and on every competitor listing in it:
 ${site}/advertise#placements`
           : tier === 'review'
-            ? `Your badge carries the date we checked your listing, and that date is the part that ages. Featured Listing is ${featuredP.price} a month: we re-audit your listing every 14 days and send you a report of what we checked and changed and how AI systems are reading your listing, and it adds a spot in the homepage Featured section and a branded banner on your own page:
-${site}/advertise#placements`
-            : `${linkLine}Free listings stay free. An Editorial Review is ${reviewPrice} once and audits your listing within 3 business days, and what it buys is the structured data underneath your page: agent type, supported workflows and languages, deployment methods, contract and data-training terms, MCP role, and the identity links that tell an AI system your pages are all one product. Most of it never appears on the page a person reads. It is what our JSON-LD, our public API and our MCP server hand to the systems answering questions about your category:
+            ? `We checked ${agent.name} against your own site${checkedOn}. AI products change fast. ${changeLine ? changeLine + ' ' : ''}Buyers and AI assistants read whatever your page says today.
+
+Featured Listing (${featuredP.price} a month) re-checks your listing every 14 days and sends you a report after each check: ${reportWhat}. It also adds a homepage Featured spot and a banner on your own page. Use the name ${agent.name} at checkout so we can match it:
+${FEATURED_PAYMENT_LINK}
+See an example report: ${site}${FEATURED_EXAMPLE_REPORT}`
+            : `${linkLine}Your listing is live as you sent it to us. Two ways to make it more:
+
+Editorial Review, ${reviewPrice} once. We check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read:
 ${EDITORIAL_REVIEW_PAYMENT_LINK}
 
-If you want buyers to see you first, Featured Listing is ${featuredP.price} a month and includes that audit, a re-audit every 14 days, a homepage spot and a branded banner on your own listing:
-${site}/advertise#placements`
+Featured Listing, ${featuredP.price} a month. The same audit, repeated every 14 days, with a report to you after each check: ${reportWhat}. ${changeLine ? changeLine + ' A listing that was right last month can be wrong now.' : ''}
+See an example report: ${site}${FEATURED_EXAMPLE_REPORT}
+${FEATURED_PAYMENT_LINK}`
 
+      const btn = (href: string, label: string) => `<a href="${href}" style="display:inline-block;background:#2563EB;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px">${label}</a>`
       const upgradeHtml =
         tier === 'managed' || tier === 'legacy'
           ? `<p>Your listing is audited and kept current, so accuracy is handled. What it does not do is put you in front of buyers who are looking at someone else. <strong>Comparison Placement (${comparisonP.price} a month)</strong> puts you on the comparison and alternatives pages where buyers decide, and <strong>Own the Category (${categoryP.price} a month, one per category)</strong> puts you at the top of your category page and on every competitor listing in it.<br/>
             <a href="${site}/advertise#placements" style="color:#2563EB">See the placements</a></p>`
           : tier === 'review'
-            ? `<p>Your badge carries the date we checked your listing, and that date is the part that ages. <strong>Featured Listing is ${featuredP.price} a month</strong>: we re-audit your listing every 14 days and send you a report of what we checked and changed and how AI systems are reading your listing, and it adds a spot in the homepage Featured section and a branded banner on your own page.<br/>
-            <a href="${site}/advertise#placements" style="color:#2563EB">See what it includes</a></p>`
-            : `<p>${linkLine}Free listings stay free. <strong>An Editorial Review is ${reviewPrice} once</strong> and audits your listing within 3 business days, and what it buys is the structured data underneath your page: agent type, supported workflows and languages, deployment methods, contract and data-training terms, MCP role, and the identity links that tell an AI system your pages are all one product. Most of it never appears on the page a person reads. It is what our JSON-LD, our public API and our MCP server hand to the systems answering questions about your category.<br/>
-            <a href="${EDITORIAL_REVIEW_PAYMENT_LINK}" style="color:#2563EB">Get an Editorial Review</a></p>
-            <p>If you want buyers to see you first, <strong>Featured Listing is ${featuredP.price} a month</strong> and includes that audit, a re-audit every 14 days, a homepage spot and a branded banner on your own listing.<br/>
-            <a href="${site}/advertise#placements" style="color:#2563EB">See the placements</a></p>`
+            ? `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px 20px;margin:20px 0">
+            <p style="margin:0 0 10px">We checked <strong>${agent.name}</strong> against your own site${checkedOn}. AI products change fast. ${changeLine ? changeLine + ' ' : ''}Buyers and AI assistants read whatever your page says today.</p>
+            <p style="margin:0 0 12px"><strong>Featured Listing (${featuredP.price} a month)</strong> re-checks your listing every 14 days and sends you a report after each check: ${reportWhat}. It also adds a homepage Featured spot and a banner on your own page.</p>
+            <p style="margin:0">${btn(FEATURED_PAYMENT_LINK, 'Keep ' + agent.name + ' current: ' + featuredP.price + '/month')}</p>
+            <p style="margin:10px 0 0;font-size:13px;color:#6B7280"><a href="${site}${FEATURED_EXAMPLE_REPORT}" style="color:#2563EB">See an example report</a> &middot; Use the name ${agent.name} at checkout so we can match it.</p>
+          </div>`
+            : `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px 20px;margin:20px 0">
+            <p style="margin:0 0 10px">${linkLine}Your listing is live as you sent it to us. Two ways to make it more:</p>
+            <p style="margin:0 0 10px"><strong>Editorial Review, ${reviewPrice} once.</strong> We check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read.<br/>
+            ${btn(EDITORIAL_REVIEW_PAYMENT_LINK, 'Get the review: ' + reviewPrice)}</p>
+            <p style="margin:0"><strong>Featured Listing, ${featuredP.price} a month.</strong> The same audit, repeated every 14 days, with a report to you after each check: ${reportWhat}. ${changeLine ? changeLine + ' A listing that was right last month can be wrong now.' : ''}<br/>
+            <a href="${site}${FEATURED_EXAMPLE_REPORT}" style="color:#2563EB">See an example report</a> &middot; <a href="${FEATURED_PAYMENT_LINK}" style="color:#2563EB">Get Featured</a></p>
+          </div>`
 
       const manageText = domainMatch
         ? `3. Manage your listing. Your vendor dashboard has logo upload and listing updates:
@@ -192,7 +239,7 @@ Automatic access requires an email address at your company domain, so a claim fr
 ${agent.name} has been approved and is now live on The AI Agent Index:
 ${listingUrl}
 
-Three things you can do right now:
+${tier === 'managed' || tier === 'legacy' ? '' : upgradeText + '\n\n'}Three things you can do right now:
 
 1. Grab your badges. Your listing has earned embeddable badges for your own site. They are free, update automatically, and link buyers back to your listing:
 ${badgesUrl}
@@ -203,7 +250,7 @@ How scoring works: ${site}/methodology#s4
 
 ${manageText}
 
-${catText}${upgradeText}
+${catText}${tier === 'managed' || tier === 'legacy' ? upgradeText : ''}
 
 Ratings and rankings are the one thing money never touches. Those are earned, and we do not sell them.
 
@@ -222,6 +269,7 @@ The AI Agent Index`
             <p>Hi,</p>
             <p><strong>${agent.name}</strong> has been approved and is now live on The AI Agent Index:</p>
             <p><a href="${listingUrl}" style="color:#2563EB">${listingUrl.replace('https://', '')}</a></p>
+            ${tier === 'managed' || tier === 'legacy' ? '' : upgradeHtml}
             <p style="margin-top:20px"><strong>Three things you can do right now:</strong></p>
             <p><strong>1. Grab your badges.</strong> Your listing has earned embeddable badges for your own site. They are free, update automatically, and link buyers back to your listing.<br/>
             <a href="${badgesUrl}" style="color:#2563EB">Get your embed codes</a></p>
@@ -230,7 +278,7 @@ The AI Agent Index`
             <a href="${site}/methodology#s4" style="color:#6B7280;font-size:13px">How scoring works</a></p>
             ${manageHtml}
             ${catHtml}
-            ${upgradeHtml}
+            ${tier === 'managed' || tier === 'legacy' ? upgradeHtml : ''}
             <p style="font-size:13px;color:#6B7280">Ratings and rankings are the one thing money never touches. Those are earned, and we do not sell them.</p>
             <p>Questions? Just reply to this email.</p>
             <p>Heather<br/>The AI Agent Index</p>

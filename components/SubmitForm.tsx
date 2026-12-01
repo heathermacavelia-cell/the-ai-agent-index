@@ -73,7 +73,7 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
     mcp_claim: '', mcp_docs_url: '', notes: '',
     submitter_email: '',
   })
-  const [selectedTier, setSelectedTier] = useState<TierId>('managed')
+  const [selectedTier, setSelectedTier] = useState<TierId>('review')
   const [interestedInAds, setInterestedInAds] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -139,7 +139,7 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
         Pay {chosen.price} to start your {chosen.name}
       </h2>
       <p style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.6, margin: '0 0 1.25rem' }}>
-        Your details for <strong>{form.name.trim()}</strong> are saved. Your {chosen.timeline} clock starts once payment clears.
+        Your details for <strong>{form.name.trim()}</strong> are saved. Your {chosen.timeline} clock starts once payment clears. Changed your mind? You do not need to do anything. Without a payment, your listing moves to the free queue.
       </p>
       {chosen.checkout ? (
         <>
@@ -185,33 +185,27 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
 
       {(
         <div style={{ textAlign: 'left', marginTop: '1.25rem' }}>
+          {/* 2026-12-01 (Heather): warm, no week count, one $39 offer. Matches the
+              2026-11-25 queue email that drew better replies. */}
           <div style={{ backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.125rem 1.25rem' }}>
             <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: '0 0 0.25rem' }}>
-              {waitWeeks
-                ? <>Estimated to go live in <strong style={{ fontSize: '1.125rem', fontWeight: 800 }}>{waitText(waitWeeks)}</strong></>
-                : 'Your free listing is in our queue'}
+              Thanks, {form.name.trim()} is saved.
             </p>
             <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>
-              We publish free listings in weekly batches, oldest first, and email you when yours is live. This is an estimate, not a promise, and it is often sooner.
+              We publish free listings every week, oldest first, and we will email you the day yours goes live.
             </p>
           </div>
           <div style={{ backgroundColor: '#0B1220', borderRadius: '0.75rem', padding: '1.25rem', marginTop: '0.875rem', color: 'white' }}>
-            <p style={{ fontSize: '1rem', fontWeight: 800, margin: '0 0 0.375rem' }}>Want to skip the queue, and stay current?</p>
+            <p style={{ fontSize: '1rem', fontWeight: 800, margin: '0 0 0.375rem' }}>Rather not wait?</p>
             <p style={{ fontSize: '0.8125rem', color: '#D1D5DB', lineHeight: 1.6, margin: '0 0 0.875rem' }}>
-              Your details are saved. A Featured Listing is {getTier('managed').price} {getTier('managed').cadence}: your listing goes live within {getTier('managed').timeline}, fully audited, then re-checked every 14 days with a report to you each time, so what buyers and AI assistants read about you stays current. Use the same agent name at checkout so we can match it to this submission.
+              The {getTier('review').price} Editorial Review gets you live within {getTier('review').timeline}, fully checked against your own site. When Stripe asks for your agent name, enter <strong style={{ color: 'white' }}>{form.name.trim()}</strong> so we can match it to this submission.
             </p>
-            <a href={getTier('managed').checkout} target="_blank" rel="noopener noreferrer"
+            <a href={getTier('review').checkout} target="_blank" rel="noopener noreferrer"
               style={{ display: 'inline-block', fontSize: '0.875rem', color: 'white', backgroundColor: '#2563EB', fontWeight: 700, textDecoration: 'none', padding: '0.625rem 1.125rem', borderRadius: '0.5rem' }}>
-              Get Featured for {getTier('managed').price} {getTier('managed').cadence} &rarr;
+              Get the review: {getTier('review').price} &rarr;
             </a>
-            {getTier('managed').annualCheckout && (
-              <a href={getTier('managed').annualCheckout} target="_blank" rel="noopener noreferrer"
-                style={{ display: 'inline-block', marginLeft: '0.625rem', fontSize: '0.875rem', color: '#93C5FD', fontWeight: 700, textDecoration: 'none', padding: '0.625rem 0.25rem' }}>
-                or {getTier('managed').annualPrice} a year &rarr;
-              </a>
-            )}
             <p style={{ fontSize: '0.75rem', color: '#9CA3AF', lineHeight: 1.5, margin: '0.75rem 0 0' }}>
-              Or a one-time <a href={getTier('review').checkout} target="_blank" rel="noopener noreferrer" style={{ color: '#93C5FD' }}>Editorial Review for {getTier('review').price}</a>, live within {getTier('review').timeline}. Both are refunded in full if your agent does not qualify. Happy to wait? You do not need to do anything.
+              Refunded in full if your agent does not qualify. Happy to wait? You do not need to do anything.
             </p>
           </div>
         </div>
@@ -345,12 +339,12 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
             if (!label || n < 100) return null
             return (
               <p style={{ margin: '0.5rem 0 0', fontSize: '0.8125rem', color: '#1E3A8A', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '0.5rem', padding: '0.625rem 0.75rem', lineHeight: 1.55 }}>
-                AI systems read {label} agent pages here <strong>{n.toLocaleString('en-US')} times in the last 30 days</strong>. Featured is the only option that keeps what they read about you current.
+                AI systems read {label} agent pages here <strong>{n.toLocaleString('en-US')} times in the last 30 days</strong>. The Editorial Review checks what they read about you against your own site.
               </p>
             )
           })()}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', marginTop: '0.5rem' }}>
-            {TIERS.map(tier => {
+            {TIERS.filter(t => t.id !== 'managed').map(tier => {
               const active = selectedTier === tier.id
               return (
                 <label key={tier.id} style={{
@@ -373,7 +367,7 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
                       {tier.summary}{' '}
                       {tier.id === 'self'
                         ? 'The link to your site stays marked as unreviewed until we audit it.'
-                        : tier.id === 'managed' ? 'Live in ' + tier.timeline + ', then re-checked every 14 days.' : 'Live in ' + tier.timeline + ', checked once.'}
+                        : tier.id === 'managed' ? 'Live in ' + tier.timeline + ', then re-checked every 14 days.' : 'Live in ' + tier.timeline + '.'}
                       {tier.id === 'managed' && (
                         <>{' '}<a href={FEATURED_EXAMPLE_REPORT} target="_blank" rel="noopener" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>See an example report</a> (opens in a new tab).</>
                       )}
@@ -386,12 +380,9 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
                     <p style={{ margin: 0, fontSize: '0.6875rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Goes live in</p>
                     <p style={{ margin: '0.125rem 0 0', fontSize: '1.125rem', fontWeight: 800, letterSpacing: '-0.01em', color: tier.id === 'self' ? '#111827' : '#1D4ED8' }}>
                       {tier.id === 'self'
-                        ? (freeWaitWeeks ? waitText(freeWaitWeeks).replace('about', 'About') : 'Weekly batches')
+                        ? 'Weekly batches'
                         : tier.timeline.replace(/^./, c => c.toUpperCase())}
                     </p>
-                    {tier.id === 'self' && freeWaitWeeks && (
-                      <p style={{ margin: '0.125rem 0 0', fontSize: '0.75rem', color: '#6B7280' }}>current free queue</p>
-                    )}
                   </div>
                   </div>
                 </label>
@@ -424,7 +415,7 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
         </div>
 
         <p style={{ fontSize: '0.75rem', color: '#9CA3AF', lineHeight: 1.6, margin: 0 }}>
-        A free listing is always available, and every listing is researched and written by our editorial team. Paying buys the full audit, the structured data behind it, and the speed. It does not buy a rating or a ranking. Those are earned.
+        A free listing is always available. Paying buys the full audit against your own site, the structured data behind it, and the speed. It does not buy a rating or a ranking. Those are earned.
         </p>
 
         {error && (

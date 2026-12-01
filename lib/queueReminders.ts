@@ -67,12 +67,14 @@ export function buildReminder(args: {
 
   if (type === 'unpaid') {
     return {
-      subject: 'Your $39 review for ' + args.name,
+      // 2026-12-01 (Heather): $39 is now pre-selected on /submit, so this goes to
+      // people who may never have meant to choose it. Saved first, offer second.
+      subject: args.name + ' is saved',
       html: shell(
         para('Hi,') +
-        para('You picked the $39 ' + review + ' for ' + n + ", but I can't find a payment for it yet. If checkout didn't finish, you can pay here:") +
+        para('Thanks for submitting ' + n + ". It's saved. If you'd like the $39 " + review + ', you can finish checkout here and be live within 3 business days:') +
         button(pay, 'Pay $39') +
-        para("If you've already paid, thank you, and please ignore this. If you'd rather list for free, you don't need to do anything. It will move to the free queue in a week."),
+        para("If you've already paid, thank you, and please ignore this. If you'd rather list for free, there's nothing to do. It moves to the free queue in a week and I'll email you the day it goes live."),
         unsub
       ),
     }
