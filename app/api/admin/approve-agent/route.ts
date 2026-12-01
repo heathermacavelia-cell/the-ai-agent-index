@@ -188,14 +188,14 @@ ${site}/advertise#placements`
 Featured Listing (${featuredP.price} a month) re-checks your listing every 14 days and sends you a report after each check: ${reportWhat}. It also adds a homepage Featured spot and a banner on your own page. Use the name ${agent.name} at checkout so we can match it:
 ${FEATURED_PAYMENT_LINK}
 See an example report: ${site}${FEATURED_EXAMPLE_REPORT}`
-            : `${linkLine}Your listing is live as you sent it to us. Two ways to make it more:
+            : `Your listing is live as you sent it to us. Two ways to make it more:
 
 Editorial Review, ${reviewPrice} once. We check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read:
 ${EDITORIAL_REVIEW_PAYMENT_LINK}
 
 Featured Listing, ${featuredP.price} a month. The same audit, repeated every 14 days, with a report to you after each check: ${reportWhat}. ${changeLine ? changeLine + ' A listing that was right last month can be wrong now.' : ''}
 See an example report: ${site}${FEATURED_EXAMPLE_REPORT}
-${FEATURED_PAYMENT_LINK}`
+${FEATURED_PAYMENT_LINK}${linkLine ? '\n\n' + linkLine.trim() : ''}`
 
       const btn = (href: string, label: string) => `<a href="${href}" style="display:inline-block;background:#2563EB;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px">${label}</a>`
       const upgradeHtml =
@@ -210,11 +210,12 @@ ${FEATURED_PAYMENT_LINK}`
             <p style="margin:10px 0 0;font-size:13px;color:#6B7280"><a href="${site}${FEATURED_EXAMPLE_REPORT}" style="color:#2563EB">See an example report</a> &middot; Use the name ${agent.name} at checkout so we can match it.</p>
           </div>`
             : `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px 20px;margin:20px 0">
-            <p style="margin:0 0 10px">${linkLine}Your listing is live as you sent it to us. Two ways to make it more:</p>
+            <p style="margin:0 0 10px">Your listing is live as you sent it to us. Two ways to make it more:</p>
             <p style="margin:0 0 10px"><strong>Editorial Review, ${reviewPrice} once.</strong> We check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read.<br/>
             ${btn(EDITORIAL_REVIEW_PAYMENT_LINK, 'Get the review: ' + reviewPrice)}</p>
             <p style="margin:0"><strong>Featured Listing, ${featuredP.price} a month.</strong> The same audit, repeated every 14 days, with a report to you after each check: ${reportWhat}. ${changeLine ? changeLine + ' A listing that was right last month can be wrong now.' : ''}<br/>
             <a href="${site}${FEATURED_EXAMPLE_REPORT}" style="color:#2563EB">See an example report</a> &middot; <a href="${FEATURED_PAYMENT_LINK}" style="color:#2563EB">Get Featured</a></p>
+            ${linkLine ? `<p style="margin:12px 0 0;font-size:12px;color:#6B7280">${linkLine.trim()}</p>` : ''}
           </div>`
 
       const manageText = domainMatch
