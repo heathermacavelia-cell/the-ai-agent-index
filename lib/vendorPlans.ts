@@ -192,7 +192,7 @@ export const TIERS: Tier[] = [
     points: [
       'A lighter check of the basics, and your listing says so',
       'The fields a reader needs: what it does, who it is for, category and pricing',
-      'Published in our weekly batches, oldest first. We show the current estimated wait before you submit',
+      'Published in our weekly batches, oldest first, and we email you the day it goes live',
       'The link to your site is marked as unreviewed (rel="ugc") until we audit your listing',
       'Open to community reviews',
     ],
@@ -210,7 +210,6 @@ export const TIERS: Tier[] = [
     // no longer offered on /submit. Re-checks are sold in the live-listing email.
     points: [
       'A full audit of your pricing, features, integrations, security and MCP, checked against your own site',
-      'Live within 3 business days',
       'An audited badge with the date we checked it, and the vendor pages we checked listed on your listing',
       'The structured data AI assistants read: agent type, workflows, languages, deployment, contract and data-training terms, MCP role',
       'Your own tracking link on the Visit buttons',
