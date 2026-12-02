@@ -30,6 +30,12 @@ export default async function NewsletterPage() {
 
       <div style={{ marginTop: '3rem' }}>
         <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>Issues</p>
+        <a href="/resources/newsletter/2026-12-02" style={{ display: 'block', textDecoration: 'none', border: '1px solid #E5E7EB', borderRadius: '10px', padding: '1.25rem 1.5rem', transition: 'border-color 0.15s', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '0.8125rem', color: '#6B7280', marginBottom: '0.375rem' }}>Issue #10 &middot; December 2, 2026</div>
+          <div style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', lineHeight: 1.35, marginBottom: '0.5rem' }}>AI agent use moved into the price you already pay</div>
+          <div style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.55 }}>Zendesk, HubSpot and Tidio folded AI agent use into existing plans, Zendesk opened a seatless outcome-priced plan, ChatterMate and Reply.io repriced, and GPT-6.2 and three Gemini 4 models shipped.</div>
+          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#2563EB', marginTop: '0.75rem' }}>Read issue #10 &rarr;</div>
+        </a>
         <a href="/resources/newsletter/2026-11-18" style={{ display: 'block', textDecoration: 'none', border: '1px solid #E5E7EB', borderRadius: '10px', padding: '1.25rem 1.5rem', transition: 'border-color 0.15s', marginBottom: '1rem' }}>
           <div style={{ fontSize: '0.8125rem', color: '#6B7280', marginBottom: '0.375rem' }}>Issue #9 &middot; November 18, 2026</div>
           <div style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', lineHeight: 1.35, marginBottom: '0.5rem' }}>AiSDR, Snyk and Adapt moved to pay-as-you-go pricing</div>
