@@ -11,6 +11,8 @@ interface Match {
   reason: string
   fit_score: number
   pricing_model: string
+  price_label?: string | null
+  rating_label?: string | null
   primary_category?: string
   website_url?: string | null
   favicon_domain?: string | null
@@ -21,7 +23,7 @@ interface Group {
   agents: Match[]
 }
 
-type QueryType = 'specific' | 'category' | 'comparison' | 'multi_domain' | 'no_match'
+type QueryType = 'specific' | 'category' | 'comparison' | 'multi_domain' | 'no_match' | 'lookup' | 'not_listed'
 
 interface MatchResponse {
   query_type: QueryType
@@ -174,7 +176,7 @@ function FindClientInner() {
       <div key={match.slug} style={{ background: '#fff', border: isFirstOverall ? '2px solid #2563eb' : '1px solid #e5e7eb', borderRadius: '12px', padding: '24px', position: 'relative' }}>
         {isFirstOverall && (
           <div style={{ position: 'absolute', top: '-12px', left: '20px', background: '#2563eb', color: '#fff', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.05em' }}>
-            BEST MATCH
+            {queryType === 'lookup' ? 'IN THE INDEX' : 'BEST MATCH'}
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -185,14 +187,26 @@ function FindClientInner() {
               <span style={{ fontSize: '12px', fontWeight: '600', color: pricingColor(match.pricing_model), background: '#f9fafb', padding: '2px 8px', borderRadius: '4px', textTransform: 'capitalize' }}>
                 {match.pricing_model}
               </span>
+              {match.price_label && match.price_label.toLowerCase() !== match.pricing_model.toLowerCase() && (
+                <span style={{ fontSize: '12px', fontWeight: '600', color: '#374151', marginLeft: '8px' }}>
+                  {match.price_label}
+                </span>
+              )}
+              {match.rating_label && (
+                <span style={{ fontSize: '12px', color: '#6b7280', marginLeft: '8px' }}>
+                  Editorial rating {match.rating_label}/5
+                </span>
+              )}
             </div>
           </div>
-          <div style={{ textAlign: 'right', flexShrink: 0 }}>
-            <div style={{ fontSize: '28px', fontWeight: '800', color: match.fit_score >= 80 ? '#16a34a' : match.fit_score >= 60 ? '#2563eb' : '#6b7280' }}>
-              {match.fit_score}%
+          {match.fit_score > 0 && (
+            <div style={{ textAlign: 'right', flexShrink: 0 }}>
+              <div style={{ fontSize: '28px', fontWeight: '800', color: match.fit_score >= 80 ? '#16a34a' : match.fit_score >= 60 ? '#2563eb' : '#6b7280' }}>
+                {match.fit_score}%
+              </div>
+              <div style={{ fontSize: '11px', color: '#9ca3af' }}>fit score</div>
             </div>
-            <div style={{ fontSize: '11px', color: '#9ca3af' }}>fit score</div>
-          </div>
+          )}
         </div>
         <p style={{ fontSize: '15px', color: '#374151', lineHeight: '1.6', marginBottom: '16px' }}>{match.reason}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -295,7 +309,7 @@ function FindClientInner() {
               {queryType === 'no_match' || totalMatches === 0 ? (
                 <div style={{ textAlign: 'center', padding: '60px 24px', background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px' }}>
                   <p style={{ fontSize: '18px', color: '#374151', fontWeight: 600, marginBottom: '12px' }}>
-                    No agent in our directory matches that query.
+                    {queryType === 'not_listed' ? 'That one is not in the index yet.' : 'No agent in our directory matches that query.'}
                   </p>
                   {noMatchMessage && (
                     <p style={{ fontSize: '15px', color: '#6b7280', marginBottom: '24px', lineHeight: '1.6' }}>
@@ -303,6 +317,11 @@ function FindClientInner() {
                     </p>
                   )}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginTop: '16px' }}>
+                    {queryType === 'not_listed' && (
+                      <Link href="/submit" style={{ display: 'inline-block', background: '#059669', color: '#fff', textDecoration: 'none', padding: '10px 20px', borderRadius: '6px', fontSize: '14px', fontWeight: '600' }}>
+                        Submit an agent
+                      </Link>
+                    )}
                     <Link href="/" style={{ display: 'inline-block', background: '#2563eb', color: '#fff', textDecoration: 'none', padding: '10px 20px', borderRadius: '6px', fontSize: '14px', fontWeight: '600' }}>
                       Browse all agents
                     </Link>
@@ -317,7 +336,9 @@ function FindClientInner() {
               ) : (
                 <>
                   <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '24px' }}>
-                    {totalMatches} agent{totalMatches !== 1 ? 's' : ''} matched — ranked by fit to your use case
+                    {queryType === 'lookup'
+                      ? `${totalMatches} listing${totalMatches !== 1 ? 's' : ''} found in the index`
+                      : `${totalMatches} agent${totalMatches !== 1 ? 's' : ''} matched — ranked by fit to your use case`}
                   </p>
 
                   {groups.map((group, gIdx) => {
