@@ -108,6 +108,7 @@ function FindClientInner() {
   const [activeTab, setActiveTab] = useState<'agents' | 'stacks'>('agents')
   const [step, setStep] = useState(0)
   const [refine, setRefine] = useState(false)
+  const [refineOpen, setRefineOpen] = useState(false)
   const [searchId, setSearchId] = useState<string | null>(null)
   const [teamSize, setTeamSize] = useState('')
   const [budget, setBudget] = useState('')
@@ -191,6 +192,7 @@ function FindClientInner() {
     setQueryType(null)
     setNoMatchMessage('')
     setRefine(false)
+    setRefineOpen(false)
     setSearchId(null)
     try {
       const res = await fetch('/api/match', {
@@ -275,19 +277,21 @@ function FindClientInner() {
             <AgentLogo name={match.name} websiteUrl={match.website_url} faviconDomain={match.favicon_domain} size="md" />
             <div>
               <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#111827', margin: '0 0 4px' }}>{match.name}</h3>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px' }}>
               <span style={{ fontSize: '12px', fontWeight: '600', color: pricingColor(match.pricing_model), background: '#f9fafb', padding: '2px 8px', borderRadius: '4px', textTransform: 'capitalize' }}>
                 {match.pricing_model}
               </span>
               {match.price_label && match.price_label.toLowerCase() !== match.pricing_model.toLowerCase() && (
-                <span style={{ fontSize: '12px', fontWeight: '600', color: '#374151', marginLeft: '8px' }}>
+                <span style={{ fontSize: '12px', fontWeight: '600', color: '#374151', whiteSpace: 'nowrap' }}>
                   {match.price_label}
                 </span>
               )}
               {match.rating_label && (
-                <span style={{ fontSize: '12px', color: '#6b7280', marginLeft: '8px' }}>
+                <span style={{ fontSize: '12px', color: '#6b7280', whiteSpace: 'nowrap' }}>
                   Editorial rating {match.rating_label}/5
                 </span>
               )}
+              </div>
             </div>
           </div>
           {match.fit_score > 0 && (
@@ -448,19 +452,30 @@ function FindClientInner() {
                       Re-ranked for: {appliedNote}
                     </p>
                   )}
-                  {refine && (
+                  {refine && !refineOpen && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '10px 16px', marginBottom: '20px' }}>
+                      <span style={{ fontSize: '14px', fontWeight: 600, color: '#111827' }}>Want a closer match?</span>
+                      <button
+                        onClick={() => setRefineOpen(true)}
+                        style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', borderRadius: '6px', padding: '7px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+                      >
+                        Answer 3 quick questions
+                      </button>
+                    </div>
+                  )}
+                  {refine && refineOpen && (
                     <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px' }}>
                       <p style={{ fontSize: '15px', fontWeight: 700, color: '#111827', margin: '0 0 4px' }}>Want a closer match?</p>
                       <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 12px' }}>Answer any of these and we will re-rank for your situation.</p>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
-                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#374151', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#374151', display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 140px' }}>
                           Team size
                           <select value={teamSize} onChange={e => setTeamSize(e.target.value)} style={{ padding: '8px', fontSize: '14px', border: '1px solid #d1d5db', borderRadius: '6px', background: '#fff' }}>
                             <option value="">Any</option>
                             {TEAM_SIZES.map(v => <option key={v} value={v}>{v}</option>)}
                           </select>
                         </label>
-                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#374151', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#374151', display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 140px' }}>
                           Budget
                           <select value={budget} onChange={e => setBudget(e.target.value)} style={{ padding: '8px', fontSize: '14px', border: '1px solid #d1d5db', borderRadius: '6px', background: '#fff' }}>
                             <option value="">Any</option>
