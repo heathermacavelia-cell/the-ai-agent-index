@@ -13,6 +13,7 @@ interface Match {
   pricing_model: string
   price_label?: string | null
   rating_label?: string | null
+  audit_label?: string | null
   primary_category?: string
   website_url?: string | null
   favicon_domain?: string | null
@@ -30,6 +31,8 @@ interface MatchResponse {
   groups: Group[]
   message?: string
   error?: string
+  refine?: boolean
+  search_id?: string | null
 }
 
 interface StackAgent {
@@ -55,6 +58,26 @@ const EXAMPLE_QUERIES = [
   'Summarize customer support tickets and suggest replies',
   'Generate weekly SEO reports for my clients',
 ]
+
+// What the matcher is doing while the visitor waits. The server does these in
+// this order; the timings are typical, not measured per search.
+const PROGRESS_STEPS = [
+  { at: 0, label: 'Reading every active listing in the index' },
+  { at: 2000, label: 'Shortlisting the agents that could fit' },
+  { at: 4000, label: 'Reading the full listing for each one on the shortlist' },
+  { at: 6500, label: 'Ranking them and checking the facts' },
+]
+
+const TEAM_SIZES = ['Just me', '2-50 people', '51-500 people', 'More than 500 people']
+const BUDGETS = ['Free only', 'Under $50 a month', 'Under $200 a month', 'Under $1,000 a month', 'No set budget']
+
+// A model's 93 and 90 are not meaningfully different, so the card shows a
+// band, not a percentage (Heather 2026-12-03).
+function fitBand(score: number): { label: string; color: string; bg: string } {
+  if (score >= 90) return { label: 'Strong fit', color: '#15803d', bg: '#dcfce7' }
+  if (score >= 80) return { label: 'Good fit', color: '#1d4ed8', bg: '#dbeafe' }
+  return { label: 'Partial fit', color: '#4b5563', bg: '#f3f4f6' }
+}
 
 const DIFFICULTY_COLORS: Record<string, string> = {
   easy: '#16a34a',
@@ -83,6 +106,15 @@ function FindClientInner() {
   const [error, setError] = useState('')
   const [searched, setSearched] = useState(false)
   const [activeTab, setActiveTab] = useState<'agents' | 'stacks'>('agents')
+  const [step, setStep] = useState(0)
+  const [refine, setRefine] = useState(false)
+  const [searchId, setSearchId] = useState<string | null>(null)
+  const [teamSize, setTeamSize] = useState('')
+  const [budget, setBudget] = useState('')
+  const [tools, setTools] = useState('')
+  const [appliedNote, setAppliedNote] = useState('')
+  // The visitor's own words, without any note added by the quick questions.
+  const baseQueryRef = useRef('')
 
   const searchParams = useSearchParams()
 
@@ -95,6 +127,28 @@ function FindClientInner() {
       resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }, [searched])
+
+  // Walk through the progress steps while a search is running.
+  useEffect(() => {
+    if (!loading) return
+    setStep(0)
+    const timers = PROGRESS_STEPS.slice(1).map((s, i) => setTimeout(() => setStep(i + 1), s.at))
+    return () => { timers.forEach(clearTimeout) }
+  }, [loading])
+
+  function reportClick(slug: string, position: number) {
+    if (!searchId) return
+    try {
+      const body = JSON.stringify({ id: searchId, slug, position })
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/match/click', new Blob([body], { type: 'application/json' }))
+      } else {
+        fetch('/api/match/click', { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true })
+      }
+    } catch {
+      // tracking must never get in the visitor's way
+    }
+  }
 
   const allMatches: Match[] = groups.flatMap(g => g.agents)
   const totalMatches = allMatches.length
@@ -136,6 +190,8 @@ function FindClientInner() {
     setGroups([])
     setQueryType(null)
     setNoMatchMessage('')
+    setRefine(false)
+    setSearchId(null)
     try {
       const res = await fetch('/api/match', {
         method: 'POST',
@@ -148,6 +204,8 @@ function FindClientInner() {
       setGroups(responseGroups)
       setQueryType(data.query_type ?? null)
       setNoMatchMessage(data.message ?? '')
+      setRefine(data.refine === true)
+      setSearchId(data.search_id ?? null)
       setSearched(true)
       setActiveTab('agents')
       const slugs = responseGroups.flatMap(g => g.agents.map(a => a.slug))
@@ -163,6 +221,8 @@ function FindClientInner() {
     const q = searchParams.get('q')
     if (q && q.trim().length >= 5) {
       setQuery(q)
+      baseQueryRef.current = q.trim()
+      setAppliedNote('')
       runSearch(q)
     }
   }, [searchParams])
@@ -172,7 +232,26 @@ function FindClientInner() {
       setError('Please describe what you want to automate in more detail')
       return
     }
+    baseQueryRef.current = query.trim()
+    setAppliedNote('')
+    setTeamSize('')
+    setBudget('')
+    setTools('')
     await runSearch(query)
+  }
+
+  // Re-run the same search with the answers to the quick questions attached.
+  async function handleRefine() {
+    const parts: string[] = []
+    if (teamSize) parts.push(`Team size: ${teamSize}.`)
+    if (budget) parts.push(`Budget: ${budget.toLowerCase()}.`)
+    const toolList = tools.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)
+    if (toolList) parts.push(`Tools we use: ${toolList}.`)
+    if (parts.length === 0) return
+    const note = ` (${parts.join(' ')})`
+    const base = (baseQueryRef.current || query.trim()).slice(0, 500 - note.length)
+    setAppliedNote(parts.join(' '))
+    await runSearch(base + note)
   }
 
   const pricingColor = (model: string) => {
@@ -181,7 +260,9 @@ function FindClientInner() {
     return '#6b7280'
   }
 
-  function renderAgentCard(match: Match, isFirstOverall: boolean) {
+  function renderAgentCard(match: Match, isFirstOverall: boolean, position: number) {
+    const band = fitBand(match.fit_score)
+    const audited = (match.audit_label ?? '').startsWith('Editorially audited')
     return (
       <div key={match.slug} style={{ background: '#fff', border: isFirstOverall ? '2px solid #2563eb' : '1px solid #e5e7eb', borderRadius: '12px', padding: '24px', position: 'relative' }}>
         {isFirstOverall && (
@@ -211,17 +292,22 @@ function FindClientInner() {
           </div>
           {match.fit_score > 0 && (
             <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <div style={{ fontSize: '28px', fontWeight: '800', color: match.fit_score >= 80 ? '#16a34a' : match.fit_score >= 60 ? '#2563eb' : '#6b7280' }}>
-                {match.fit_score}%
-              </div>
-              <div style={{ fontSize: '11px', color: '#9ca3af' }}>fit score</div>
+              <span style={{ display: 'inline-block', fontSize: '13px', fontWeight: '700', color: band.color, background: band.bg, padding: '5px 12px', borderRadius: '999px', whiteSpace: 'nowrap' }}>
+                {band.label}
+              </span>
             </div>
           )}
         </div>
+        {match.audit_label && (
+          <p style={{ fontSize: '12px', fontWeight: audited ? 600 : 400, color: audited ? '#1d4ed8' : '#6b7280', margin: '0 0 10px' }}>
+            {match.audit_label}
+          </p>
+        )}
         <p style={{ fontSize: '15px', color: '#374151', lineHeight: '1.6', marginBottom: '16px' }}>{match.reason}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <Link
             href={`/agents/${match.slug}`}
+            onClick={() => reportClick(match.slug, position)}
             style={{ display: 'inline-block', background: isFirstOverall ? '#2563eb' : '#f3f4f6', color: isFirstOverall ? '#fff' : '#374151', textDecoration: 'none', padding: '8px 20px', borderRadius: '6px', fontSize: '14px', fontWeight: '600' }}
           >
             View {match.name} →
@@ -258,9 +344,15 @@ function FindClientInner() {
           </button>
 
           {loading && (
-            <p style={{ color: '#6b7280', fontSize: '14px', marginTop: '12px' }}>
-              Reading every listing in the index and ranking the best fits. This takes about 10 seconds. Your results will appear below.
-            </p>
+            <div style={{ textAlign: 'left', maxWidth: '460px', margin: '16px auto 0' }}>
+              {PROGRESS_STEPS.map((s, i) => (
+                <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '4px 0', fontSize: '14px', color: i < step ? '#15803d' : i === step ? '#111827' : '#9ca3af', fontWeight: i === step ? 600 : 400 }}>
+                  <span style={{ width: '18px', textAlign: 'center', flexShrink: 0 }}>{i < step ? '\u2713' : i === step ? '\u2022' : ''}</span>
+                  <span>{s.label}{i === step ? '...' : ''}</span>
+                </div>
+              ))}
+              <p style={{ color: '#6b7280', fontSize: '13px', margin: '8px 0 0 28px' }}>About 10 seconds. Your matches will appear below.</p>
+            </div>
           )}
 
           {error && (
@@ -351,6 +443,44 @@ function FindClientInner() {
                 </div>
               ) : (
                 <>
+                  {appliedNote && (
+                    <p style={{ fontSize: '13px', color: '#1d4ed8', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '8px 12px', marginBottom: '16px' }}>
+                      Re-ranked for: {appliedNote}
+                    </p>
+                  )}
+                  {refine && (
+                    <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px' }}>
+                      <p style={{ fontSize: '15px', fontWeight: 700, color: '#111827', margin: '0 0 4px' }}>Want a closer match?</p>
+                      <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 12px' }}>Answer any of these and we will re-rank for your situation.</p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#374151', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          Team size
+                          <select value={teamSize} onChange={e => setTeamSize(e.target.value)} style={{ padding: '8px', fontSize: '14px', border: '1px solid #d1d5db', borderRadius: '6px', background: '#fff' }}>
+                            <option value="">Any</option>
+                            {TEAM_SIZES.map(v => <option key={v} value={v}>{v}</option>)}
+                          </select>
+                        </label>
+                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#374151', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          Budget
+                          <select value={budget} onChange={e => setBudget(e.target.value)} style={{ padding: '8px', fontSize: '14px', border: '1px solid #d1d5db', borderRadius: '6px', background: '#fff' }}>
+                            <option value="">Any</option>
+                            {BUDGETS.map(v => <option key={v} value={v}>{v}</option>)}
+                          </select>
+                        </label>
+                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#374151', display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 180px' }}>
+                          Tools you already use
+                          <input value={tools} onChange={e => setTools(e.target.value)} maxLength={120} placeholder="e.g. Shopify, HubSpot, Slack" style={{ padding: '8px', fontSize: '14px', border: '1px solid #d1d5db', borderRadius: '6px' }} />
+                        </label>
+                        <button
+                          onClick={handleRefine}
+                          disabled={loading || (!teamSize && !budget && !tools.trim())}
+                          style={{ background: loading || (!teamSize && !budget && !tools.trim()) ? '#93c5fd' : '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', padding: '9px 16px', fontSize: '14px', fontWeight: 600, cursor: loading || (!teamSize && !budget && !tools.trim()) ? 'not-allowed' : 'pointer' }}
+                        >
+                          Update my matches
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '24px' }}>
                     {queryType === 'lookup'
                       ? `${totalMatches} listing${totalMatches !== 1 ? 's' : ''} found in the index`
@@ -370,7 +500,7 @@ function FindClientInner() {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                           {group.agents.map((match, idx) => {
                             const overallIdx = cardsBeforeThisGroup + idx
-                            return renderAgentCard(match, overallIdx === 0)
+                            return renderAgentCard(match, overallIdx === 0, overallIdx + 1)
                           })}
                         </div>
                       </div>

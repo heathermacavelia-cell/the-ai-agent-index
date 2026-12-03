@@ -45,7 +45,7 @@ export default function FindPage() {
           <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#111827', marginBottom: '12px' }}>What you get back</h3>
           <ul style={{ margin: '0 0 24px', paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <li style={{ fontSize: '15px', color: '#374151', lineHeight: '1.6' }}>
-              <strong>Ranked agents with a fit score.</strong> Each result shows how closely it matches your described use case, plus a one-line reason so you can see why it surfaced.
+              <strong>Ranked agents with a fit label.</strong> Each result is marked a strong, good or partial fit for what you described, with a short reason drawn from its listing, its starting price, and our editorial rating where we have published one.
             </li>
             <li style={{ fontSize: '15px', color: '#374151', lineHeight: '1.6' }}>
               <strong>Workflow stacks.</strong> When a single agent will not cover the whole job, the Stacks tab shows curated multi-agent combinations that handle the full workflow end to end.
@@ -56,7 +56,7 @@ export default function FindPage() {
           </ul>
 
           <p style={{ fontSize: '15px', color: '#6b7280', lineHeight: '1.7' }}>
-            The matcher is free, requires no account, and only ever returns agents that are actually listed in the index. Rankings reflect fit to your query and editorial assessment, never paid placement. If nothing in the directory genuinely fits, it will tell you that rather than force a weak match. Prefer a guided path instead? Try the{' '}
+            The matcher is free, requires no account, and only ever returns agents that are actually listed in the index. Rankings reflect fit to your query. When two agents fit about equally, the one our editors have fully audited is shown first, because more of its listing has been checked. Advertising and affiliate relationships play no part in the order. If nothing in the directory genuinely fits, it will tell you that rather than force a weak match. Prefer a guided path instead? Try the{' '}
             <Link href="/find-your-stack" style={{ color: '#2563eb', textDecoration: 'none', fontWeight: 500 }}>5-question stack quiz</Link>.
           </p>
         </div>
