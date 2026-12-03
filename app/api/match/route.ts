@@ -36,7 +36,7 @@ export const maxDuration = 60
 // =====================================================================
 
 const MAX_QUERY_LENGTH = 500
-const RATE_LIMIT_REQUESTS = 20
+const RATE_LIMIT_REQUESTS = 40
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000 // 1 hour
 const RATE_LIMIT_CLEANUP_THRESHOLD = 1000
 
@@ -378,6 +378,8 @@ Return ONLY a valid JSON object. No markdown, no commentary, no code fences.
 
 {"query_type":"specific","groups":[{"label":null,"slugs":["slug-one","slug-two"]}]}
 
+Write exactly ONE JSON object and stop. Never write a correction, a second attempt or any text after it. If you are not certain a slug is in the list, leave it out rather than guess.
+
 For multi_domain use one group per domain with a label string. For every other type use a single group with label null. For no_match add "message": one neutral sentence saying the directory lists AI agents for business automation and what kind of query would work.
 
 # AGENT DATA FORMAT
@@ -689,19 +691,51 @@ async function callClaude(call: ClaudeCall): Promise<ClaudeResult> {
   }
 }
 
-function parseModelJson<T>(text: string): T | null {
-  const stripped = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
-  try {
-    return JSON.parse(stripped) as T
-  } catch {
-    const m = stripped.match(/\{[\s\S]*\}/)
-    if (!m) return null
-    try {
-      return JSON.parse(m[0]) as T
-    } catch {
-      return null
+/**
+ * Pull the model's answer out of its text.
+ *
+ * With thinking off, Haiku sometimes writes an answer, says "wait, let me
+ * correct that", and writes another (2026-12-03, "linkedin to email": three
+ * JSON objects in one reply, the first two with invented slugs). So this reads
+ * EVERY complete top-level {...} in the text and returns the LAST one that
+ * parses and carries a query_type - the model's final word, not its first try.
+ */
+function parseModelJson<T extends { query_type?: unknown }>(text: string): T | null {
+  const candidates: string[] = []
+  let depth = 0
+  let start = -1
+  let inString = false
+  let escaped = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (inString) {
+      if (escaped) escaped = false
+      else if (ch === '\\') escaped = true
+      else if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') {
+      if (depth > 0) inString = true
+    } else if (ch === '{') {
+      if (depth === 0) start = i
+      depth++
+    } else if (ch === '}' && depth > 0) {
+      depth--
+      if (depth === 0 && start !== -1) {
+        candidates.push(text.slice(start, i + 1))
+        start = -1
+      }
     }
   }
+  for (let i = candidates.length - 1; i >= 0; i--) {
+    try {
+      const parsed = JSON.parse(candidates[i]) as T
+      if (parsed && typeof parsed.query_type === 'string') return parsed
+    } catch {
+      // not valid JSON; try the one before it
+    }
+  }
+  return null
 }
 
 function queryBlock(cleanQuery: string): string {
@@ -911,6 +945,8 @@ export async function POST(req: NextRequest) {
     let rankModelUsed = 'none'
     let retried = false
     let reasonsTrimmed = 0
+    // e.g. "specific:20" or "multi_domain:6+6+6+5" - what step one handed to step two.
+    let shortlistShape = 'none'
 
     const respond = async (body: ResponseBody, mode: string, log = true) => {
       const all = body.groups.flatMap(g => g.agents)
@@ -927,6 +963,7 @@ export async function POST(req: NextRequest) {
           'x-find-rank-input-tokens': String(s2Usage.input_tokens),
           'x-find-rank-output-tokens': String(s2Usage.output_tokens),
           'x-find-reasons-trimmed': String(reasonsTrimmed),
+          'x-find-shortlist': shortlistShape,
         },
       })
     }
@@ -1028,11 +1065,19 @@ export async function POST(req: NextRequest) {
       shortlist = first.result
       s1Usage = first.usage
     } catch (err) {
-      console.error('[match] Shortlist call failed:', err instanceof Error ? err.message : err)
-      return NextResponse.json(
-        { error: 'The matching service is temporarily unavailable. Please try again in a moment.' },
-        { status: 502 }
-      )
+      console.error('[match] Shortlist call failed, trying once more:', err instanceof Error ? err.message : err)
+      try {
+        retried = true
+        const again = await runShortlist(shortlistPrompt, agentPayload, cleanQuery, false)
+        shortlist = again.result
+        s1Usage = again.usage
+      } catch (err2) {
+        console.error('[match] Shortlist call failed twice:', err2 instanceof Error ? err2.message : err2)
+        return NextResponse.json(
+          { error: 'The matching service is temporarily unavailable. Please try again in a moment.' },
+          { status: 502 }
+        )
+      }
     }
 
     const positiveTypes = ['specific', 'category', 'comparison', 'multi_domain']
@@ -1040,11 +1085,14 @@ export async function POST(req: NextRequest) {
     const validGroups = (s: ShortlistResult): { groups: ShortlistGroup[]; seen: Set<string> } => {
       const seenSlugs = new Set<string>()
       const out: ShortlistGroup[] = []
+      // With several groups, no single group may use up the candidate budget.
+      const groupCount = Array.isArray(s.groups) ? s.groups.length : 0
+      const perGroup = groupCount > 1 ? Math.max(3, Math.floor(MAX_CANDIDATES / groupCount)) : MAX_CANDIDATES
       for (const g of Array.isArray(s.groups) ? s.groups : []) {
         const slugs: string[] = []
         for (const slug of Array.isArray(g?.slugs) ? g.slugs : []) {
           if (typeof slug !== 'string' || !catalogBySlug.has(slug) || seenSlugs.has(slug)) continue
-          if (seenSlugs.size >= MAX_CANDIDATES) break
+          if (seenSlugs.size >= MAX_CANDIDATES || slugs.length >= perGroup) break
           seenSlugs.add(slug)
           slugs.push(slug)
         }
@@ -1082,6 +1130,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { groups, seen } = validGroups(shortlist)
+    shortlistShape = shortlist.query_type + ':' + (groups.map(g => g.slugs.length).join('+') || '0')
 
     if (!positiveTypes.includes(shortlist.query_type) || groups.length === 0) {
       const msg = typeof shortlist.message === 'string' && shortlist.message.trim()
