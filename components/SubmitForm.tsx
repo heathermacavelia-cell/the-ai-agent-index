@@ -368,7 +368,9 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
                       {tier.id === 'self'
                         ? 'The link to your site is marked as unreviewed (rel="ugc").'
                         : tier.id === 'managed' ? 'Live in ' + tier.timeline + ', then re-checked every 14 days.' : 'Live in ' + tier.timeline + '.'}
-                      {tier.id !== 'self' && ' In our agent matcher, audited listings carry an "Editorially audited" label and are shown first when two agents fit a search equally well.'}
+                      {tier.id !== 'self' && (
+                        <>{' '}Buyers use our <a href="/find" target="_blank" rel="noopener" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>Find an Agent tool</a> to describe what they need and get matched to agents. Audited listings are marked &quot;Editorially audited&quot; in those results and are placed ahead of unaudited listings when the fit is equal.</>
+                      )}
                       {tier.id === 'managed' && (
                         <>{' '}<a href={FEATURED_EXAMPLE_REPORT} target="_blank" rel="noopener" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>See an example report</a> (opens in a new tab).</>
                       )}
