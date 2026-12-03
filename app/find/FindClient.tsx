@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import AgentLogo from '@/components/AgentLogo'
@@ -85,6 +85,16 @@ function FindClientInner() {
   const [activeTab, setActiveTab] = useState<'agents' | 'stacks'>('agents')
 
   const searchParams = useSearchParams()
+
+  // The answer renders below the search box and the example chips, which on
+  // most screens is below the fold. Bring it into view the moment it arrives,
+  // so nobody is left looking at an unchanged page (Heather, 2026-12-03).
+  const resultsRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (searched && resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [searched])
 
   const allMatches: Match[] = groups.flatMap(g => g.agents)
   const totalMatches = allMatches.length
@@ -247,6 +257,12 @@ function FindClientInner() {
             {loading ? 'Finding best matches...' : 'Find My AI Agent →'}
           </button>
 
+          {loading && (
+            <p style={{ color: '#6b7280', fontSize: '14px', marginTop: '12px' }}>
+              Reading every listing in the index and ranking the best fits. This takes about 10 seconds. Your results will appear below.
+            </p>
+          )}
+
           {error && (
             <p style={{ color: '#dc2626', fontSize: '14px', marginTop: '12px' }}>{error}</p>
           )}
@@ -271,7 +287,7 @@ function FindClientInner() {
 
       {/* Results */}
       {searched && (
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '40px 24px' }}>
+        <div ref={resultsRef} style={{ maxWidth: '720px', margin: '0 auto', padding: '40px 24px', scrollMarginTop: '88px' }}>
 
           {/* Tabs */}
           <div style={{ display: 'flex', gap: '0', marginBottom: '32px', borderBottom: '2px solid #e5e7eb' }}>
