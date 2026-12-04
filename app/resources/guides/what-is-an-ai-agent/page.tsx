@@ -6,11 +6,12 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import { createClient } from '@/lib/supabase'
 import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
+import { CATEGORIES, CATEGORY_COUNT_WORD } from '@/lib/categories'
 
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
 // GUIDE_SLUGS lists every agent the prose names. A name that is renamed in the database
 // updates here automatically. A slug that does not exist renders its raw template, loudly.
-const GUIDE_SLUGS = ['apollo-io', 'artisan-ava', 'chatgpt-deep-research', 'claude-code', 'clay', 'consensus', 'churnzero', 'copy-ai', 'cursor', 'custify', 'decagon', 'devin', 'elicit', 'gainsight', 'github-copilot', 'hireez', 'instantly-ai', 'intercom-fin', 'jasper', 'leena-ai', 'lindy', 'microsoft-365-copilot', 'paradox', 'perplexity-ai', 'persado', 'relevance-ai', 'sierra', 'skyvern', 'zapier', 'zendesk-ai']
+const GUIDE_SLUGS = ['aircall-ai', 'apollo-io', 'artisan-ava', 'capsule', 'chatgpt-deep-research', 'churnzero', 'claude-code', 'claude-cowork', 'clay', 'consensus', 'copy-ai', 'cursor', 'custify', 'decagon', 'devin', 'eleven-agents', 'elicit', 'fathom', 'fireflies-ai', 'gainsight', 'github-copilot', 'granola', 'hireez', 'instantly-ai', 'intercom-fin', 'invideo', 'jasper', 'leena-ai', 'lindy', 'make', 'notion-ai', 'opus-clip', 'otter-ai', 'paradox', 'perplexity-ai', 'persado', 'relevance-ai', 'ringoperator', 'sierra', 'skyvern', 'vidyard', 'viktor', 'voicefleet', 'zapier', 'zendesk-ai']
 
 const AGENT_LINK_STYLE = { color: '#2563EB', textDecoration: 'none', fontWeight: 500 }
 
@@ -23,13 +24,16 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: 'What is an AI Agent? 8 Types Explained (2026)',
-  description: 'AI agents complete goals autonomously. Covers how agents work, chatbot vs agent differences, and 8 business categories with real examples.',
+// A function, not a constant, so the title can count the list of types further
+// down this file instead of carrying a typed number (it said "8" until 2026-12).
+export function generateMetadata(): Metadata {
+  return {
+  title: GUIDE_TITLE,
+  description: GUIDE_DESCRIPTION,
   openGraph: {
     images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],
-    title: 'What is an AI Agent? 8 Types Explained (2026)',
-    description: 'AI agents complete goals autonomously. Covers how agents work, chatbot vs agent differences, and 8 business categories with real examples.',
+    title: GUIDE_TITLE,
+    description: GUIDE_DESCRIPTION,
     url: 'https://theaiagentindex.com/resources/guides/what-is-an-ai-agent',
     type: 'article',
     siteName: 'The AI Agent Index',
@@ -37,10 +41,11 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     images: ['https://theaiagentindex.com/og-image-2026-11.png'],
-    title: 'What is an AI Agent? 8 Types Explained (2026)',
-    description: 'AI agents complete goals autonomously. Covers how agents work, chatbot vs agent differences, and 8 business categories with real examples.',
+    title: GUIDE_TITLE,
+    description: GUIDE_DESCRIPTION,
   },
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/what-is-an-ai-agent' },
+}
 }
 
 const agentTypes = [
@@ -83,8 +88,8 @@ const agentTypes = [
   {
     name: 'AI Workflow Agents',
     slug: 'ai-workflow-agents',
-    description: 'Orchestrate multi-step business processes across tools, automate browser-based tasks, manage scheduling, and coordinate between systems.',
-    examples: ['lindy', 'relevance-ai', 'skyvern', 'microsoft-365-copilot'],
+    description: 'Orchestrate multi-step business processes across tools, automate browser-based tasks, and let teams build their own agents that coordinate between systems.',
+    examples: ['zapier', 'make', 'relevance-ai', 'skyvern'],
   },
   {
     name: 'AI Customer Success Agents',
@@ -92,7 +97,39 @@ const agentTypes = [
     description: 'Monitor customer health scores, automate renewal workflows, identify churn risk, and deliver proactive outreach to at-risk accounts, so a CSM can step in earlier. These are customer success platforms with agent features added, so check which steps run on their own and which wait for a person.',
     examples: ['gainsight', 'churnzero', 'custify'],
   },
+  {
+    name: 'AI Assistant Agents',
+    slug: 'ai-assistant-agents',
+    description: 'Take on everyday knowledge work for a person or a team: drafting and editing documents, working through spreadsheets, triaging email, preparing briefings, and running recurring tasks inside an office suite, on the desktop, or as a teammate in Slack or Microsoft Teams.',
+    examples: ['claude-cowork', 'notion-ai', 'lindy', 'viktor'],
+  },
+  {
+    name: 'AI Meeting & Calendar Agents',
+    slug: 'ai-meeting-agents',
+    description: 'Record and transcribe meetings, write the summary and action items, sync notes to a CRM or task tool, and place tasks and meetings on a calendar, replanning when the day changes.',
+    examples: ['fireflies-ai', 'granola', 'otter-ai', 'fathom'],
+  },
+  {
+    name: 'AI Voice Agents',
+    slug: 'ai-voice-agents',
+    description: 'Answer and place phone calls, hold a spoken conversation with the caller, book appointments, qualify leads, take messages, and transfer a call to a person when needed.',
+    examples: ['eleven-agents', 'aircall-ai', 'ringoperator', 'voicefleet'],
+  },
+  {
+    name: 'AI Video Agents',
+    slug: 'ai-video-agents',
+    description: 'Plan and produce video from a brief, a script, or a recording, adding visuals, voiceover, captions, and edits, and cut long footage down to short clips.',
+    examples: ['capsule', 'invideo', 'vidyard', 'opus-clip'],
+  },
 ]
+
+// Every count this guide prints comes from the list above, so the title, the
+// description and the prose cannot disagree with the page (2026-12). The word
+// form is used only while this list and the site's category registry match.
+const TYPE_COUNT = agentTypes.length
+const TYPE_COUNT_WORD = TYPE_COUNT === CATEGORIES.length ? CATEGORY_COUNT_WORD : String(TYPE_COUNT)
+const GUIDE_TITLE = 'What is an AI Agent? ' + TYPE_COUNT + ' Types Explained (2026)'
+const GUIDE_DESCRIPTION = 'AI agents complete goals autonomously. Covers how agents work, chatbot vs agent differences, and ' + TYPE_COUNT + ' business categories with real examples.'
 
 const faqItems = [
   {
@@ -136,8 +173,8 @@ export default async function WhatIsAnAIAgentPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'What is an AI Agent? 8 Types Explained (2026)',
-    description: 'AI agents complete goals autonomously. Covers how agents work, chatbot vs agent differences, and 8 business categories with real examples.',
+    headline: GUIDE_TITLE,
+    description: GUIDE_DESCRIPTION,
     url: 'https://theaiagentindex.com/resources/guides/what-is-an-ai-agent',
     ...(published ? { datePublished: published } : {}),
     ...(audited ? { dateModified: audited } : {}),
@@ -207,7 +244,7 @@ export default async function WhatIsAnAIAgentPage() {
       </p>
 
       <p style={{ fontSize: '1.0625rem', color: '#374151', lineHeight: 1.75, marginBottom: '2rem' }}>
-        This guide explains what AI agents are, how the technology works, how they differ from chatbots and automation workflows, and what the eight main categories of business AI agents do. It is the foundation for evaluating any specific tool.
+        This guide explains what AI agents are, how the technology works, how they differ from chatbots and automation workflows, and what the {TYPE_COUNT_WORD} main categories of business AI agents do. It is the foundation for evaluating any specific tool.
       </p>
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '3rem' }}>
@@ -297,7 +334,7 @@ export default async function WhatIsAnAIAgentPage() {
       {/* Types */}
       <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>Types of AI agents</h2>
       <p style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.75, marginBottom: '1.25rem' }}>
-        Commercial AI agents in 2026 are organized around eight primary business functions. Each category has distinct capability requirements, integration patterns, and evaluation criteria. The index has a category page for each of the eight.
+        Commercial AI agents in 2026 are organized here around {TYPE_COUNT_WORD} business functions. Each category has distinct capability requirements, integration patterns, and evaluation criteria. The index has a category page for each one.
       </p>
       <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '0.875rem', marginBottom: '3rem' }}>
         {agentTypes.map((type) => (
