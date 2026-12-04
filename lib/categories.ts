@@ -4,7 +4,7 @@
 // about thirty files each kept their own copy of the category list, and they
 // had drifted (three different short labels for the same category).
 //
-// TO ADD, RENAME OR REORDER A CATEGORY, CHANGE THIS FILE AND THREE OTHER THINGS:
+// TO ADD, RENAME OR REORDER A CATEGORY, CHANGE THIS FILE AND FOUR OTHER THINGS:
 //   1. middleware.ts  - the `matcher` list at the bottom. Next.js needs that
 //      list typed out as plain strings, so it cannot read this file. A category
 //      missing from it still works but gets no rate limiting, no markdown
@@ -14,6 +14,8 @@
 //   3. lib/vendorPlans.ts - CATEGORY_TRAFFIC (traffic and Own the Category
 //      price) and CATEGORY_LINKS (Stripe link) for the slug. A category with no
 //      entry there shows on /advertise as not measured and not priced yet.
+//   4. components/CompareList.tsx - the CHIP map (label colours on /compare).
+//      A category with no entry there shows a grey label.
 //
 // THE ORDER MATTERS. It is the order of the homepage grid, the menu, the
 // footer and every feed, AND THE COLOURS WERE CHOSEN FOR THIS ORDER: each
