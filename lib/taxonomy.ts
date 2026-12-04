@@ -1,3 +1,5 @@
+import { CATEGORIES } from "./categories";
+
 // INDUSTRY_TAGS is the VERTICAL list: what a customer's business actually is.
 // It is the only list that generates /[category]/[industry] pages, and a page
 // appears on its own once three agents in a category carry the tag.
@@ -73,16 +75,12 @@ export const CAPABILITY_TAGS = [
 export const PRICING_MODELS = ["Free", "Freemium", "Paid", "Enterprise"] as const;
 export const DEPLOYMENT_DIFFICULTY = ["Easy", "Medium", "Complex"] as const;
 
-export const CATEGORY_SLUGS: Record<string, string> = {
-  "AI Sales Agents": "ai-sales-agents",
-  "AI Customer Support Agents": "ai-customer-support-agents",
-  "AI Research Agents": "ai-research-agents",
-  "AI Marketing Agents": "ai-marketing-agents",
-  "AI Coding Agents": "ai-coding-agents",
-  "AI HR Agents": "ai-hr-agents",
-  "AI Workflow Agents": "ai-workflow-agents",
-  "AI Customer Success Agents": "ai-customer-success-agents",
-};
+// The category list lives in lib/categories.ts (the registry). These exports
+// are kept because many files read them. They are built from the registry,
+// so adding a category there adds it here.
+export const CATEGORY_SLUGS: Record<string, string> = Object.fromEntries(
+  CATEGORIES.map((c) => [c.name, c.slug])
+);
 
 export const PRIMARY_CATEGORIES = Object.keys(CATEGORY_SLUGS);
 

@@ -367,6 +367,10 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
 // --- Route matcher ---
 
 export const config = {
+  // The category paths below are typed out on purpose: Next.js reads this list
+  // at build time and cannot take it from lib/categories.ts. A category that
+  // is in the registry but not here gets no rate limit, no markdown version and
+  // NO TRAFFIC LOGGING. Keep the two in step.
   matcher: [
     '/',
     '/agents/:path*',
@@ -386,6 +390,10 @@ export const config = {
     '/ai-hr-agents/:path*',
     '/ai-workflow-agents/:path*',
     '/ai-customer-success-agents/:path*',
+    '/ai-assistant-agents/:path*',
+    '/ai-meeting-agents/:path*',
+    '/ai-voice-agents/:path*',
+    '/ai-video-agents/:path*',
     '/api/agents/:path*',
     '/admin/:path*',
     '/advertise',

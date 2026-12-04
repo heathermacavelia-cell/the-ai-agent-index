@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import AgentLogo from '@/components/AgentLogo'
 import CompareButton from '@/components/CompareButton'
+import { CATEGORY_MENU_LABELS, CATEGORY_SHORT_LABELS } from '@/lib/categories'
 
 interface Match {
   slug: string
@@ -85,16 +86,8 @@ const DIFFICULTY_COLORS: Record<string, string> = {
   complex: '#dc2626',
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  'ai-sales-agents': 'Sales',
-  'ai-customer-support-agents': 'Support',
-  'ai-research-agents': 'Research',
-  'ai-marketing-agents': 'Marketing',
-  'ai-coding-agents': 'Coding',
-  'ai-hr-agents': 'HR',
-  'ai-workflow-agents': 'Workflow',
-  'ai-customer-success-agents': 'Customer Success',
-}
+// Menu labels go before the word "agents"; short labels stand alone on a chip.
+const CATEGORY_LABELS: Record<string, string> = CATEGORY_MENU_LABELS
 
 function FindClientInner() {
   const [query, setQuery] = useState('')
@@ -562,7 +555,7 @@ function FindClientInner() {
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px', gap: '1rem' }}>
                             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                               <span style={{ backgroundColor: '#f3f4f6', color: '#6b7280', fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                {CATEGORY_LABELS[stack.primary_category] ?? stack.primary_category}
+                                {CATEGORY_SHORT_LABELS[stack.primary_category] ?? stack.primary_category}
                               </span>
                               {stack.is_editorial && (
                                 <span style={{ backgroundColor: '#eff6ff', color: '#2563eb', fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '4px' }}>

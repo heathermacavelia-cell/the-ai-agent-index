@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase'
 import { ratingPayload } from '@/lib/rating'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
+import { CATEGORIES, CATEGORY_SLUGS_SENTENCE, AGENT_TYPE_EXAMPLES_SENTENCE } from '@/lib/categories'
 
 // ============================================================
 // Template resolution
@@ -66,8 +67,8 @@ const handler = createMcpHandler(
         title: 'Search AI Agents',
         description: 'Search the AI Agent Index for agents matching specific criteria. Returns structured agent data. Use this to find agents by category, sub-type, pricing model, integration, capability tag, or MCP role (mcp=server finds agents that expose an MCP server).',
         inputSchema: {
-          category: z.string().optional().describe('Category slug: ai-sales-agents, ai-customer-support-agents, ai-research-agents, ai-marketing-agents, ai-coding-agents, ai-hr-agents, ai-workflow-agents, ai-customer-success-agents'),
-          agent_type: z.string().optional().describe('Sub-type within a category for precise matching. Examples: prospecting, ai-sdr, crm, sales-engagement (sales); helpdesk, ticket-resolution, chatbot, voice-agent (support); academic-research, deep-research, vertical-research, data-intelligence (research); paid-media, seo, content-creation, social-media, email-marketing (marketing); ide-assistant, autonomous-engineer, terminal-agent, vibe-coding (coding); recruiting, hris, interviewing, hr-automation (hr); workflow-builder, multi-agent-orchestration, ai-teammate, knowledge-management, browser-automation, office-agents (workflow). Use list_categories first if unsure of available types.'),
+          category: z.string().optional().describe('Category slug: ' + CATEGORY_SLUGS_SENTENCE),
+          agent_type: z.string().optional().describe('Sub-type within a category for precise matching. Examples: ' + AGENT_TYPE_EXAMPLES_SENTENCE + '. Use list_categories first if unsure of available types.'),
           pricing: z.string().optional().describe('Pricing model: free, freemium, subscription, usage-based, one-time, custom'),
           integration: z.string().optional().describe('Integration name e.g. HubSpot, Salesforce, Slack, Zapier'),
           capability: z.string().optional().describe('Capability tag e.g. lead-generation, ticket-resolution, code-generation, web-search, autonomous'),
@@ -280,14 +281,7 @@ const handler = createMcpHandler(
         }
 
         const categories = [
-          { slug: 'ai-sales-agents', name: 'AI Sales Agents', type: 'agents' },
-          { slug: 'ai-customer-support-agents', name: 'AI Customer Support Agents', type: 'agents' },
-          { slug: 'ai-research-agents', name: 'AI Research Agents', type: 'agents' },
-          { slug: 'ai-marketing-agents', name: 'AI Marketing Agents', type: 'agents' },
-          { slug: 'ai-coding-agents', name: 'AI Coding Agents', type: 'agents' },
-          { slug: 'ai-hr-agents', name: 'AI HR Agents', type: 'agents' },
-          { slug: 'ai-workflow-agents', name: 'AI Workflow Agents', type: 'agents' },
-          { slug: 'ai-customer-success-agents', name: 'AI Customer Success Agents', type: 'agents' },
+          ...CATEGORIES.map(c => ({ slug: c.slug, name: c.name, type: 'agents' })),
           { slug: 'ai-automation-agencies', name: 'AI Automation Agencies', type: 'agencies' },
         ].map(c => ({ ...c, count: c.type === 'agencies' ? (agencyData ?? []).length : (counts[c.slug] ?? 0) }))
 

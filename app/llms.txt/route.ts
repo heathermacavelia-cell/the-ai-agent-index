@@ -1,19 +1,11 @@
 import { CATEGORY_SLUGS } from '@/lib/taxonomy'
+import { CATEGORIES as REGISTRY } from '@/lib/categories'
 import { createClient } from '@/lib/supabase'
 import { isOnOurRadar, displayRating } from '@/lib/rating'
 
 export const dynamic = 'force-dynamic'
 
-const CATEGORIES = [
-  { slug: 'ai-sales-agents', label: 'AI Sales Agents' },
-  { slug: 'ai-customer-support-agents', label: 'AI Customer Support Agents' },
-  { slug: 'ai-research-agents', label: 'AI Research Agents' },
-  { slug: 'ai-marketing-agents', label: 'AI Marketing Agents' },
-  { slug: 'ai-coding-agents', label: 'AI Coding Agents' },
-  { slug: 'ai-hr-agents', label: 'AI HR Agents' },
-  { slug: 'ai-workflow-agents', label: 'AI Workflow Agents' },
-  { slug: 'ai-customer-success-agents', label: 'AI Customer Success Agents' },
-]
+const CATEGORIES = REGISTRY.map(c => ({ slug: c.slug, label: c.name }))
 
 export async function GET() {
   const supabase = createClient()

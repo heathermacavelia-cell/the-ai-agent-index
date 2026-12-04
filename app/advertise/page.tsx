@@ -218,7 +218,7 @@ export default async function AdvertisePage() {
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '0.75rem' }}>
               {CATEGORY_SPONSORS.map(c => {
-                const open = !c.sponsor
+                const open = !c.sponsor && !c.reserved
                 const href = open ? (c.checkout || '#contact') : '/' + c.slug
                 const external = open && !!c.checkout
                 return (
@@ -228,18 +228,29 @@ export default async function AdvertisePage() {
                     style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', textDecoration: 'none', padding: '1rem', borderRadius: '0.625rem', border: open ? '1px solid rgba(52,211,153,0.35)' : '1px solid #1F2937', backgroundColor: open ? 'rgba(52,211,153,0.06)' : '#0B1220' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.5rem' }}>
                       <p style={{ color: 'white', fontWeight: 700, fontSize: '0.9375rem', margin: 0 }}>{c.label}</p>
-                      <p style={{ color: open ? '#34D399' : '#6B7280', fontSize: '0.6875rem', fontWeight: 700, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{open ? 'Open' : 'Taken'}</p>
+                      <p style={{ color: open ? '#34D399' : '#6B7280', fontSize: '0.6875rem', fontWeight: 700, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{open ? 'Open' : c.sponsor ? 'Taken' : 'Reserved'}</p>
                     </div>
-                    <p style={{ margin: 0 }}>
-                      <span style={{ color: 'white', fontSize: '1.375rem', fontWeight: 800 }}>{c.price}</span>
-                      <span style={{ color: '#6B7280', fontSize: '0.75rem', marginLeft: '0.25rem' }}>USD/mo</span>
-                    </p>
-                    <p style={{ color: '#D1D5DB', fontSize: '0.8125rem', margin: 0 }}>
-                      <strong style={{ color: 'white' }}>{c.visits.toLocaleString('en-US')}</strong> visits in 30 days
-                    </p>
-                    <p style={{ color: '#9CA3AF', fontSize: '0.75rem', lineHeight: 1.5, margin: 0 }}>
-                      {(c.comparisonVisits + c.alternativesVisits).toLocaleString('en-US')} of them on comparison and alternatives pages
-                    </p>
+                    {c.price ? (
+                      <p style={{ margin: 0 }}>
+                        <span style={{ color: 'white', fontSize: '1.375rem', fontWeight: 800 }}>{c.price}</span>
+                        <span style={{ color: '#6B7280', fontSize: '0.75rem', marginLeft: '0.25rem' }}>USD/mo</span>
+                      </p>
+                    ) : (
+                      <p style={{ color: 'white', fontSize: '0.9375rem', fontWeight: 700, margin: 0 }}>Priced at its first traffic count</p>
+                    )}
+                    {/* No count that describes the category today means no number at all. */}
+                    {c.visits != null ? (
+                      <>
+                        <p style={{ color: '#D1D5DB', fontSize: '0.8125rem', margin: 0 }}>
+                          <strong style={{ color: 'white' }}>{c.visits.toLocaleString('en-US')}</strong> visits in 30 days
+                        </p>
+                        <p style={{ color: '#9CA3AF', fontSize: '0.75rem', lineHeight: 1.5, margin: 0 }}>
+                          {((c.comparisonVisits ?? 0) + (c.alternativesVisits ?? 0)).toLocaleString('en-US')} of them on comparison and alternatives pages
+                        </p>
+                      </>
+                    ) : (
+                      <p style={{ color: '#9CA3AF', fontSize: '0.75rem', lineHeight: 1.5, margin: 0 }}>{c.trafficNote}</p>
+                    )}
                     {ai && ai.byCategory[c.slug] && ai.byCategory[c.slug].total > 0 && (
                       <p style={{ color: '#60A5FA', fontSize: '0.8125rem', margin: 0 }}>
                         <strong>{ai.byCategory[c.slug].total.toLocaleString('en-US')}</strong> AI reads in the last 30 days
@@ -247,7 +258,7 @@ export default async function AdvertisePage() {
                     )}
                     {open && (
                       <p style={{ color: '#34D399', fontSize: '0.75rem', fontWeight: 700, margin: '0.25rem 0 0' }}>
-                        {c.checkout ? 'Start ' + c.label + ', ' + c.price + '/month \u2192' : 'Ask about ' + c.label + ' \u2192'}
+                        {c.checkout && c.price ? 'Start ' + c.label + ', ' + c.price + '/month \u2192' : 'Ask about ' + c.label + ' \u2192'}
                       </p>
                     )}
                   </a>

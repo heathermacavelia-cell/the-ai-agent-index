@@ -1,4 +1,5 @@
 import { createServiceClient } from '@/lib/supabase'
+import { categoryShort } from '@/lib/categories'
 import { NextRequest, NextResponse } from 'next/server'
 import { screenSubmission } from '@/lib/submissionScreen'
 
@@ -185,7 +186,7 @@ export async function POST(req: NextRequest) {
 
       const domain = website_url?.trim() ? website_url.trim().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0] : null
       const pricingDisplay = starting_price ? (pricing_model === 'one-time' ? `one-time — $${starting_price} paid once` : `${pricing_model} — $${starting_price}/mo`) : pricing_model
-      const categoryDisplay = primary_category.replace('ai-', '').replace(/-agents$/, '').replace(/-/g, ' ')
+      const categoryDisplay = categoryShort(primary_category)
 
       await resend.emails.send({
         from: 'The AI Agent Index <hello@theaiagentindex.com>',

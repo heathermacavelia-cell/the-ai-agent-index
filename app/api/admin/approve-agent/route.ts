@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { createServiceClient } from '@/lib/supabase'
+import { categoryShortBare, isCategorySlug } from '@/lib/categories'
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { randomBytes } from 'crypto'
@@ -127,10 +128,13 @@ export async function POST(req: NextRequest) {
       // records a sponsor, and when the category has no checkout link.
       // Numbers are "visits", never "people" (see TRAFFIC_SOURCE_NOTE).
       const cat = CATEGORY_SPONSORS.find(c => c.slug === agent.primary_category)
-      const catOffer = (tier === 'review' || tier === 'managed' || tier === 'legacy') && cat && !cat.sponsor && cat.checkout ? cat : null
-      const catCmp = catOffer ? catOffer.comparisonVisits + catOffer.alternativesVisits : 0
+      // No offer either while the category is reserved, not priced yet, or has no
+      // traffic count that describes it as it stands today (visits is null).
+      const catOffer = (tier === 'review' || tier === 'managed' || tier === 'legacy') && cat && !cat.sponsor && !cat.reserved && cat.checkout && cat.price && cat.visits != null ? cat : null
+      const catVisits = catOffer?.visits ?? 0
+      const catCmp = (catOffer?.comparisonVisits ?? 0) + (catOffer?.alternativesVisits ?? 0)
       const catText = catOffer
-        ? `The ${catOffer.label} category is open for a sponsor. Own the Category puts you in the spotlight at the top of the ${catOffer.label} category page and puts your banner on every other listing in the category, where buyers are comparing your competitors. In the last 30 days (${TRAFFIC_PERIOD}) the ${catOffer.label} category drew ${catOffer.visits.toLocaleString('en-US')} visits, ${catCmp.toLocaleString('en-US')} of them on comparison and alternatives pages. It is ${catOffer.price} a month, one sponsor per category, and once you are the sponsor you get 3 months' notice of any change to your price:
+        ? `The ${catOffer.label} category is open for a sponsor. Own the Category puts you in the spotlight at the top of the ${catOffer.label} category page and puts your banner on every other listing in the category, where buyers are comparing your competitors. In the last 30 days (${TRAFFIC_PERIOD}) the ${catOffer.label} category drew ${catVisits.toLocaleString('en-US')} visits, ${catCmp.toLocaleString('en-US')} of them on comparison and alternatives pages. It is ${catOffer.price} a month, one sponsor per category, and once you are the sponsor you get 3 months' notice of any change to your price:
 ${catOffer.checkout}
 Traffic and prices for every category: ${site}/advertise#availability
 
@@ -140,7 +144,7 @@ Traffic and prices for every category: ${site}/advertise#availability
         ? `<div style="background:#0B1220;color:#ffffff;border-radius:8px;padding:16px 20px;margin:20px 0">
             <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#34D399;text-transform:uppercase;letter-spacing:0.05em">${catOffer.label} is open for a sponsor</p>
             <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#D1D5DB"><strong style="color:#ffffff">Own the Category</strong> puts you in the spotlight at the top of the ${catOffer.label} category page and puts your banner on every other listing in the category, where buyers are comparing your competitors.</p>
-            <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#D1D5DB">In the last 30 days (${TRAFFIC_PERIOD}) the ${catOffer.label} category drew <strong style="color:#ffffff">${catOffer.visits.toLocaleString('en-US')} visits</strong>, ${catCmp.toLocaleString('en-US')} of them on comparison and alternatives pages.</p>
+            <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#D1D5DB">In the last 30 days (${TRAFFIC_PERIOD}) the ${catOffer.label} category drew <strong style="color:#ffffff">${catVisits.toLocaleString('en-US')} visits</strong>, ${catCmp.toLocaleString('en-US')} of them on comparison and alternatives pages.</p>
             <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#D1D5DB"><strong style="color:#ffffff">${catOffer.price} a month</strong>, one sponsor per category. Once you are the sponsor, you get 3 months' notice of any change to your price.</p>
             <p style="margin:0"><a href="${catOffer.checkout}" style="display:inline-block;background:#2563EB;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px">Own ${catOffer.label}, ${catOffer.price}/month</a></p>
             <p style="margin:10px 0 0;font-size:12px"><a href="${site}/advertise#availability" style="color:#93C5FD">Traffic and prices for every category</a></p>
@@ -164,7 +168,7 @@ Traffic and prices for every category: ${site}/advertise#availability
           const { data } = await supabase.from('changelog').select('agent_slug').gte('published_at', since).not('change_type', 'in', skip).in('agent_slug', slugs)
           stat = count(data)
         }
-        const catLabel = CATEGORY_SPONSORS.find(c => c.slug === agent.primary_category)?.label
+        const catLabel = isCategorySlug(agent.primary_category) ? categoryShortBare(agent.primary_category) : undefined
         if (stat.n >= 10 && catLabel) {
           changeLine = `In the last 30 days we logged ${stat.n} pricing and feature changes across ${stat.m} ${catLabel} agents on the index.`
         } else {

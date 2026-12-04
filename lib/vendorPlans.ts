@@ -1,3 +1,5 @@
+import { CATEGORIES, CATEGORY_COUNT_WORD, categoryShort } from '@/lib/categories'
+
 // SINGLE SOURCE OF TRUTH FOR EVERY PRICE AND CHECKOUT LINK ON THIS SITE.
 //
 // If a price appears on a page, it is imported from here. Never hardcode one.
@@ -104,6 +106,16 @@ export const CATEGORY_LINKS: Record<string, string> = {
   'ai-sales-agents': 'https://buy.stripe.com/6oU3cv0G2aUtdGr4CZdjO0c',
   'ai-hr-agents': 'https://buy.stripe.com/cNibJ1bkG3s1eKv9XjdjO0d',
   'ai-customer-success-agents': 'https://buy.stripe.com/9B66oH9cy4w59qb1qNdjO0e',
+  // Added 2026-12 with the four new categories. EMPTY ON PURPOSE until each is
+  // priced from its first traffic count and Heather creates its link. Empty is
+  // safe: the button falls back to the inquiry form.
+  // AI Video is promised to Capsule at an introductory $129/month for 6 months.
+  // That is a SEPARATE Stripe link (not this list price link, and not the
+  // Featured link).
+  'ai-assistant-agents': '',
+  'ai-meeting-agents': '',
+  'ai-voice-agents': '',
+  'ai-video-agents': '',
 }
 
 // The bands. A category's band is set by hand at a monthly refresh from its
@@ -332,7 +344,7 @@ export const PLACEMENTS: Placement[] = [
     price: 'from $199',
     period: 'USD/mo',
     checkout: '',
-    spots: 'One per category, eight in total',
+    spots: 'One per category, ' + CATEGORY_COUNT_WORD + ' in total',
     availability: 'Agents only',
     who: 'Be the first thing every buyer in your category sees.',
     lead: 'A full-width spotlight at the top of your category page, above every listing, and your banner at the top of every competitor listing in the category. Someone reading a competitor review has already narrowed their shortlist. This is the only placement that reaches them there.',
@@ -344,7 +356,7 @@ export const PLACEMENTS: Placement[] = [
       'Never shown on your own listing, and never on another category',
       'Labeled "Sponsored" so readers know it is paid',
     ],
-    note: 'Eight categories, one sponsor each, each priced by its own traffic. Pick yours in the table below, which shows every category\'s visits and price.',
+    note: CATEGORY_COUNT_WORD.charAt(0).toUpperCase() + CATEGORY_COUNT_WORD.slice(1) + ' categories, one sponsor each, each priced by its own traffic. Pick yours in the table below, which shows every category\'s visits and price.',
     badge: 'Highest reach',
     highlight: false,
   },
@@ -365,23 +377,82 @@ export interface CategorySponsor {
   slug: string
   label: string
   sponsor: string | null
-  price: string
+  /** Promised to a vendor who has not paid yet. Shown as "Reserved", with no buy button. */
+  reserved: boolean
+  /** null = not priced yet (a new category waiting for its first traffic count). */
+  price: string | null
   checkout: string
-  visits: number
-  comparisonVisits: number
-  alternativesVisits: number
+  /** null = there is NO count that describes this category as it stands today.
+   *  Never print a remembered or estimated figure in its place: show trafficNote. */
+  visits: number | null
+  comparisonVisits: number | null
+  alternativesVisits: number | null
+  /** Shown in place of the visit lines while visits is null. */
+  trafficNote: string
+  /** Agency Spotlight only: the price band this category keeps until it is next
+   *  measured. A category with no visits AND no held band is not offered to agencies. */
+  heldSpotlightBand: 'high' | 'mid' | 'low' | null
 }
 
-export const CATEGORY_SPONSORS: CategorySponsor[] = [
-  { slug: 'ai-coding-agents', label: 'Coding', sponsor: null, price: '$499', checkout: CATEGORY_LINKS['ai-coding-agents'], visits: 5250, comparisonVisits: 673, alternativesVisits: 2349 },
-  { slug: 'ai-workflow-agents', label: 'Workflow', sponsor: null, price: '$299', checkout: CATEGORY_LINKS['ai-workflow-agents'], visits: 2060, comparisonVisits: 646, alternativesVisits: 122 },
-  { slug: 'ai-research-agents', label: 'Research', sponsor: null, price: '$249', checkout: CATEGORY_LINKS['ai-research-agents'], visits: 1084, comparisonVisits: 313, alternativesVisits: 79 },
-  { slug: 'ai-customer-support-agents', label: 'Customer Support', sponsor: null, price: '$249', checkout: CATEGORY_LINKS['ai-customer-support-agents'], visits: 905, comparisonVisits: 237, alternativesVisits: 11 },
-  { slug: 'ai-marketing-agents', label: 'Marketing', sponsor: null, price: '$199', checkout: CATEGORY_LINKS['ai-marketing-agents'], visits: 1134, comparisonVisits: 254, alternativesVisits: 8 },
-  { slug: 'ai-sales-agents', label: 'Sales', sponsor: null, price: '$199', checkout: CATEGORY_LINKS['ai-sales-agents'], visits: 879, comparisonVisits: 128, alternativesVisits: 29 },
-  { slug: 'ai-hr-agents', label: 'HR', sponsor: null, price: '$199', checkout: CATEGORY_LINKS['ai-hr-agents'], visits: 568, comparisonVisits: 234, alternativesVisits: 17 },
-  { slug: 'ai-customer-success-agents', label: 'Customer Success', sponsor: null, price: '$199', checkout: CATEGORY_LINKS['ai-customer-success-agents'], visits: 284, comparisonVisits: 81, alternativesVisits: 24 },
-]
+// THE DECEMBER 2026 SPLIT. Four categories were added and 85 listings moved out
+// of Workflow, Customer Support and Marketing. The Oct 10 - Nov 8 counts for
+// those three included the listings that left, so they no longer describe the
+// categories and are NOT shown (Heather 2026-12-04: never leave an old figure
+// beside a split category). Their last counts were Workflow 2,060 / 646 / 122,
+// Customer Support 905 / 237 / 11, Marketing 1,134 / 254 / 8 (visits /
+// comparison / alternatives) - kept here as a record only.
+// AT THE NEXT MONTHLY TRAFFIC UPDATE: put real numbers on all twelve, set the
+// prices of the four new ones and re-check the three split ones against
+// CATEGORY_BANDS, and delete the notes and the held bands.
+const SPLIT_NOTE = 'Being re-measured. Listings moved to new categories in December 2026, so the last count no longer describes this category.'
+const NEW_NOTE = 'New in December 2026. Its first traffic count comes with the next monthly update.'
+
+type CategoryTraffic = Partial<Omit<CategorySponsor, 'slug' | 'label' | 'checkout'>>
+
+// One entry per category, in the order the /advertise grid shows them.
+// A category in the registry (lib/categories.ts) with no entry here is shown
+// as new and not yet measured, so a missing entry can never print a wrong number.
+const CATEGORY_TRAFFIC: Record<string, CategoryTraffic> = {
+  'ai-coding-agents': { price: '$499', visits: 5250, comparisonVisits: 673, alternativesVisits: 2349 },
+  'ai-workflow-agents': { price: '$299', trafficNote: SPLIT_NOTE, heldSpotlightBand: 'high' },
+  'ai-research-agents': { price: '$249', visits: 1084, comparisonVisits: 313, alternativesVisits: 79 },
+  'ai-customer-support-agents': { price: '$249', trafficNote: SPLIT_NOTE, heldSpotlightBand: 'mid' },
+  'ai-marketing-agents': { price: '$199', trafficNote: SPLIT_NOTE, heldSpotlightBand: 'high' },
+  'ai-sales-agents': { price: '$199', visits: 879, comparisonVisits: 128, alternativesVisits: 29 },
+  'ai-hr-agents': { price: '$199', visits: 568, comparisonVisits: 234, alternativesVisits: 17 },
+  'ai-customer-success-agents': { price: '$199', visits: 284, comparisonVisits: 81, alternativesVisits: 24 },
+  'ai-assistant-agents': {},
+  'ai-meeting-agents': {},
+  'ai-voice-agents': {},
+  // Capsule agreed by email on 2026-12-02. When Stripe shows the payment, set
+  // sponsor: 'Capsule' and remove `reserved`.
+  'ai-video-agents': { reserved: true },
+}
+
+const TRAFFIC_ORDER = Object.keys(CATEGORY_TRAFFIC)
+export const CATEGORY_SPONSORS: CategorySponsor[] = [...CATEGORIES]
+  .sort((a, b) => {
+    const ia = TRAFFIC_ORDER.indexOf(a.slug)
+    const ib = TRAFFIC_ORDER.indexOf(b.slug)
+    return (ia < 0 ? TRAFFIC_ORDER.length : ia) - (ib < 0 ? TRAFFIC_ORDER.length : ib)
+  })
+  .map((c) => {
+    const t = CATEGORY_TRAFFIC[c.slug] ?? {}
+    const measured = t.visits != null
+    return {
+      slug: c.slug,
+      label: categoryShort(c.slug),
+      sponsor: t.sponsor ?? null,
+      reserved: t.reserved ?? false,
+      price: t.price ?? null,
+      checkout: CATEGORY_LINKS[c.slug] ?? '',
+      visits: measured ? t.visits! : null,
+      comparisonVisits: measured ? t.comparisonVisits ?? 0 : null,
+      alternativesVisits: measured ? t.alternativesVisits ?? 0 : null,
+      trafficNote: measured ? '' : t.trafficNote ?? NEW_NOTE,
+      heldSpotlightBand: t.heldSpotlightBand ?? null,
+    }
+  })
 
 // --- INDEPENDENT AGENT TEST, ruled 2026-11-09e / priced 2026-11-10 (Heather) ---
 // One-time. The vendor pays for the TEST, never the result: same published task
@@ -480,9 +551,11 @@ export const AGENCY_SPOTLIGHT_LINKS: Record<SpotlightBand['id'], Record<Spotligh
 export interface SpotlightCategory {
   slug: string
   label: string
-  visits: number
-  comparisonVisits: number
-  alternativesVisits: number
+  /** null while the category is being re-measured: show trafficNote, never a number. */
+  visits: number | null
+  comparisonVisits: number | null
+  alternativesVisits: number | null
+  trafficNote: string
   band: SpotlightBand
 }
 
@@ -493,7 +566,20 @@ export function spotlightBandFor(visits: number): SpotlightBand {
 // Same traffic snapshot as Own the Category (TRAFFIC_PERIOD), coding excluded.
 export const SPOTLIGHT_CATEGORIES: SpotlightCategory[] = CATEGORY_SPONSORS
   .filter(c => !AGENCY_SPOTLIGHT_EXCLUDED.includes(c.slug))
-  .map(c => ({ slug: c.slug, label: c.label, visits: c.visits, comparisonVisits: c.comparisonVisits, alternativesVisits: c.alternativesVisits, band: spotlightBandFor(c.visits) }))
+  // No count and no held band means no price yet, so the category is not
+  // offered to agencies until its first traffic count.
+  .filter(c => c.visits != null || c.heldSpotlightBand != null)
+  .map(c => ({
+    slug: c.slug,
+    label: c.label,
+    visits: c.visits,
+    comparisonVisits: c.comparisonVisits,
+    alternativesVisits: c.alternativesVisits,
+    trafficNote: c.trafficNote,
+    band: c.visits != null
+      ? spotlightBandFor(c.visits)
+      : AGENCY_SPOTLIGHT_BANDS.find(b => b.id === c.heldSpotlightBand) ?? AGENCY_SPOTLIGHT_BANDS[AGENCY_SPOTLIGHT_BANDS.length - 1],
+  }))
 
 export function spotlightCheckout(category: string, term: SpotlightTerm): string {
   const cat = SPOTLIGHT_CATEGORIES.find(c => c.slug === category)

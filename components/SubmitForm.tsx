@@ -1,18 +1,10 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { TIERS, getTier, CATEGORY_SPONSORS, FEATURED_EXAMPLE_REPORT, type TierId } from '@/lib/vendorPlans'
+import { TIERS, getTier, FEATURED_EXAMPLE_REPORT, type TierId } from '@/lib/vendorPlans'
 import { CUSTOMER_SEGMENT_OPTIONS } from '@/lib/taxonomy'
+import { CATEGORIES as REGISTRY, categoryShortBare, isCategorySlug } from '@/lib/categories'
 
-const CATEGORIES = [
-  { value: 'ai-sales-agents', label: 'AI Sales Agents' },
-  { value: 'ai-customer-support-agents', label: 'AI Customer Support Agents' },
-  { value: 'ai-research-agents', label: 'AI Research Agents' },
-  { value: 'ai-marketing-agents', label: 'AI Marketing Agents' },
-  { value: 'ai-coding-agents', label: 'AI Coding Agents' },
-  { value: 'ai-hr-agents', label: 'AI HR Agents' },
-  { value: 'ai-workflow-agents', label: 'AI Workflow Agents' },
-  { value: 'ai-customer-success-agents', label: 'AI Customer Success Agents' },
-]
+const CATEGORIES = REGISTRY.map(c => ({ value: c.slug, label: c.name }))
 
 const PRICING_MODELS = ['free', 'freemium', 'subscription', 'usage-based', 'one-time', 'custom']
 
@@ -335,7 +327,7 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
           <label style={labelStyle}>How should we handle your listing? <span style={{ color: '#EF4444' }}>*</span></label>
           {(() => {
             const n = aiReadsByCategory[form.primary_category] ?? 0
-            const label = CATEGORY_SPONSORS.find(c => c.slug === form.primary_category)?.label
+            const label = isCategorySlug(form.primary_category) ? categoryShortBare(form.primary_category) : undefined
             if (!label || n < 100) return null
             return (
               <p style={{ margin: '0.5rem 0 0', fontSize: '0.8125rem', color: '#1E3A8A', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '0.5rem', padding: '0.625rem 0.75rem', lineHeight: 1.55 }}>

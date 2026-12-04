@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { createClient } from '@/lib/supabase'
 import { CATEGORY_SLUGS } from '@/lib/taxonomy'
 import { resolveRating } from '@/lib/rating'
+import { CATEGORY_COUNT_WORD } from '@/lib/categories'
 
 /**
  * Every figure the site publishes about itself comes from here, read from the
@@ -90,11 +91,9 @@ export function isInDate(row: CatalogRow, now = Date.now()): boolean {
   return Date.parse(row.last_verified_at) >= now - days * 86400000
 }
 
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
-/** "eight" today. Follows the taxonomy if a category is ever added. */
+/** "twelve" today. Follows the category registry (lib/categories.ts). */
 export function categoryCountWord(): string {
-  const n = Object.keys(CATEGORY_SLUGS).length
-  return WORDS[n] ?? String(n)
+  return CATEGORY_COUNT_WORD
 }
 
 export function shortDate(iso: string | null | undefined): string {

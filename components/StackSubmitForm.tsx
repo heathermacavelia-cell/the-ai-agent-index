@@ -1,16 +1,8 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
+import { CATEGORIES as REGISTRY } from '@/lib/categories'
 
-const CATEGORIES = [
-  { slug: 'ai-sales-agents', label: 'AI Sales Agents' },
-  { slug: 'ai-customer-support-agents', label: 'AI Customer Support Agents' },
-  { slug: 'ai-research-agents', label: 'AI Research Agents' },
-  { slug: 'ai-marketing-agents', label: 'AI Marketing Agents' },
-  { slug: 'ai-coding-agents', label: 'AI Coding Agents' },
-  { slug: 'ai-hr-agents', label: 'AI HR Agents' },
-  { slug: 'ai-workflow-agents', label: 'AI Workflow Agents' },
-  { slug: 'ai-customer-success-agents', label: 'AI Customer Success Agents' },
-]
+const CATEGORIES = REGISTRY.map(c => ({ slug: c.slug, label: c.name }))
 
 const DIFFICULTIES = [
   { value: 'easy', label: 'Easy — no-code setup, works out of the box' },

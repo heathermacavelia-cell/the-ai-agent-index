@@ -292,8 +292,8 @@ export default async function BestAiVideoMarketingAgentsPage() {
       </div>
 
       <div style={{ borderTop: '1px solid #E5E7EB', paddingTop: '2rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        <Link href="/ai-marketing-agents" style={card}>
-          <p style={cardTitle}>AI marketing agents</p>
+        <Link href="/ai-video-agents" style={card}>
+          <p style={cardTitle}>AI video agents</p>
           <p style={cardSub}>Browse full category &#x2192;</p>
         </Link>
         <Link href="/resources/guides/best-ai-agents-for-marketing-teams" style={card}>

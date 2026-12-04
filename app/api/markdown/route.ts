@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase'
 import { resolveRating, parseSubScores } from '@/lib/rating'
 import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime } from '@/lib/price'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
+import { CATEGORIES } from '@/lib/categories'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,18 +63,11 @@ export async function GET(request: NextRequest) {
 
 The structured, machine-readable directory of AI agents for business automation.
 
-Browse ${count ?? 0}+ AI agents across sales, support, research, marketing, coding, and HR.
+Browse ${count ?? 0}+ AI agents across ${CATEGORIES.length} business categories.
 
 ## Categories
 
-- [AI Sales Agents](/ai-sales-agents)
-- [AI Customer Support Agents](/ai-customer-support-agents)
-- [AI Research Agents](/ai-research-agents)
-- [AI Marketing Agents](/ai-marketing-agents)
-- [AI Coding Agents](/ai-coding-agents)
-- [AI HR Agents](/ai-hr-agents)
-- [AI Workflow Agents](/ai-workflow-agents)
-- [AI Customer Success Agents](/ai-customer-success-agents)
+${CATEGORIES.map(c => `- [${c.name}](/${c.slug})`).join('\n')}
 
 ## Resources
 

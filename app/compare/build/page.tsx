@@ -1,6 +1,7 @@
 'use client'
 import { useCompare } from '@/components/CompareProvider'
 import AgentLogo from '@/components/AgentLogo'
+import { categoryShort } from '@/lib/categories'
 import { customerSegmentLabel, dataTrainingLabel } from '@/lib/taxonomy'
 import { formatPrice, type PriceInfo } from '@/lib/price'
 import Link from 'next/link'
@@ -286,7 +287,7 @@ function CompareBuildContent() {
   function getCellContent(agent: AgentDetail, key: string): ReactNode {
     switch (key) {
       case 'developer': return agent.developer
-      case 'primary_category': return agent.primary_category.replace('ai-', '').replace('-agents', '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+      case 'primary_category': return categoryShort(agent.primary_category)
       case 'editorial_rating': {
         const total = agent.editorial_rating?.total
         if (total == null) return <span style={{ color: '#9CA3AF' }}>Not rated</span>

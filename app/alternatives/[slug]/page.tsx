@@ -1,4 +1,5 @@
 import { trustLine } from '@/lib/trustLine'
+import { categoryLower } from '@/lib/categories'
 import { EDITOR_PERSON } from '@/lib/editor'
 import { createClient } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
@@ -591,13 +592,13 @@ export default async function AlternativesPage({ params }: Props) {
 
         <div style={{ backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem', textAlign: 'center' }}>
           <p style={{ fontWeight: 700, color: '#111827', fontSize: '1.125rem', marginBottom: '0.5rem' }}>
-            Browse all {alt.category.replace('ai-', '').split('-').join(' ')}
+            Browse all {categoryLower(alt.category).replace(/^AI /, '')}
           </p>
           <p style={{ color: '#6B7280', fontSize: '0.875rem', marginBottom: '1rem' }}>
             Compare pricing, capabilities, and integrations across every agent in this category.
           </p>
           <Link href={'/' + alt.category} style={{ display: 'inline-block', backgroundColor: '#2563EB', color: 'white', padding: '0.625rem 1.5rem', borderRadius: '0.5rem', textDecoration: 'none', fontWeight: 600, fontSize: '0.9375rem' }}>
-            View all {alt.category.replace('ai-', '').split('-').join(' ')} →
+            View all {categoryLower(alt.category).replace(/^AI /, '')} →
           </Link>
         </div>
 

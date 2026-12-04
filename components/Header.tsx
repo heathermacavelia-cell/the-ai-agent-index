@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react'
 import McpMark from '@/components/McpMark'
 import { getTier } from '@/lib/vendorPlans'
+import { CATEGORIES } from '@/lib/categories'
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -17,16 +18,8 @@ export default function Header() {
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
   }, [])
-  const navLinks = [
-    ['/ai-sales-agents', 'Sales'],
-    ['/ai-customer-support-agents', 'Support'],
-    ['/ai-research-agents', 'Research'],
-    ['/ai-marketing-agents', 'Marketing'],
-    ['/ai-coding-agents', 'Coding'],
-    ['/ai-hr-agents', 'HR'],
-    ['/ai-workflow-agents', 'Workflow'],
-    ['/ai-customer-success-agents', 'Customer Success'],
-  ]
+  // From the category registry (lib/categories.ts). The menu adds the word "Agents".
+  const navLinks = CATEGORIES.map(c => ['/' + c.slug, c.menu])
   return (
     <header style={{ backgroundColor: '#030712', borderBottom: '1px solid #1F2937', position: 'sticky', top: 0, zIndex: 50 }}>
       <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 clamp(1rem, 3vw, 2.5rem)' }}>
@@ -48,10 +41,13 @@ export default function Header() {
                 <svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5' style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}><path d='M6 9l6 6 6-6'/></svg>
               </button>
               {dropdownOpen && (
-                <div style={{ position: 'absolute', top: 'calc(100% + 8px)', left: 0, backgroundColor: '#0F172A', border: '1px solid #1F2937', borderRadius: '0.75rem', padding: '0.5rem', minWidth: '260px', boxShadow: '0 20px 40px rgba(0,0,0,0.4)', zIndex: 100 }}>
+                <div style={{ position: 'absolute', top: 'calc(100% + 8px)', left: 0, backgroundColor: '#0F172A', border: '1px solid #1F2937', borderRadius: '0.75rem', padding: '0.5rem', minWidth: '460px', boxShadow: '0 20px 40px rgba(0,0,0,0.4)', zIndex: 100 }}>
+                  {/* Two columns: twelve categories in one column ran off short laptop screens. */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: '0.25rem' }}>
                   {navLinks.map(([href, label]) => (
-                    <a key={href} href={href} onClick={() => setDropdownOpen(false)} style={{ display: 'block', padding: '0.625rem 0.75rem', borderRadius: '0.5rem', textDecoration: 'none', color: 'white', fontSize: '0.8125rem', fontWeight: 600 }} onMouseEnter={e => e.currentTarget.style.backgroundColor='#1F2937'} onMouseLeave={e => e.currentTarget.style.backgroundColor='transparent'}>{label} Agents</a>
+                    <a key={href} href={href} onClick={() => setDropdownOpen(false)} style={{ display: 'block', padding: '0.625rem 0.75rem', borderRadius: '0.5rem', textDecoration: 'none', color: 'white', fontSize: '0.8125rem', fontWeight: 600, whiteSpace: 'nowrap' }} onMouseEnter={e => e.currentTarget.style.backgroundColor='#1F2937'} onMouseLeave={e => e.currentTarget.style.backgroundColor='transparent'}>{label} Agents</a>
                   ))}
+                  </div>
                   <div style={{ borderTop: '1px solid #1F2937', margin: '0.5rem 0' }} />
                   <a href='/ai-automation-agencies' onClick={() => setDropdownOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.625rem 0.75rem', borderRadius: '0.5rem', textDecoration: 'none', color: '#34D399', fontSize: '0.8125rem', fontWeight: 600 }} onMouseEnter={e => e.currentTarget.style.backgroundColor='#1F2937'} onMouseLeave={e => e.currentTarget.style.backgroundColor='transparent'}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
@@ -145,7 +141,7 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <div style={{ backgroundColor: '#0F172A', borderTop: '1px solid #1F2937', padding: '1rem 1.5rem' }} className="mobile-menu">
+        <div style={{ backgroundColor: '#0F172A', borderTop: '1px solid #1F2937', padding: '1rem 1.5rem', maxHeight: 'calc(100dvh - 3.5rem)', overflowY: 'auto' }} className="mobile-menu">
           <form action="/search" method="GET" style={{ marginBottom: '1rem' }}>
             <div style={{ position: 'relative' }}>
               <svg style={{ position: 'absolute', left: '0.625rem', top: '50%', transform: 'translateY(-50%)', color: '#6B7280', pointerEvents: 'none' }}
@@ -161,7 +157,7 @@ export default function Header() {
             {navLinks.map(([href, label]) => (
               <a key={href} href={href} onClick={() => setMenuOpen(false)}
                 style={{ color: '#D1D5DB', fontSize: '0.9375rem', padding: '0.625rem 0.5rem', textDecoration: 'none', borderBottom: '1px solid #1F2937' }}>
-                {label}
+                {label} Agents
               </a>
             ))}
             <a href="/ai-automation-agencies" onClick={() => setMenuOpen(false)} style={{ color: '#34D399', fontSize: '0.9375rem', padding: '0.625rem 0.5rem', textDecoration: 'none', fontWeight: 600, borderBottom: '1px solid #1F2937', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>

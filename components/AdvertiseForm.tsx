@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { PLACEMENTS, AGENT_TEST } from '@/lib/vendorPlans'
+import { CATEGORIES } from '@/lib/categories'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -91,14 +92,7 @@ export default function AdvertiseForm() {
         <label style={labelStyle}>Most relevant category</label>
         <select name="category" value={form.category} onChange={handleChange} style={inputStyle}>
           <option value="">Select a category</option>
-          <option value="AI Sales Agents">AI Sales Agents</option>
-          <option value="AI Customer Support Agents">AI Customer Support Agents</option>
-          <option value="AI Research Agents">AI Research Agents</option>
-          <option value="AI Marketing Agents">AI Marketing Agents</option>
-          <option value="AI Coding Agents">AI Coding Agents</option>
-          <option value="AI HR Agents">AI HR Agents</option>
-          <option value="AI Workflow Agents">AI Workflow Agents</option>
-          <option value="AI Customer Success Agents">AI Customer Success Agents</option>
+          {CATEGORIES.map(c => <option key={c.slug} value={c.name}>{c.name}</option>)}
         </select>
       </div>
       <div>

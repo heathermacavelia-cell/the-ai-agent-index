@@ -1,6 +1,7 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import AgentLogo from '@/components/AgentLogo'
+import { categoryShort } from '@/lib/categories'
 import Link from 'next/link'
 import type { Agent } from '@/types/agent'
 import { resolveRating } from '@/lib/rating'
@@ -23,7 +24,7 @@ export default function FeaturedAgentsTable({ agents }: { agents: Agent[] }) {
         <tbody>
           {agents.map((agent, i) => {
             const displayRating = (agent.editorial_rating ?? 0) > 0 ? agent.editorial_rating : (agent.rating_avg ?? 0)
-            const categoryLabel = agent.primary_category.replace('ai-', '').replace(/-agents$/, '').split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+            const categoryLabel = categoryShort(agent.primary_category)
             const pricingLabel = agent.pricing_model ? agent.pricing_model.charAt(0).toUpperCase() + agent.pricing_model.slice(1) : '—'
             return (
               <tr

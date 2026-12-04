@@ -294,8 +294,8 @@ export default async function BestAIVoiceAgentsPage() {
       </div>
 
       <div style={{ borderTop: '1px solid #E5E7EB', paddingTop: '2rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        <Link href="/ai-customer-support-agents" style={card}>
-          <p style={cardTitle}>AI customer support agents</p>
+        <Link href="/ai-voice-agents" style={card}>
+          <p style={cardTitle}>AI voice agents</p>
           <p style={cardSub}>Browse full category &#x2192;</p>
         </Link>
         <Link href="/resources/guides/best-ai-agents-for-customer-support" style={card}>

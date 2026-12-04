@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { money } from '@/lib/price'
+import { CATEGORIES as REGISTRY, categoryShort } from '@/lib/categories'
 
 interface Review {
   id: string
@@ -94,16 +95,7 @@ interface AgentOption {
   short_description: string
 }
 
-const CATEGORIES = [
-  { slug: 'ai-sales-agents', label: 'AI Sales Agents' },
-  { slug: 'ai-customer-support-agents', label: 'AI Customer Support Agents' },
-  { slug: 'ai-research-agents', label: 'AI Research Agents' },
-  { slug: 'ai-marketing-agents', label: 'AI Marketing Agents' },
-  { slug: 'ai-coding-agents', label: 'AI Coding Agents' },
-  { slug: 'ai-hr-agents', label: 'AI HR Agents' },
-  { slug: 'ai-workflow-agents', label: 'AI Workflow Agents' },
-  { slug: 'ai-customer-success-agents', label: 'AI Customer Success Agents' },
-]
+const CATEGORIES = REGISTRY.map(c => ({ slug: c.slug, label: c.name }))
 
 const DIFFICULTIES = ['easy', 'moderate', 'complex']
 
@@ -825,7 +817,7 @@ export default function AdminPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', flexWrap: 'wrap' as const, marginBottom: '0.25rem' }}>
                         <span style={{ display: 'inline-block', width: '0.5rem', height: '0.5rem', borderRadius: '50%', backgroundColor: severity === 'never' ? '#7C3AED' : severity === 'critical' ? '#DC2626' : severity === 'overdue' ? '#D97706' : '#059669' }} />
                         <span style={{ fontWeight: 600, fontSize: '0.875rem', color: '#111827' }}>{agent.name}</span>
-                        <span style={{ fontSize: '0.7rem', color: '#6B7280', backgroundColor: '#F3F4F6', padding: '0.1rem 0.4rem', borderRadius: '9999px' }}>{agent.primary_category.replace('ai-', '').replace(/-agents$/, '').replace(/-/g, ' ')}</span>
+                        <span style={{ fontSize: '0.7rem', color: '#6B7280', backgroundColor: '#F3F4F6', padding: '0.1rem 0.4rem', borderRadius: '9999px' }}>{categoryShort(agent.primary_category)}</span>
                         {verifyFilter === 'affiliate' && <span style={{ fontSize: '0.65rem', color: '#2563EB', backgroundColor: '#EFF6FF', padding: '0.1rem 0.4rem', borderRadius: '9999px', fontWeight: 600 }}>{agent.is_affiliate ? 'affiliate' : 'managed'}</span>}
                         {agent.editorial_rating && <span style={{ fontSize: '0.7rem', color: '#6B7280' }}>Rating: {agent.editorial_rating}</span>}
                       </div>

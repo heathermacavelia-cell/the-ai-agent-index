@@ -1,4 +1,5 @@
 import { createServiceClient } from '@/lib/supabase'
+import { isCategorySlug } from '@/lib/categories'
 import { NextResponse } from 'next/server'
 
 export const runtime = 'edge'
@@ -68,10 +69,12 @@ export async function GET(req: Request) {
       ...(agents.data ?? []).map((r) => `${SITE}/agents/${r.slug}`),
       ...(comparisons.data ?? []).map((r) => `${SITE}/compare/${r.slug}`),
       ...(alternatives.data ?? []).map((r) => `${SITE}/alternatives/${r.slug}`),
-      ...(categories.data ?? []).map((r) => `${SITE}/${r.slug}`),
+      // Only categories this build serves (lib/categories.ts). A row in the
+      // `categories` table whose page is not live yet must not be pinged.
+      ...(categories.data ?? []).filter((r) => isCategorySlug(r.slug)).map((r) => `${SITE}/${r.slug}`),
       // A changed agent changes its category page ("Updated" date, ratings),
       // the homepage (Latest changes, Recently Verified) and /changelog.
-      ...(agents.data ?? []).filter((r) => r.primary_category).map((r) => `${SITE}/${r.primary_category}`),
+      ...(agents.data ?? []).filter((r) => isCategorySlug(r.primary_category)).map((r) => `${SITE}/${r.primary_category}`),
       ...((agents.data ?? []).length > 0 ? [SITE + '/', `${SITE}/changelog`] : []),
       ...(guides.data ?? []).map((r) => `${SITE}/resources/guides/${r.slug}`),
       ...(agencies.data ?? []).map((r) => `${SITE}/agencies/${r.slug}`),

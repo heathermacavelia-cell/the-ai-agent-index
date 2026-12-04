@@ -2,6 +2,7 @@
 import AgentLogo from '@/components/AgentLogo'
 import McpMark from '@/components/McpMark'
 import { formatCardPrice, money, currencyPrefix, isOneTime } from '@/lib/price'
+import { CATEGORY_SHORT_LABELS } from '@/lib/categories'
 
 interface StackAgent {
   agent_slug: string
@@ -31,16 +32,7 @@ interface StackCardProps {
   discussion_count?: number
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  'ai-sales-agents': 'Sales',
-  'ai-customer-support-agents': 'Support',
-  'ai-research-agents': 'Research',
-  'ai-marketing-agents': 'Marketing',
-  'ai-coding-agents': 'Coding',
-  'ai-hr-agents': 'HR',
-  'ai-workflow-agents': 'Workflow',
-  'ai-customer-success-agents': 'Customer Success',
-}
+const CATEGORY_LABELS: Record<string, string> = CATEGORY_SHORT_LABELS
 
 const DIFFICULTY_COLORS: Record<string, string> = {
   easy: '#10B981',

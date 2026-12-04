@@ -1,19 +1,11 @@
 import { createClient } from '@/lib/supabase'
 import { resolveRating, parseSubScores } from '@/lib/rating'
 import { money, currencyPrefix, subscriptionUnit, isOneTime } from '@/lib/price'
+import { CATEGORY_NAMES } from '@/lib/categories'
 
 export const dynamic = 'force-dynamic'
 
-const CATEGORY_LABELS: Record<string, string> = {
-  'ai-sales-agents': 'AI Sales Agents',
-  'ai-customer-support-agents': 'AI Customer Support Agents',
-  'ai-research-agents': 'AI Research Agents',
-  'ai-marketing-agents': 'AI Marketing Agents',
-  'ai-coding-agents': 'AI Coding Agents',
-  'ai-hr-agents': 'AI HR Agents',
-  'ai-workflow-agents': 'AI Workflow Agents',
-  'ai-customer-success-agents': 'AI Customer Success Agents',
-}
+const CATEGORY_LABELS: Record<string, string> = CATEGORY_NAMES
 
 const SERVICE_LABELS: Record<string, string> = {
   'ai-agent-building': 'AI Agent Building', 'workflow-automation': 'Workflow Automation',

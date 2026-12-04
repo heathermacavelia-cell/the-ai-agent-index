@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase'
+import { categoryName } from '@/lib/categories'
 import { isOnOurRadar, displayRating } from '@/lib/rating'
 
 export type BadgeType = 'listed' | 'mcp-server' | 'category-leader' | 'rated' | 'transparent-pricing'
@@ -40,7 +41,7 @@ export async function getEligibleBadges(agent: {
   const badges: BadgeInfo[] = []
   const year = new Date().getUTCFullYear()
   const nameSub = agent.name.toUpperCase() + ' \u00B7 AI AGENT INDEX'
-  const categorySub = agent.name.toUpperCase() + ' \u00B7 ' + agent.primary_category.replace(/-/g, ' ').toUpperCase()
+  const categorySub = agent.name.toUpperCase() + ' \u00B7 ' + categoryName(agent.primary_category).toUpperCase()
 
   const rating = displayRating(agent)
   if (rating != null && rating >= 4.5 && !isOnOurRadar(agent)) {

@@ -3,6 +3,7 @@ import { useState, useEffect, Fragment, ReactNode } from 'react'
 import VendorListingBox, { type VendorBoxData } from '@/components/VendorListingBox'
 import Link from 'next/link'
 import AgentLogo from '@/components/AgentLogo'
+import { categoryName } from '@/lib/categories'
 import { capabilityLabel } from '@/lib/tags'
 import McpMark from '@/components/McpMark'
 import CompareButton from '@/components/CompareButton'
@@ -431,7 +432,7 @@ export default function AgentPageClient({
       <Link href="/" style={{ color: '#6B7280', textDecoration: 'none' }}>Home</Link>
         <span style={{ color: '#D1D5DB' }}>/</span>
         <Link href={'/' + agent.primary_category} style={{ color: '#6B7280', textDecoration: 'none' }}>
-          {agent.primary_category.split('-').map((w: string) => w === 'ai' ? 'AI' : w === 'hr' ? 'HR' : w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+          {categoryName(agent.primary_category)}
         </Link>
         <span style={{ color: '#D1D5DB' }}>/</span>
         <span style={{ color: '#111827' }}>{agent.name}</span>

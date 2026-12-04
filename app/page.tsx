@@ -16,6 +16,7 @@ import { getActiveAgentCount } from '@/lib/agentCount'
 import { categoryCountWord, getCatalogRows, getSiteStats, isInDate, longDate, ratingOf, shortDate, type CatalogRow } from '@/lib/siteStats'
 import { formatCardPrice } from '@/lib/price'
 import { getTier } from '@/lib/vendorPlans'
+import { CATEGORY_SHORT_LABELS } from '@/lib/categories'
 
 export async function generateMetadata(): Promise<Metadata> {
   const count = await getActiveAgentCount()
@@ -36,16 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const CATEGORY_SHORT: Record<string, string> = {
-  'ai-sales-agents': 'Sales',
-  'ai-customer-support-agents': 'Customer Support',
-  'ai-research-agents': 'Research',
-  'ai-marketing-agents': 'Marketing',
-  'ai-coding-agents': 'Coding',
-  'ai-hr-agents': 'HR',
-  'ai-workflow-agents': 'Workflow',
-  'ai-customer-success-agents': 'Customer Success',
-}
+const CATEGORY_SHORT: Record<string, string> = CATEGORY_SHORT_LABELS
 
 const MCP_LABELS: Record<string, string> = { server: 'Server', both: 'Server + client', client: 'Client' }
 

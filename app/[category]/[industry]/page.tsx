@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { fetchAgentsByCategoryAndIndustry } from '@/lib/supabase'
 import { PRIMARY_CATEGORIES, INDUSTRY_TAGS, CATEGORY_SLUGS, INDUSTRY_SLUGS } from '@/lib/taxonomy'
 import { getCategoryFromSlug, getIndustryFromSlug } from '@/lib/utils'
+import { CATEGORIES } from '@/lib/categories'
 import CategoryPageClient from '@/components/CategoryPageClient'
 import { createClient } from '@/lib/supabase'
 import { longDate } from '@/lib/siteStats'
@@ -14,38 +15,10 @@ type Props = {
   params: { category: string; industry: string }
 }
 
-const CATEGORY_VERBS: Record<string, string> = {
-  'ai-sales-agents': 'automate sales, generate leads, and close more deals',
-  'ai-customer-support-agents': 'resolve support tickets, reduce wait times, and improve CSAT',
-  'ai-research-agents': 'conduct deep research, synthesise data, and accelerate decision-making',
-  'ai-marketing-agents': 'create content, automate campaigns, and grow pipeline',
-  'ai-coding-agents': 'write, review, and ship code faster',
-  'ai-hr-agents': 'automate recruiting, onboarding, and HR workflows',
-  'ai-workflow-agents': 'automate business processes and orchestrate tasks',
-  'ai-customer-success-agents': 'reduce churn, automate onboarding, and drive expansion',
-}
-
-const CATEGORY_SHORT: Record<string, string> = {
-  'ai-sales-agents': 'AI sales agents',
-  'ai-customer-support-agents': 'AI customer support agents',
-  'ai-research-agents': 'AI research agents',
-  'ai-marketing-agents': 'AI marketing agents',
-  'ai-coding-agents': 'AI coding agents',
-  'ai-hr-agents': 'AI HR agents',
-  'ai-workflow-agents': 'AI workflow agents',
-  'ai-customer-success-agents': 'AI customer success agents',
-}
-
-const CATEGORY_TITLE_SHORT: Record<string, string> = {
-  'ai-sales-agents': 'AI Sales Agents',
-  'ai-customer-support-agents': 'AI Support Agents',
-  'ai-research-agents': 'AI Research Agents',
-  'ai-marketing-agents': 'AI Marketing Agents',
-  'ai-coding-agents': 'AI Coding Agents',
-  'ai-hr-agents': 'AI HR Agents',
-  'ai-workflow-agents': 'AI Workflow Agents',
-  'ai-customer-success-agents': 'AI CS Agents',
-}
+// All three come from the category registry (lib/categories.ts).
+const CATEGORY_VERBS: Record<string, string> = Object.fromEntries(CATEGORIES.map(c => [c.slug, c.verbs]))
+const CATEGORY_SHORT: Record<string, string> = Object.fromEntries(CATEGORIES.map(c => [c.slug, c.lower]))
+const CATEGORY_TITLE_SHORT: Record<string, string> = Object.fromEntries(CATEGORIES.map(c => [c.slug, c.titleShort]))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const categoryLabel = getCategoryFromSlug(params.category)

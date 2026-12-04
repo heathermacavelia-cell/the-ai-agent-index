@@ -7,19 +7,11 @@ import { outboundRel, visitHref } from '@/lib/outboundRel'
 import SaveStackForm from '@/components/SaveStackForm'
 import StackUpvote from '@/components/StackUpvote'
 import StackDiscussion from '@/components/StackDiscussion'
+import { CATEGORY_SHORT_LABELS } from '@/lib/categories'
 
 export const dynamic = 'force-dynamic'
 
-const CATEGORY_LABELS: Record<string, string> = {
-  'ai-sales-agents': 'Sales',
-  'ai-customer-support-agents': 'Support',
-  'ai-research-agents': 'Research',
-  'ai-marketing-agents': 'Marketing',
-  'ai-coding-agents': 'Coding',
-  'ai-hr-agents': 'HR',
-  'ai-workflow-agents': 'Workflow',
-  'ai-customer-success-agents': 'Customer Success',
-}
+const CATEGORY_LABELS: Record<string, string> = CATEGORY_SHORT_LABELS
 
 const DIFFICULTY_COLORS: Record<string, string> = {
   easy: '#16A34A',

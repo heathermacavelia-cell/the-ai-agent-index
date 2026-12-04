@@ -1,5 +1,6 @@
 import { getActiveAgentCount } from '@/lib/agentCount'
 import { CATEGORY_SLUGS } from '@/lib/taxonomy'
+import { CATEGORIES } from '@/lib/categories'
 
 export default async function Footer() {
   // Live, or nothing. The old fallback printed a remembered 270 when the read failed.
@@ -57,14 +58,7 @@ export default async function Footer() {
             <p style={{ color: 'white', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.875rem' }}>Categories</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {[
-                ['AI Sales Agents', '/ai-sales-agents'],
-                ['AI Customer Support', '/ai-customer-support-agents'],
-                ['AI Research Agents', '/ai-research-agents'],
-                ['AI Marketing Agents', '/ai-marketing-agents'],
-                ['AI Coding Agents', '/ai-coding-agents'],
-                ['AI HR Agents', '/ai-hr-agents'],
-                ['AI Workflow Agents', '/ai-workflow-agents'],
-                ['AI Customer Success Agents', '/ai-customer-success-agents'],
+                ...CATEGORIES.map(c => [c.name, '/' + c.slug]),
                 ['Agent Stacks →', '/stacks'],
               ].map(([label, href]) => (
                 <a key={href} href={href} style={{ color: href === '/stacks' ? '#60A5FA' : '#9CA3AF', fontSize: '0.8125rem', textDecoration: 'none', fontWeight: href === '/stacks' ? 600 : 400 }}>{label}</a>

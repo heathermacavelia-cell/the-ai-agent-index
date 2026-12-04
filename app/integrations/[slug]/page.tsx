@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import AgentLogo from '@/components/AgentLogo'
 import { resolveRating } from '@/lib/rating'
 import PartnerTip from '@/components/PartnerTip'
+import { CATEGORY_NAMES } from '@/lib/categories'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,16 +19,7 @@ interface FaqItem {
   a: string
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  'ai-sales-agents': 'AI Sales Agents',
-  'ai-customer-support-agents': 'AI Customer Support Agents',
-  'ai-marketing-agents': 'AI Marketing Agents',
-  'ai-research-agents': 'AI Research Agents',
-  'ai-coding-agents': 'AI Coding Agents',
-  'ai-hr-agents': 'AI HR Agents',
-  'ai-workflow-agents': 'AI Workflow Agents',
-  'ai-customer-success-agents': 'AI Customer Success Agents',
-}
+const CATEGORY_LABELS: Record<string, string> = CATEGORY_NAMES
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient()

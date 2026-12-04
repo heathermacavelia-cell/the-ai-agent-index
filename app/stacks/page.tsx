@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase'
 import StackCard from '@/components/StackCard'
 import NewsletterSignup from '@/components/NewsletterSignup'
+import { CATEGORIES as REGISTRY } from '@/lib/categories'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,16 +29,7 @@ export function generateMetadata({
   return filtered ? { ...baseMetadata, robots: { index: false, follow: true } } : baseMetadata
 }
 
-const CATEGORIES = [
-  { slug: 'ai-sales-agents', label: 'Sales' },
-  { slug: 'ai-customer-support-agents', label: 'Support' },
-  { slug: 'ai-research-agents', label: 'Research' },
-  { slug: 'ai-marketing-agents', label: 'Marketing' },
-  { slug: 'ai-coding-agents', label: 'Coding' },
-  { slug: 'ai-hr-agents', label: 'HR' },
-  { slug: 'ai-workflow-agents', label: 'Workflow' },
-  { slug: 'ai-customer-success-agents', label: 'Customer Success' },
-]
+const CATEGORIES = REGISTRY.map(c => ({ slug: c.slug, label: c.short }))
 
 const DIFFICULTIES = ['easy', 'moderate', 'complex']
 

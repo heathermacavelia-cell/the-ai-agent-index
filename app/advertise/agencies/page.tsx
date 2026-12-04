@@ -103,12 +103,18 @@ export default async function AdvertiseAgenciesPage() {
                       {full ? 'Full' : left === 1 ? '1 spot left' : left + ' spots open'}
                     </span>
                   </div>
-                  <p style={{ margin: 0, color: '#D1D5DB', fontSize: '0.875rem' }}>
-                    <strong style={{ color: 'white', fontSize: '1.25rem' }}>{c.visits.toLocaleString('en-US')}</strong> visits in 30 days
-                  </p>
-                  <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.75rem' }}>
-                    {(c.comparisonVisits + c.alternativesVisits).toLocaleString('en-US')} of them on comparison and alternatives pages
-                  </p>
+                  {c.visits != null ? (
+                    <>
+                      <p style={{ margin: 0, color: '#D1D5DB', fontSize: '0.875rem' }}>
+                        <strong style={{ color: 'white', fontSize: '1.25rem' }}>{c.visits.toLocaleString('en-US')}</strong> visits in 30 days
+                      </p>
+                      <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.75rem' }}>
+                        {((c.comparisonVisits ?? 0) + (c.alternativesVisits ?? 0)).toLocaleString('en-US')} of them on comparison and alternatives pages
+                      </p>
+                    </>
+                  ) : (
+                    <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.75rem', lineHeight: 1.5 }}>{c.trafficNote}</p>
+                  )}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.375rem', marginTop: '0.5rem' }}>
                     {SPOTLIGHT_TERMS.map(t => {
                       const href = full ? '' : spotlightCheckout(c.slug, t)
