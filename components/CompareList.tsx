@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { CATEGORIES } from '@/lib/categories'
 
 interface Comparison {
   slug: string
@@ -11,15 +12,32 @@ interface Comparison {
   category: string
 }
 
-const CATEGORY_COLORS: Record<string, { bg: string; color: string }> = {
-  'AI Coding Agents': { bg: '#EFF6FF', color: '#1D4ED8' },
-  'AI Customer Support Agents': { bg: '#FAF5FF', color: '#7E22CE' },
-  'AI Sales Agents': { bg: '#F0FDF4', color: '#15803D' },
-  'AI Marketing Agents': { bg: '#FFF1F2', color: '#BE123C' },
-  'AI Research Agents': { bg: '#FFFBEB', color: '#B45309' },
-  'AI HR Agents': { bg: '#F0FDFA', color: '#0F766E' },
-  'AI Workflow Agents': { bg: '#FFF7ED', color: '#EA580C' },
+// Label colours for the category chips. One entry per category in the registry
+// (lib/categories.ts). The background is the category page's band tint; the
+// text is the dark step of the same colour family, because the registry's
+// accent is tuned for a 3px card border, not for small text (each pair below
+// measures 4.5:1 or better). A category with no entry here falls back to grey.
+const CHIP: Record<string, { bg: string; color: string }> = {
+  'ai-sales-agents': { bg: '#ECFDF5', color: '#047857' },
+  'ai-customer-support-agents': { bg: '#FAF5FF', color: '#7E22CE' },
+  'ai-research-agents': { bg: '#FFFBEB', color: '#B45309' },
+  'ai-marketing-agents': { bg: '#FDF2F8', color: '#BE185D' },
+  'ai-coding-agents': { bg: '#EFF6FF', color: '#1D4ED8' },
+  'ai-hr-agents': { bg: '#ECFEFF', color: '#0E7490' },
+  'ai-workflow-agents': { bg: '#FFF7ED', color: '#9A3412' },
+  'ai-customer-success-agents': { bg: '#F0F9FF', color: '#075985' },
+  'ai-assistant-agents': { bg: '#F7FEE7', color: '#4D7C0F' },
+  'ai-meeting-agents': { bg: '#F5F3FF', color: '#5B21B6' },
+  'ai-voice-agents': { bg: '#FDF4FF', color: '#A21CAF' },
+  'ai-video-agents': { bg: '#FEF2F2', color: '#B91C1C' },
 }
+const CHIP_FALLBACK = { bg: '#F3F4F6', color: '#374151' }
+
+// comparisons.category holds the category's DISPLAY NAME, so the lookup is
+// keyed by name and built from the registry.
+const CATEGORY_COLORS: Record<string, { bg: string; color: string }> = Object.fromEntries(
+  CATEGORIES.map(c => [c.name, CHIP[c.slug] ?? CHIP_FALLBACK])
+)
 
 export default function CompareList({ comparisons }: { comparisons: Comparison[] }) {
   const [query, setQuery] = useState('')
