@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchAgentsByCategoryAndIndustry } from '@/lib/supabase'
 import { PRIMARY_CATEGORIES, INDUSTRY_TAGS, CATEGORY_SLUGS, INDUSTRY_SLUGS } from '@/lib/taxonomy'
-import { getCategoryFromSlug, getIndustryFromSlug } from '@/lib/utils'
+import { getCategoryFromSlug, getIndustryFromSlug, getIndustrySlug } from '@/lib/utils'
 import { CATEGORIES } from '@/lib/categories'
 import CategoryPageClient from '@/components/CategoryPageClient'
 import { createClient } from '@/lib/supabase'
@@ -120,6 +120,27 @@ export default async function CategoryIndustryPage({ params }: Props) {
     .eq('primary_category', params.category)
     .contains('industry_tags', [params.industry])
   const cardAgents = cardRows ?? agents
+  // Industry pills: only the industries that at least one agent in THIS
+  // category carries, so no pill leads to an empty page (2026-12-04; before
+  // this every category offered all of them). The industry being viewed is
+  // always kept so its pill can show as selected. If the read fails, fall back
+  // to the full list rather than showing none.
+  const { data: tagRows } = await createClient()
+    .from('agents')
+    .select('industry_tags')
+    .eq('is_active', true)
+    .eq('primary_category', params.category)
+  const usedIndustrySlugs = new Set<string>()
+  for (const row of (tagRows ?? []) as { industry_tags: string[] | null }[]) {
+    for (const tag of row.industry_tags ?? []) usedIndustrySlugs.add(String(tag).toLowerCase())
+  }
+  const allIndustries = INDUSTRY_TAGS as unknown as string[]
+  const pillIndustries = tagRows
+    ? allIndustries.filter((ind) => {
+        const slug = getIndustrySlug(ind)
+        return usedIndustrySlugs.has(slug) || slug === params.industry
+      })
+    : allIndustries
   const newestVerified = agents.reduce<string | null>((max, a) => {
     const v = (a as { last_verified_at?: string | null }).last_verified_at ?? null
     return v && (!max || v > max) ? v : max
@@ -167,7 +188,7 @@ export default async function CategoryIndustryPage({ params }: Props) {
         <div style={{ marginBottom: '1.5rem' }}>
           <FilterPills
             categorySlug={params.category}
-            industries={INDUSTRY_TAGS as unknown as string[]}
+            industries={pillIndustries}
             activeIndustrySlug={params.industry}
           />
         </div>
