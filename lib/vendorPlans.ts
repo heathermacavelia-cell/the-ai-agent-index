@@ -93,28 +93,41 @@ export const CATEGORY_PAYMENT_LINK = 'https://buy.stripe.com/14A00j2OabYx59V1qNd
 // so empty is safe to deploy. CATEGORY_PAYMENT_LINK above (the old $499 link
 // with a Category dropdown) is used by nothing once these are filled - DEACTIVATE
 // it in Stripe only AFTER the new links are live and verified. Do not delete it.
-// A PRICE CHANGE = a NEW link for that category pasted here, then the
-// old link deactivated. Existing sponsors stay on their own subscription price.
+// A PRICE CHANGE: re-price the existing link in place so its address stays the
+// same (how: the 2026-12-04 note inside the list). Existing sponsors stay on
+// their own subscription price.
 // Created by Heather 2026-09-27; each opened by Claude 09-27 and confirmed:
 // product "Own the Category - {label}", correct USD price, monthly.
 export const CATEGORY_LINKS: Record<string, string> = {
   'ai-coding-agents': 'https://buy.stripe.com/cNi28rdsOfaJ59VedzdjO07',
+  // 2026-12-04 monthly update (first count on the twelve-category layout):
+  // Workflow $299 -> $249, Research $249 -> $299, Marketing and Sales $199 -> $249.
+  // THE LINK ADDRESSES DID NOT CHANGE. A payment link CAN be re-priced in place
+  // (found 12-04, replacing the old "price change = new link" rule): add the new
+  // price to the link's product (Edit link > product ... > Edit product > Add
+  // another price, set the currency to USD - the form defaults to CAD), reload the
+  // edit page, then Remove product and pick the product again with the new price,
+  // and Update link. The old price cannot be edited once Stripe counts it as used.
+  // Each was read back in Stripe on 12-04: product name, USD amount, monthly,
+  // the "Agent name or listing URL" field, same address.
   'ai-workflow-agents': 'https://buy.stripe.com/cNi3cv9cy3s16dZ0mJdjO08',
   'ai-research-agents': 'https://buy.stripe.com/aFa7sL4WibYx8m74CZdjO09',
-  'ai-customer-support-agents': 'https://buy.stripe.com/14A3cvagC6EdcCn8TfdjO0o', // $249 from 2026-10-08 (Q4 review); old $199 link 9B6cN52Oa0fP8m7glHdjO0a to be deactivated
+  'ai-customer-support-agents': 'https://buy.stripe.com/14A3cvagC6EdcCn8TfdjO0o', // $249 from 2026-10-08 (Q4 review); the old $199 link 9B6cN52Oa0fP8m7glHdjO0a is deactivated
   'ai-marketing-agents': 'https://buy.stripe.com/cNibJ13Sed2B31N1qNdjO0b',
   'ai-sales-agents': 'https://buy.stripe.com/6oU3cv0G2aUtdGr4CZdjO0c',
   'ai-hr-agents': 'https://buy.stripe.com/cNibJ1bkG3s1eKv9XjdjO0d',
   'ai-customer-success-agents': 'https://buy.stripe.com/9B66oH9cy4w59qb1qNdjO0e',
-  // Added 2026-12 with the four new categories. EMPTY ON PURPOSE until each is
-  // priced from its first traffic count and Heather creates its link. Empty is
-  // safe: the button falls back to the inquiry form.
+  // The categories added 2026-12, priced from their first count on 2026-12-04.
+  // Links created 12-04 by duplicating an existing Own the Category link in
+  // Stripe (More options > Duplicate keeps every setting and copies the product).
+  'ai-assistant-agents': 'https://buy.stripe.com/6oU4gzewS9Qp9qbglHdjO0s', // $299
+  'ai-meeting-agents': 'https://buy.stripe.com/aFa00j9cy3s1dGrc5rdjO0t', // $199
+  'ai-voice-agents': 'https://buy.stripe.com/5kQ00j88ue6FeKvd9vdjO0u', // $199
   // AI Video is promised to Capsule at an introductory $129/month for 6 months.
-  // That is a SEPARATE Stripe link (not this list price link, and not the
-  // Featured link).
-  'ai-assistant-agents': '',
-  'ai-meeting-agents': '',
-  'ai-voice-agents': '',
+  // That link is sent to Capsule directly and is NOT used on the site:
+  // "Own the Category - Video (introductory)", buy.stripe.com/cNibJ1gF0aUt6dZ6L7djO0v.
+  // Stripe keeps charging $129 until the subscription is changed by hand.
+  // EMPTY ON PURPOSE: the category shows "Reserved" with no buy button.
   'ai-video-agents': '',
 }
 
@@ -138,7 +151,8 @@ export const PRICING_TERMS = [
 ]
 
 // THE TRAFFIC SNAPSHOT behind the category prices. Vercel Web Analytics,
-// production, Oct 10 - Nov 8 2026, pulled 2026-11-09 (claude/traffic-snapshot-2026-11-09.md).
+// production, Nov 4 - Dec 3 2026, pulled 2026-12-04 (claude/traffic-snapshot-2026-12-04.md).
+// Each listing is counted in the category it sits in TODAY, for the whole 30 days.
 // EXCLUDES Singapore, China and Hong Kong, whose traffic is spread thinly
 // across every page and behaves like automated traffic. "Visits" = page
 // visits summed per page, NOT unique people - never call them people.
@@ -148,14 +162,14 @@ export const PRICING_TERMS = [
 // REFRESHED MONTHLY. A monthly refresh updates visits and TRAFFIC_PERIOD, and may
 // move the price and checkout of an UNSOLD category only. A sponsored category's
 // price changes only after 3 months' notice to the sponsor.
-export const TRAFFIC_PERIOD = 'Oct 10 - Nov 8, 2026'
+export const TRAFFIC_PERIOD = 'Nov 4 - Dec 3, 2026'
 // The price-change sentence on its own, so /advertise/agencies can strip it
 // (Agency Spotlight has its own terms).
 export const PRICE_CHANGE_NOTE = 'A category nobody has bought can change price at a monthly update. A sponsor gets 3 months\' notice of any change to their price.'
 export const TRAFFIC_SOURCE_NOTE = 'Visits in the 30 days ' + TRAFFIC_PERIOD + ', from Vercel Web Analytics. These count page visits, not unique people, and exclude traffic from Singapore, China and Hong Kong, which behaves like automated traffic. Traffic is updated monthly. ' + PRICE_CHANGE_NOTE
 // Across the whole site, same period and exclusions.
-export const COMPARISON_SITE_VISITS = 2605
-export const ALTERNATIVES_SITE_VISITS = 2639
+export const COMPARISON_SITE_VISITS = 2827
+export const ALTERNATIVES_SITE_VISITS = 2419
 
 // --- AGENCY INDEPENDENT REVIEW, ruled 2026-09-21b ----------------------------
 // $39 one-time, the SAME price as the agent Editorial Review (ruling 12).
@@ -394,39 +408,38 @@ export interface CategorySponsor {
   heldSpotlightBand: 'high' | 'mid' | 'low' | null
 }
 
-// THE DECEMBER 2026 SPLIT. Four categories were added and 85 listings moved out
-// of Workflow, Customer Support and Marketing. The Oct 10 - Nov 8 counts for
-// those three included the listings that left, so they no longer describe the
-// categories and are NOT shown (Heather 2026-12-04: never leave an old figure
-// beside a split category). Their last counts were Workflow 2,060 / 646 / 122,
-// Customer Support 905 / 237 / 11, Marketing 1,134 / 254 / 8 (visits /
-// comparison / alternatives) - kept here as a record only.
-// AT THE NEXT MONTHLY TRAFFIC UPDATE: put real numbers on all twelve, set the
-// prices of the four new ones and re-check the three split ones against
-// CATEGORY_BANDS, and delete the notes and the held bands.
-const SPLIT_NOTE = 'Being re-measured. Listings moved to new categories in December 2026, so the last count no longer describes this category.'
-const NEW_NOTE = 'New in December 2026. Its first traffic count comes with the next monthly update.'
+// THE DECEMBER 2026 SPLIT. Four categories were added and 83 listings moved out
+// of Workflow, Customer Support and Marketing on 2026-12-04. The count below is
+// the first one taken on the twelve-category layout: every listing is counted
+// in the category it sits in today, for the whole 30 days, so the three split
+// categories no longer include the listings that left. The four new category
+// PAGES only went live on 2026-12-04, so their totals are almost all listing
+// and comparison traffic.
+// Shown for a category that is in the registry but has no entry below.
+const NEW_NOTE = 'New category. Its first traffic count comes with the next monthly update.'
 
 type CategoryTraffic = Partial<Omit<CategorySponsor, 'slug' | 'label' | 'checkout'>>
 
-// One entry per category, in the order the /advertise grid shows them.
-// A category in the registry (lib/categories.ts) with no entry here is shown
-// as new and not yet measured, so a missing entry can never print a wrong number.
+// One entry per category, in the order the /advertise grid shows them (most
+// visits first). A category in the registry (lib/categories.ts) with no entry
+// here is shown as new and not yet measured, so a missing entry can never
+// print a wrong number.
 const CATEGORY_TRAFFIC: Record<string, CategoryTraffic> = {
-  'ai-coding-agents': { price: '$499', visits: 5250, comparisonVisits: 673, alternativesVisits: 2349 },
-  'ai-workflow-agents': { price: '$299', trafficNote: SPLIT_NOTE, heldSpotlightBand: 'high' },
-  'ai-research-agents': { price: '$249', visits: 1084, comparisonVisits: 313, alternativesVisits: 79 },
-  'ai-customer-support-agents': { price: '$249', trafficNote: SPLIT_NOTE, heldSpotlightBand: 'mid' },
-  'ai-marketing-agents': { price: '$199', trafficNote: SPLIT_NOTE, heldSpotlightBand: 'high' },
-  'ai-sales-agents': { price: '$199', visits: 879, comparisonVisits: 128, alternativesVisits: 29 },
-  'ai-hr-agents': { price: '$199', visits: 568, comparisonVisits: 234, alternativesVisits: 17 },
-  'ai-customer-success-agents': { price: '$199', visits: 284, comparisonVisits: 81, alternativesVisits: 24 },
-  'ai-assistant-agents': {},
-  'ai-meeting-agents': {},
-  'ai-voice-agents': {},
+  'ai-coding-agents': { price: '$499', visits: 5233, comparisonVisits: 824, alternativesVisits: 2160 },
+  'ai-assistant-agents': { price: '$299', visits: 1188, comparisonVisits: 494, alternativesVisits: 91 },
+  'ai-research-agents': { price: '$299', visits: 1100, comparisonVisits: 396, alternativesVisits: 58 },
+  'ai-sales-agents': { price: '$249', visits: 921, comparisonVisits: 195, alternativesVisits: 17 },
+  'ai-workflow-agents': { price: '$249', visits: 913, comparisonVisits: 162, alternativesVisits: 20 },
+  'ai-marketing-agents': { price: '$249', visits: 815, comparisonVisits: 220, alternativesVisits: 13 },
+  'ai-customer-support-agents': { price: '$249', visits: 748, comparisonVisits: 183, alternativesVisits: 17 },
+  'ai-hr-agents': { price: '$199', visits: 472, comparisonVisits: 158, alternativesVisits: 22 },
+  'ai-meeting-agents': { price: '$199', visits: 185, comparisonVisits: 60, alternativesVisits: 11 },
+  'ai-customer-success-agents': { price: '$199', visits: 154, comparisonVisits: 32, alternativesVisits: 10 },
   // Capsule agreed by email on 2026-12-02. When Stripe shows the payment, set
-  // sponsor: 'Capsule' and remove `reserved`.
-  'ai-video-agents': { reserved: true },
+  // sponsor: 'Capsule' and remove `reserved`. $199 is the list price; Capsule's
+  // introductory price is $129 for 6 months.
+  'ai-video-agents': { reserved: true, price: '$199', visits: 102, comparisonVisits: 19, alternativesVisits: 0 },
+  'ai-voice-agents': { price: '$199', visits: 95, comparisonVisits: 19, alternativesVisits: 0 },
 }
 
 const TRAFFIC_ORDER = Object.keys(CATEGORY_TRAFFIC)
