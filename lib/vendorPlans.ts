@@ -541,8 +541,9 @@ export const AGENCY_SPOTLIGHT_BANDS: SpotlightBand[] = [
 // Paste each Stripe link here once created (one-time payment, USD).
 // Created by Heather 2026-10-08; each opened by Claude 2026-10-08 and confirmed:
 // product name, USD amount, one-time, required field "Agency name or website".
-// high = "Workflow", mid = "Research, Support, Marketing or Sales",
-// low = "HR or Customer Success" (the Stripe product names).
+// high = "High-traffic category", mid = "Mid-traffic category",
+// low = "Lower-traffic category" (the Stripe product names, renamed 2026-12-04
+// so a receipt names the price band and never a list of categories).
 export const AGENCY_SPOTLIGHT_LINKS: Record<SpotlightBand['id'], Record<SpotlightTerm, string>> = {
   high: {
     1: 'https://buy.stripe.com/bJebJ1dsO5A945R8TfdjO0f',
