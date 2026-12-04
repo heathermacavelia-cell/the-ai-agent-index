@@ -3,12 +3,12 @@
     "serverInfo": {
       "name": "ai-agent-index",
       "title": "The AI Agent Index",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
-    "description": "Dataset-first directory of AI agents for business automation. Browse agents across sales, support, research, marketing, coding, and HR categories.",
+    "description": "Search AI agents and agencies: pricing, MCP support, integrations, categories and ratings.",
     "transport": {
       "type": "streamable-http",
-      "endpoint": "https://theaiagentindex.com/api/agents"
+      "endpoint": "https://theaiagentindex.com/mcp/mcp"
     },
     "authentication": {
       "required": false
