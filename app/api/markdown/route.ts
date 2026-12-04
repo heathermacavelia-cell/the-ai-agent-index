@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase'
 import { resolveRating, parseSubScores } from '@/lib/rating'
 import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime } from '@/lib/price'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
-import { CATEGORIES } from '@/lib/categories'
+import { CATEGORIES, categoryBySlug } from '@/lib/categories'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,6 +56,7 @@ export async function GET(request: NextRequest) {
   const supabase = createClient()
 
   let markdown = ''
+  let status = 200
 
   if (path === '/') {
     const { count } = await supabase.from('agents').select('slug', { count: 'exact', head: true }).eq('is_active', true)
@@ -171,13 +172,65 @@ Learn more at [theaiagentindex.com](https://theaiagentindex.com)
         .join('\n')
     } else {
       markdown = `# Not Found\n\nNo agent found at this path.`
+      status = 404
     }
+  } else if (categoryBySlug(path.replace(/^\//, '').replace(/\/$/, ''))) {
+    // A category page: every agent in it, one entry each, built from the same
+    // columns and helpers as the listing's own markdown version above.
+    // Added 2026-12-04. Before this, a markdown request for any category page
+    // was answered with the two-line stub at the bottom of this function.
+    const def = categoryBySlug(path.replace(/^\//, '').replace(/\/$/, ''))!
+    const { data: rows } = await supabase
+      .from('agents')
+      .select('name, slug, short_description, pricing_model, starting_price, billing_period, price_unit, price_currency, editorial_rating, editorial_rating_notes, rating_avg, rating_count, mcp_status, github_stars, last_verified_at')
+      .eq('primary_category', def.slug)
+      .eq('is_active', true)
+      .order('editorial_rating', { ascending: false, nullsFirst: false })
+      .order('name', { ascending: true })
+    const list: any[] = rows ?? []
+    const refs = await buildRefMap(supabase, collectTemplateSlugs(list.map((a) => a.short_description)))
+    const entries = list.map((a) => {
+      const r = resolveRating(a)
+      const rating = (!r.suppressed && r.value != null)
+        ? `${r.value.toFixed(1)} / 5`
+        : `On Our Radar${r.reason ? ` (${r.reason})` : ''}`
+      const mcp = a.mcp_status === 'server' ? 'MCP server'
+        : a.mcp_status === 'both' ? 'MCP server and client'
+        : a.mcp_status === 'client' ? 'MCP client only'
+        : a.mcp_status === 'none' ? 'No MCP support'
+        : ''
+      const verified = a.last_verified_at
+        ? `Last verified ${new Date(a.last_verified_at).toISOString().split('T')[0]}`
+        : 'Not yet audited'
+      const desc = a.short_description
+        ? resolveTemplates(a.short_description, refs, typeof a.github_stars === 'number' ? a.github_stars : null)
+        : ''
+      const facts = [`Pricing: ${selfPriceLine(a)}`, `Editorial rating: ${rating}`, mcp, verified]
+        .filter((s) => s !== '')
+        .join(' | ')
+      return `- [${a.name}](https://theaiagentindex.com/agents/${a.slug}): ${desc}\n  ${facts}`
+    })
+    markdown = [
+      `# ${def.name}`,
+      '',
+      `${def.description}. ${list.length} agents in this category on The AI Agent Index.`,
+      '',
+      '## Agents',
+      '',
+      entries.join('\n'),
+      '',
+      '---',
+      '',
+      'Editorial ratings are scored 1.0 to 5.0. Methodology: https://theaiagentindex.com/methodology',
+      '',
+      `View on The AI Agent Index: [theaiagentindex.com/${def.slug}](https://theaiagentindex.com/${def.slug})`,
+    ].join('\n')
   } else {
     markdown = `# The AI Agent Index\n\nVisit [theaiagentindex.com](https://theaiagentindex.com) for the full directory of AI agents.`
   }
 
   return new NextResponse(markdown, {
-    status: 200,
+    status,
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
     },

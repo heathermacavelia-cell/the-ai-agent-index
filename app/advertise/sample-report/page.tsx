@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { PLACEMENTS, FEATURED_ANNUAL_PAYMENT_LINK, FEATURED_ANNUAL_PRICE, FEATURED_FOUNDING_NOTE } from '@/lib/vendorPlans'
+import { pageOpenGraph } from '@/lib/og'
 
 // EXAMPLE Featured Listing report (Heather 2026-11-15). Every name and number on
 // this page is MADE UP to show the layout; it is not any vendor's data. Built from
@@ -9,6 +10,7 @@ import { PLACEMENTS, FEATURED_ANNUAL_PAYMENT_LINK, FEATURED_ANNUAL_PRICE, FEATUR
 export const metadata: Metadata = {
   title: 'Example Featured Listing report',
   description: 'What a Featured Listing vendor receives after every 14-day re-check. Sample data.',
+  openGraph: pageOpenGraph('Example Featured Listing report', 'What a Featured Listing vendor receives after every 14-day re-check. Sample data.', '/advertise/sample-report'),
   alternates: { canonical: 'https://theaiagentindex.com/advertise/sample-report' },
   robots: { index: false, follow: true },
 }

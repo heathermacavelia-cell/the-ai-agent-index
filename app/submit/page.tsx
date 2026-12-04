@@ -4,6 +4,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import { TIERS, PLACEMENTS, AGENT_TEST, CATEGORY_SPONSORS, FEATURED_EXAMPLE_REPORT } from '@/lib/vendorPlans'
 import { getAiReadsSummary } from '@/lib/aiReads'
 import { freeQueueWeeks, waitLabel } from '@/lib/freeQueue'
+import { pageOpenGraph } from '@/lib/og'
 
 // The free-queue estimate and the AI-read counts are read live. Refresh hourly.
 export const revalidate = 3600
@@ -11,6 +12,7 @@ export const revalidate = 3600
 export const metadata: Metadata = {
   title: 'Submit an AI Agent',
   description: 'Submit your AI agent to the AI Agent Index. Free and paid listings, structured data, discoverable by AI systems.',
+  openGraph: pageOpenGraph('Submit an AI Agent', 'Submit your AI agent to the AI Agent Index. Free and paid listings, structured data, discoverable by AI systems.', '/submit'),
   alternates: { canonical: 'https://theaiagentindex.com/submit' },
 }
 

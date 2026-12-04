@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase'
 import { longDate } from '@/lib/siteStats'
 import { FilterPills } from '@/components/FilterPills'
 import type { Metadata } from 'next'
+import { pageOpenGraph } from '@/lib/og'
 export const revalidate = 3600
 
 type Props = {
@@ -31,10 +32,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // asks not to be indexed. It becomes indexable again on its own the moment
   // one agent carries the tag. Added 2026-09-12.
   const agents = await fetchAgentsByCategoryAndIndustry(params.category, params.industry)
+  const title = 'Top ' + titleCat + ' for ' + industryLabel + ' (' + year + ')'
+  const description = 'Compare the best ' + shortCat + ' for ' + industryLabel + '. Structured data on pricing, capabilities, integrations, and deployment for every agent.'
+  const pagePath = '/' + params.category + '/' + params.industry
   return {
-    title: 'Top ' + titleCat + ' for ' + industryLabel + ' (' + year + ')',
-    description: 'Compare the best ' + shortCat + ' for ' + industryLabel + '. Structured data on pricing, capabilities, integrations, and deployment for every agent.',
-    alternates: { canonical: 'https://theaiagentindex.com/' + params.category + '/' + params.industry },
+    title,
+    description,
+    alternates: { canonical: 'https://theaiagentindex.com' + pagePath },
+    openGraph: pageOpenGraph(title, description, pagePath),
     ...(agents.length === 0 ? { robots: { index: false, follow: true } } : {}),
   }
 }

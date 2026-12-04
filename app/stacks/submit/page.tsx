@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import StackSubmitForm from '@/components/StackSubmitForm'
+import { pageOpenGraph } from '@/lib/og'
 
 export const metadata: Metadata = {
   title: 'Submit Your AI Agent Stack',
   description: 'Share the AI agent stack your team uses to automate a workflow. Community stacks are reviewed before publishing.',
+  openGraph: pageOpenGraph('Submit Your AI Agent Stack', 'Share the AI agent stack your team uses to automate a workflow. Community stacks are reviewed before publishing.', '/stacks/submit'),
   alternates: { canonical: 'https://theaiagentindex.com/stacks/submit' },
 }
 

@@ -354,7 +354,14 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
   // --- Markdown content negotiation (existing behavior) ---
   const accept = request.headers.get('accept') || '';
 
-  if (accept.includes('text/markdown')) {
+  // Only for the pages /api/markdown can actually build: the homepage, a
+  // listing and a category page. Until 2026-12-04 every other page (comparisons,
+  // alternatives, guides, industry pages) was rewritten too and answered a
+  // markdown request with a two-line stub; those now fall through to the page.
+  const hasMarkdownVersion =
+    pathname === '/' || /^\/agents\/[^/]+\/?$/.test(pathname) || /^\/ai-[a-z-]+-agents\/?$/.test(pathname);
+
+  if (accept.includes('text/markdown') && hasMarkdownVersion) {
     const url = request.nextUrl.clone();
     url.pathname = '/api/markdown';
     url.searchParams.set('path', pathname);

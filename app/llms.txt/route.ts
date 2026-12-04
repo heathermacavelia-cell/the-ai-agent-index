@@ -45,7 +45,7 @@ export async function GET() {
     .join('\n')
 
   const topAgentLines = categoryBreakdown.map(c => {
-    const header = `### ${c.label}`
+    const header = `### ${c.label}\nCategory page: https://theaiagentindex.com/${c.slug}`
     const agentLines = c.top3.map(a =>
       `- ${a.name} (editorial rating: ${(displayRating(a) ?? 0).toFixed(1)}) — https://theaiagentindex.com/agents/${a.slug}`
     ).join('\n')
@@ -79,7 +79,7 @@ ${categoryCountLines}
 ## How the data is kept
 
 - Checked at the source: every audited listing is checked against the vendor's own pricing, product, security and legal pages, plus review sites, and nothing is published that does not tie back to a page a reader could check.
-- Dated: every listing shows the date it was last verified. ${verifiedLast30} listings were verified in the last 30 days.
+- Dated: every audited listing shows the date it was last verified, and a listing we have not audited says so. ${verifiedLast30} listings were verified in the last 30 days.
 - On a cycle: listings with a paid placement or an affiliate relationship are re-verified every 14 days. Free listings are not on a cycle and show the date they were last checked.
 - The same fields for every agent: starting price with its billing basis, contract terms, whether customer data trains the vendor's models, security certifications, MCP status, integrations, deployment and autonomy, plus a five-criterion editorial rating whose sub-scores are public.
 - Change log: vendor pricing, feature, model and ownership changes are logged at https://theaiagentindex.com/changelog and on the homepage under Latest changes.
@@ -181,12 +181,13 @@ Each agency listing includes: name, headquarters, team size, services offered, i
 - Alternatives: https://theaiagentindex.com/alternatives
 - Integrations: https://theaiagentindex.com/integrations
 - Stacks: https://theaiagentindex.com/stacks
-- Find an Agent: https://theaiagentindex.com/find-your-stack
+- Find an Agent (describe the job in plain English, matched from this index's own data): https://theaiagentindex.com/find
+- Find Your Stack (five-question quiz): https://theaiagentindex.com/find-your-stack
 - AI Automation Agencies: https://theaiagentindex.com/ai-automation-agencies
 
 ## Data freshness
 
-Listings with a paid placement or an affiliate relationship are re-verified every 14 days, and listings are also refreshed when a pricing change, acquisition or product announcement warrants it. Free listings are not on a cycle. Each listing shows its last verified date. Editorial ratings are based on public signals including G2, Capterra, Gartner, Product Hunt, GitHub, and vendor documentation, and are updated when material changes occur. Changelog updated weekly.
+Listings with a paid placement or an affiliate relationship are re-verified every 14 days, and listings are also refreshed when a pricing change, acquisition or product announcement warrants it. Free listings are not on a cycle. Each audited listing shows its last verified date. Editorial ratings are based on public signals including G2, Capterra, Gartner, Product Hunt, GitHub, and vendor documentation, and are updated when material changes occur. Changelog updated weekly.
 
 Last generated: ${generated}
 

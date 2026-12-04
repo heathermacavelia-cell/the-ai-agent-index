@@ -2,12 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import IntegrationsGrid from '@/components/IntegrationsGrid'
+import { pageOpenGraph } from '@/lib/og'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'AI Agent Integrations: Find Agents for Your Stack',
   description: 'Find AI agents that integrate natively with the tools your team already uses. Editorially reviewed integration data across every major business platform.',
+  openGraph: pageOpenGraph('AI Agent Integrations: Find Agents for Your Stack', 'Find AI agents that integrate natively with the tools your team already uses. Editorially reviewed integration data across every major business platform.', '/integrations'),
   alternates: {
     canonical: 'https://theaiagentindex.com/integrations',
   },

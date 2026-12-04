@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { createClient } from '@/lib/supabase'
+import { pageOpenGraph } from '@/lib/og'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'AI Agent Price & Rating Tracker | The AI Agent Index',
   description: 'Price changes, new launches, acquisitions, and rating updates across the AI agent market. Verified against live vendor data, not vendor marketing.',
+  openGraph: pageOpenGraph('AI Agent Price & Rating Tracker | The AI Agent Index', 'Price changes, new launches, acquisitions, and rating updates across the AI agent market. Verified against live vendor data, not vendor marketing.', '/resources/newsletter'),
   alternates: { canonical: 'https://theaiagentindex.com/resources/newsletter' },
 }
 

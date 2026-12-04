@@ -1,10 +1,12 @@
 import StackQuiz from '@/components/StackQuiz'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { pageOpenGraph } from '@/lib/og'
 
 export const metadata: Metadata = {
   title: 'Find Your AI Agent Stack',
   description: 'Answer 5 quick questions and get a personalized AI agent stack recommendation for your team. Free, instant, and shareable.',
+  openGraph: pageOpenGraph('Find Your AI Agent Stack', 'Answer 5 quick questions and get a personalized AI agent stack recommendation for your team. Free, instant, and shareable.', '/find-your-stack'),
   alternates: {
     canonical: 'https://theaiagentindex.com/find-your-stack',
   },

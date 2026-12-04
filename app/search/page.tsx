@@ -11,6 +11,7 @@ import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templ
 import { BROAD_TAGS, SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { GUIDE_AGENTS } from '@/lib/guideAgents.generated'
 import { checkedLabel } from '@/lib/checkedLabel'
+import { pageOpenGraph } from '@/lib/og'
 
 // One grey line under each card: the real date of our last check, or "Not yet verified".
 // No warning styling for old dates (Heather 2026-11-16). With no tags it takes the tags'
@@ -26,6 +27,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Search AI Agents',
   description: 'Search and filter AI agents by capability, industry, or integration across sales, support, research, marketing, coding, HR, and workflow automation.',
+  openGraph: pageOpenGraph('Search AI Agents', 'Search and filter AI agents by capability, industry, or integration across sales, support, research, marketing, coding, HR, and workflow automation.', '/search'),
   alternates: {
     canonical: 'https://theaiagentindex.com/search',
   },

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import AgencySubmitForm from '@/components/AgencySubmitForm'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { agencyFreeQueueWeeks } from '@/lib/freeQueue'
+import { pageOpenGraph } from '@/lib/og'
 
 // The free-queue estimate is read from the live agency queue. Refresh it hourly.
 export const revalidate = 3600
@@ -9,6 +10,7 @@ export const revalidate = 3600
 export const metadata: Metadata = {
   title: 'Submit an AI Automation Agency',
   description: 'List your AI automation agency in The AI Agent Index. Free listings, an optional Independently Reviewed badge, and advertising.',
+  openGraph: pageOpenGraph('Submit an AI Automation Agency', 'List your AI automation agency in The AI Agent Index. Free listings, an optional Independently Reviewed badge, and advertising.', '/submit-agency'),
   alternates: { canonical: 'https://theaiagentindex.com/submit-agency' },
 }
 

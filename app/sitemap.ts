@@ -222,6 +222,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/ai-automation-agencies`, lastModified: newestOf(agencies, 'updated_at'), changeFrequency: "daily", priority: 0.8 },
   ];
 
+  // Newsletter issues are hand-built pages (app/resources/newsletter/<date>/),
+  // linked from /resources/newsletter but in no table, so until 2026-12-04 none
+  // of them was in the sitemap. ADD THE DATE HERE WHEN AN ISSUE IS PUBLISHED
+  // (the folder name is the date).
+  const NEWSLETTER_ISSUES = ['2026-07-14', '2026-07-28', '2026-08-12', '2026-09-08', '2026-09-22', '2026-10-07', '2026-10-21', '2026-11-04', '2026-11-18', '2026-12-02']
+  const newsletterEntries: MetadataRoute.Sitemap = NEWSLETTER_ISSUES.map((d) => ({
+    url: `${baseUrl}/resources/newsletter/${d}`,
+    lastModified: new Date(d + 'T00:00:00Z'),
+    changeFrequency: 'yearly',
+    priority: 0.4,
+  }))
+
   return [
     { url: baseUrl, lastModified: newestOverall, changeFrequency: "daily", priority: 1 },
     ...staticEntries,
@@ -234,6 +246,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...alternativeEntries,
     ...stackEntries,
     ...blogEntries,
+    ...newsletterEntries,
     ...agentEntries,
     ...testEntries,
     ...agencyEntries,

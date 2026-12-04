@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { pageOpenGraph } from '@/lib/og'
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description: 'Terms of service for The AI Agent Index: listing tiers, what each one promises, refunds, and our editorial independence.',
+  openGraph: pageOpenGraph('Terms of Service', 'Terms of service for The AI Agent Index: listing tiers, what each one promises, refunds, and our editorial independence.', '/terms'),
   alternates: { canonical: 'https://theaiagentindex.com/terms' },
 }
 

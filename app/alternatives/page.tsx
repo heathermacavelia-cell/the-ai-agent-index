@@ -3,12 +3,14 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import AlternativesList from '@/components/AlternativesList'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
+import { pageOpenGraph } from '@/lib/og'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'AI Agent Alternatives',
   description: 'Alternatives to popular business AI agents, from an independent index of AI agents for business with verified pricing, ratings and integrations.',
+  openGraph: pageOpenGraph('AI Agent Alternatives', 'Alternatives to popular business AI agents, from an independent index of AI agents for business with verified pricing, ratings and integrations.', '/alternatives'),
   alternates: { canonical: 'https://theaiagentindex.com/alternatives' },
 }
 

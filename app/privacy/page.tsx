@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { pageOpenGraph } from '@/lib/og'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'Privacy policy for The AI Agent Index: what data we collect, how we use it, and your rights.',
+  openGraph: pageOpenGraph('Privacy Policy', 'Privacy policy for The AI Agent Index: what data we collect, how we use it, and your rights.', '/privacy'),
   alternates: { canonical: 'https://theaiagentindex.com/privacy' },
 }
 

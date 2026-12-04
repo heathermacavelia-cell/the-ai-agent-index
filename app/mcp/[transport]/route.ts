@@ -413,7 +413,7 @@ const handler = createMcpHandler(
       }
     )
   },
-  { serverInfo: { name: 'The AI Agent Index', version: '1.0.0' } },
+  { serverInfo: { name: 'The AI Agent Index', version: '1.0.1' } },
   { basePath: '/mcp', disableSse: true }
 )
 

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { pageOpenGraph } from '@/lib/og'
 
 export const metadata: Metadata = {
   title: 'Contact The AI Agent Index Team',
   description: 'Get in touch with The AI Agent Index team for support, vendor inquiries, or general questions.',
+  openGraph: pageOpenGraph('Contact The AI Agent Index Team', 'Get in touch with The AI Agent Index team for support, vendor inquiries, or general questions.', '/contact'),
   alternates: { canonical: 'https://theaiagentindex.com/contact' },
 }
 

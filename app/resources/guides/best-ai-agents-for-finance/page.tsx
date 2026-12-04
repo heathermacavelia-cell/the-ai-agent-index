@@ -345,7 +345,7 @@ export default async function BestAIAgentsForFinance() {
           <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '0.75rem' }}>
             {[
               { condition: 'your primary need is customer service in banking: account inquiries, disputes, payment questions', recommendation: '{{sierra.name}}, {{ada.name}}, or {{decagon.name}}', href: '/ai-customer-support-agents/finance' },
-              { condition: 'you need an enterprise contact center platform with compliance and workforce management (workforce management sits on higher tiers than the prices on their cards)', recommendation: '{{talkdesk.name}} or {{genesys-cloud.name}}', href: '/ai-customer-support-agents/finance' },
+              { condition: 'you need an enterprise contact center platform with compliance and workforce management (workforce management sits on higher tiers than the prices on their cards)', recommendation: '{{talkdesk.name}} or {{genesys-cloud.name}}', href: '/ai-voice-agents/finance' },
               { condition: 'you need on-demand research on regulatory publications across jurisdictions (keep sensitive material off consumer plans)', recommendation: '{{chatgpt-deep-research.name}} or {{gemini-deep-research.name}}', href: '/ai-research-agents/finance' },
               { condition: 'you need financial operations automation with ERP connectors', recommendation: '{{beam-ai.name}} or {{workato.name}}', href: '/ai-workflow-agents/finance' },
               { condition: 'you need spreadsheet-based financial modeling and analysis', recommendation: '{{claude-for-excel.name}}', href: '/agents/claude-for-excel' },

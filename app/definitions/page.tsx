@@ -2,12 +2,14 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase'
 import ContentList from '@/components/ContentList'
+import { pageOpenGraph } from '@/lib/og'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'AI Agent Definitions & Glossary',
   description: 'Clear definitions of AI agent terminology — what they are, how they work, and how to evaluate them for your business.',
+  openGraph: pageOpenGraph('AI Agent Definitions & Glossary', 'Clear definitions of AI agent terminology — what they are, how they work, and how to evaluate them for your business.', '/definitions'),
   alternates: { canonical: 'https://theaiagentindex.com/definitions' },
 }
 

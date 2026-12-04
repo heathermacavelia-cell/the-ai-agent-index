@@ -2,10 +2,12 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase'
 import CompareList from '@/components/CompareList'
+import { pageOpenGraph } from '@/lib/og'
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Compare AI Agents',
   description: 'Side-by-side comparisons of the top AI agents across sales, support, research, marketing, and coding.',
+  openGraph: pageOpenGraph('Compare AI Agents', 'Side-by-side comparisons of the top AI agents across sales, support, research, marketing, and coding.', '/compare'),
   alternates: {
     canonical: 'https://theaiagentindex.com/compare',
   },

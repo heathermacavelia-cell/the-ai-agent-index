@@ -6,6 +6,7 @@ import {
   SPOTLIGHT_CATEGORIES, SPOTLIGHT_TERMS, AGENCY_SPOTLIGHT_SLOTS, spotlightCheckout,
   TRAFFIC_SOURCE_NOTE, PRICE_CHANGE_NOTE, AGENCY_REVIEW_PRICE, AGENCY_REVIEW_TIMELINE,
 } from '@/lib/vendorPlans'
+import { pageOpenGraph } from '@/lib/og'
 
 // AGENCY ADVERTISING, ruled 2026-10-08 (Heather). Agencies are priced apart
 // from agent vendors: Agency Spotlight by category, 1/3/6 months paid up front,
@@ -16,6 +17,7 @@ export const revalidate = 600
 export const metadata: Metadata = {
   title: 'Advertise Your AI Agency | The AI Agent Index',
   description: 'Put your AI automation agency in front of businesses comparing AI tools. Agency Spotlight from $19 a month, 1, 3 or 6 months paid up front, no auto-renew.',
+  openGraph: pageOpenGraph('Advertise Your AI Agency | The AI Agent Index', 'Put your AI automation agency in front of businesses comparing AI tools. Agency Spotlight from $19 a month, 1, 3 or 6 months paid up front, no auto-renew.', '/advertise/agencies'),
   alternates: { canonical: 'https://theaiagentindex.com/advertise/agencies' },
 }
 

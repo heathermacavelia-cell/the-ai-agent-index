@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { pageOpenGraph } from '@/lib/og'
 
 export const metadata: Metadata = {
   title: 'AI Agent Comparisons',
   description: 'Side-by-side comparisons of AI agents across categories to help you choose the right tool.',
+  openGraph: pageOpenGraph('AI Agent Comparisons', 'Side-by-side comparisons of AI agents across categories to help you choose the right tool.', '/resources/comparisons'),
   alternates: { canonical: 'https://theaiagentindex.com/resources/comparisons' },
 }
 
