@@ -1,4 +1,5 @@
 'use client'
+import type { CSSProperties } from 'react'
 import DemoVideo from '@/components/DemoVideo'
 import { money, currencyPrefix, subscriptionUnit } from '@/lib/price'
 
@@ -29,6 +30,44 @@ interface FeaturedListingBannerProps {
   outSlug?: string | null
 }
 
+// Relative luminance (WCAG) of one sRGB colour, 0 = black, 1 = white.
+function luminance(r: number, g: number, b: number): number {
+  const lin = (c: number) => {
+    const s = c / 255
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  }
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+}
+
+// Average luminance of every visible colour in a CSS background value: a plain
+// colour, or a gradient (every colour stop counts equally; fully transparent
+// stops are skipped). Returns null when no colour can be read.
+function backgroundLuminance(value: string): number | null {
+  const values: number[] = []
+  const hexRe = /#([0-9a-f]{3,8})\b/gi
+  let m: RegExpExecArray | null
+  while ((m = hexRe.exec(value)) !== null) {
+    let h = m[1]
+    if (h.length === 3 || h.length === 4) h = h.split('').map(c => c + c).join('')
+    if (h.length !== 6 && h.length !== 8) continue
+    if (h.length === 8 && parseInt(h.slice(6, 8), 16) === 0) continue
+    values.push(luminance(parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)))
+  }
+  const rgbRe = /rgba?\(([^)]+)\)/gi
+  while ((m = rgbRe.exec(value)) !== null) {
+    const parts = m[1].split(/[\s,/]+/).filter(Boolean).map(p => parseFloat(p))
+    if (parts.length < 3 || parts.slice(0, 3).some(n => Number.isNaN(n))) continue
+    if (parts.length >= 4 && parts[3] === 0) continue
+    values.push(luminance(parts[0], parts[1], parts[2]))
+  }
+  if (values.length === 0) return null
+  return values.reduce((a, b) => a + b, 0) / values.length
+}
+
+// Dark text only on genuinely pale grounds. Every banner before 2026-12-05 sits on a
+// dark or saturated colour with a white logo, and stays light-on-dark under this line.
+const LIGHT_GROUND_LUMINANCE = 0.4
+
 export default function FeaturedListingBanner({
   featuredHook,
   featuredSubhook,
@@ -52,6 +91,31 @@ export default function FeaturedListingBanner({
 }: FeaturedListingBannerProps) {
 
   const bgColor = bannerColor || '#1B1B2F'
+  // A background photo always carries the dark overlay, so it reads as a dark ground.
+  const lum = bannerImageUrl ? 0 : backgroundLuminance(bgColor)
+  const isLight = lum != null && lum > LIGHT_GROUND_LUMINANCE
+
+  const theme = (isLight
+    ? {
+        '--pb-hook': '#0E0E0F',
+        '--pb-text': '#3F3F46',
+        '--pb-muted': '#52525B',
+        '--pb-rule': 'rgba(14,14,15,0.2)',
+        '--pb-edge': 'rgba(14,14,15,0.08)',
+        '--pb-btn-bg': '#0E0E0F',
+        '--pb-btn-fg': '#FFFFFF',
+        '--pb-btn-hover': '#27272A',
+      }
+    : {
+        '--pb-hook': '#FFFFFF',
+        '--pb-text': 'rgba(255,255,255,0.8)',
+        '--pb-muted': 'rgba(255,255,255,0.68)',
+        '--pb-rule': 'rgba(255,255,255,0.25)',
+        '--pb-edge': 'rgba(255,255,255,0.08)',
+        '--pb-btn-bg': '#FFFFFF',
+        '--pb-btn-fg': '#0E0E0F',
+        '--pb-btn-hover': '#E4E4E7',
+      }) as CSSProperties
 
   const priceLabel = startingPrice != null && startingPrice > 0 && pricingModel === 'one-time'
     ? currencyPrefix({ price_currency: priceCurrency }) + money(startingPrice) + ' one-time'
@@ -67,11 +131,12 @@ export default function FeaturedListingBanner({
     ? 'Custom pricing'
     : null
 
-  // Affiliate banners hide G2 figures when the G2 sample is small (under 10 reviews,
-  // the D9 "under 10 reviews" evidence band). Heather 2026-11-24. The listing's own
-  // G2 tile is unchanged - this only affects the banner's proof line.
-  const MIN_G2_REVIEWS_FOR_BANNER = 10
-  const hasG2 = g2Rating != null && g2Rating > 0 && g2ReviewCount != null && g2ReviewCount >= MIN_G2_REVIEWS_FOR_BANNER
+  // The banner shows G2 figures when the G2 rating is 4 or higher, whatever the review
+  // count (Heather 2026-12-05; replaces the 2026-11-24 "10 reviews or more" rule).
+  // The listing's own G2 tile is unchanged - this only affects the banner's proof line.
+  const MIN_G2_RATING_FOR_BANNER = 4
+  const hasG2 = g2Rating != null && Number(g2Rating) >= MIN_G2_RATING_FOR_BANNER && g2ReviewCount != null && g2ReviewCount > 0
+  const g2Count = Number(g2ReviewCount)
   const hasVideo = demoVideoUrl && demoVideoType
   const hasSocialProof = priceLabel || hasG2
 
@@ -87,6 +152,8 @@ export default function FeaturedListingBanner({
           margin-right: -50vw;
           margin-bottom: 1.5rem;
           overflow: hidden;
+          border-top: 1px solid var(--pb-edge);
+          border-bottom: 1px solid var(--pb-edge);
         }
         .premium-banner-bg {
           position: absolute;
@@ -104,21 +171,12 @@ export default function FeaturedListingBanner({
           inset: 0;
           background: rgba(0,0,0,0.5);
         }
-        .premium-banner-logo-bg {
-          position: absolute;
-          right: 8%;
-          top: 50%;
-          transform: translateY(-50%);
-          opacity: 0.04;
-          pointer-events: none;
-          z-index: 0;
-        }
         .premium-banner-inner {
           position: relative;
           z-index: 1;
           max-width: 1320px;
           margin: 0 auto;
-          padding: 2.5rem clamp(16px, 2.8vw, 40px);
+          padding: 2.25rem clamp(16px, 2.8vw, 40px);
           display: flex;
           gap: 2rem;
           align-items: stretch;
@@ -133,80 +191,80 @@ export default function FeaturedListingBanner({
         .premium-banner-meta {
           display: flex;
           align-items: center;
-          gap: 0.75rem;
-          margin-bottom: 1.25rem;
+          gap: 0.875rem;
+          margin-bottom: 1.125rem;
           flex-wrap: wrap;
         }
         .premium-logo-img {
-          height: 48px;
+          height: 36px;
           width: auto;
+          max-width: 220px;
+          object-fit: contain;
           flex-shrink: 0;
         }
         .premium-logo-divider {
-          height: 28px;
+          height: 22px;
           width: 1px;
-          background: rgba(255,255,255,0.2);
+          background: var(--pb-rule);
         }
         .premium-badge {
-          font-size: 0.5625rem;
-          font-weight: 800;
-          color: #059669;
+          font-size: 0.6875rem;
+          font-weight: 700;
+          color: var(--pb-text);
           text-transform: uppercase;
-          letter-spacing: 0.15em;
-          background: rgba(5,150,105,0.15);
-          padding: 0.2rem 0.5rem;
-          border-radius: 0.25rem;
-          border: 1px solid rgba(5,150,105,0.3);
+          letter-spacing: 0.12em;
           flex-shrink: 0;
         }
         .premium-disclaimer {
-          font-size: 0.6875rem;
-          color: rgba(255,255,255,0.4);
+          font-size: 0.75rem;
+          color: var(--pb-muted);
         }
         .premium-hook {
-          font-size: 1.5rem;
+          font-size: 1.75rem;
           font-weight: 700;
-          color: white;
-          margin: 0 0 0.625rem;
-          line-height: 1.3;
+          color: var(--pb-hook);
+          margin: 0 0 0.75rem;
+          line-height: 1.25;
+          max-width: 760px;
         }
         .premium-subhook {
-          font-size: 0.9375rem;
-          color: rgba(255,255,255,0.6);
-          margin: 0 0 1.5rem;
+          font-size: 0.96875rem;
+          color: var(--pb-text);
+          margin: 0 0 1.375rem;
           line-height: 1.55;
           max-width: 600px;
         }
         .premium-cta-row {
           display: flex;
           align-items: center;
-          gap: 1.25rem;
+          gap: 1.125rem;
           flex-wrap: wrap;
         }
         .premium-cta-btn {
           display: inline-flex;
           align-items: center;
           gap: 0.375rem;
-          background: #F97316;
-          color: white;
+          background: var(--pb-btn-bg);
+          color: var(--pb-btn-fg);
           font-size: 0.9375rem;
-          font-weight: 700;
-          padding: 0.8125rem 2rem;
-          border-radius: 0.375rem;
+          font-weight: 600;
+          padding: 0.8125rem 1.5rem;
+          border-radius: 0.5rem;
           text-decoration: none;
           white-space: nowrap;
           transition: background 0.15s;
         }
-        .premium-cta-btn:hover { background: #EA580C; }
+        .premium-cta-btn:hover { background: var(--pb-btn-hover); color: var(--pb-btn-fg); }
         .premium-social-proof {
           display: flex;
           align-items: center;
           gap: 0.625rem;
-          font-size: 0.8125rem;
-          color: rgba(255,255,255,0.7);
+          font-size: 0.875rem;
+          color: var(--pb-text);
+          flex-wrap: wrap;
         }
         .premium-proof-dot {
-          color: rgba(255,255,255,0.25);
+          color: var(--pb-muted);
         }
         .premium-banner-video {
           width: 320px;
@@ -214,26 +272,17 @@ export default function FeaturedListingBanner({
           display: flex;
           align-items: center;
         }
-        .premium-top-border {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 3px;
-          background: #F97316;
-          z-index: 2;
-        }
         @media (max-width: 768px) {
           .premium-banner-inner {
             flex-direction: column;
-            padding: 2rem 1.25rem;
+            padding: 1.75rem 1.25rem;
             gap: 1.25rem;
           }
           .premium-banner-video {
             width: 100%;
           }
           .premium-hook {
-            font-size: 1.1875rem;
+            font-size: 1.25rem;
           }
           .premium-cta-btn {
             width: 100%;
@@ -243,18 +292,13 @@ export default function FeaturedListingBanner({
             width: 100%;
             justify-content: center;
           }
-          .premium-banner-logo-bg {
-            display: none;
-          }
           .premium-logo-img {
-            height: 36px;
+            height: 28px;
           }
         }
       `}</style>
 
-      <div className="premium-banner-outer">
-        <div className="premium-top-border" />
-
+      <div className="premium-banner-outer" style={theme}>
         {/* Background layer */}
         <div className="premium-banner-bg" style={{ background: bgColor }}>
           {bannerImageUrl && (
@@ -264,14 +308,6 @@ export default function FeaturedListingBanner({
             </>
           )}
         </div>
-
-        {/* Faded logo watermark in background */}
-        {logoUrl && (
-          <div className="premium-banner-logo-bg">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logoUrl} alt={agentName + ' logo'} style={{ height: '280px', width: 'auto' }} aria-hidden="true" />
-          </div>
-        )}
 
         {/* Content */}
         <div className="premium-banner-inner">
@@ -284,8 +320,8 @@ export default function FeaturedListingBanner({
                   <div className="premium-logo-divider" />
                 </>
               )}
-              <span className="premium-badge">Featured</span>
-              <span className="premium-disclaimer">Sponsored placement. Editorial score is independent.</span>
+              <span className="premium-badge">Sponsored</span>
+              <span className="premium-disclaimer">Editorial score is independent.</span>
             </div>
 
             <h2 className="premium-hook">{featuredHook}</h2>
@@ -293,7 +329,7 @@ export default function FeaturedListingBanner({
 
             <div className="premium-cta-row">
               <a href={ctaUrl} target="_blank" rel={ctaRel} className="premium-cta-btn" data-out={outSlug || undefined} data-out-from={outSlug ? 'banner' : undefined}>
-                {ctaText} <span style={{ fontSize: '1.125rem' }}>→</span>
+                {ctaText} <span aria-hidden="true">→</span>
               </a>
               {hasSocialProof && (
                 <div className="premium-social-proof">
@@ -301,7 +337,7 @@ export default function FeaturedListingBanner({
                   {priceLabel && hasG2 && <span className="premium-proof-dot">·</span>}
                   {hasG2 && <span>★ {Number(g2Rating).toFixed(1)}/5</span>}
                   {hasG2 && <span className="premium-proof-dot">·</span>}
-                  {hasG2 && <span>{Number(g2ReviewCount).toLocaleString()} G2 reviews</span>}
+                  {hasG2 && <span>{g2Count.toLocaleString()} G2 {g2Count === 1 ? 'review' : 'reviews'}</span>}
                 </div>
               )}
             </div>
