@@ -472,11 +472,14 @@ export default async function AgentPage({ params }: Props) {
           lastReviewed: reviewedDate(agent.last_verified_at),
         }) }} />
       )}
-      {/* A listing with its own paid-style banner carries no other vendor's ad. */}
-      {!(agent.is_featured && agent.featured_hook) && (
+      {/* The category sponsor's strip. On a listing with its own banner it shows only for a
+          paying sponsor, never for an affiliate one (Heather 2026-12-05); the component decides. */}
+      {!(agent.is_featured && agent.featured_hook) ? (
         <div className="hp-wrap" style={{ paddingTop: '1.5rem' }}>
           <AgentListingBanner categorySlug={agent.primary_category} currentAgentSlug={params.slug} />
         </div>
+      ) : (
+        <AgentListingBanner categorySlug={agent.primary_category} currentAgentSlug={params.slug} hostHasOwnBanner />
       )}
       <AgentPageClient
         /* submitter_email is private and was serialised into the public HTML

@@ -12,7 +12,7 @@ function sameCompany(a: unknown, b: unknown): boolean {
   return x !== '' && x === norm(b)
 }
 
-export default async function AgentListingBanner({ categorySlug, currentAgentSlug }: { categorySlug: string; currentAgentSlug: string }) {
+export default async function AgentListingBanner({ categorySlug, currentAgentSlug, hostHasOwnBanner = false }: { categorySlug: string; currentAgentSlug: string; hostHasOwnBanner?: boolean }) {
   const supabase = createClient()
   const today = new Date().toISOString().split('T')[0]
 
@@ -31,11 +31,16 @@ export default async function AgentListingBanner({ categorySlug, currentAgentSlu
 
   const { data: agent } = await supabase
     .from('agents')
-    .select('name, developer, starting_price, pricing_model, website_url, favicon_domain, logo_url, editorial_rating')
+    .select('name, developer, starting_price, pricing_model, website_url, favicon_domain, logo_url, editorial_rating, is_affiliate')
     .eq('slug', sponsor.agent_slug as string)
     .maybeSingle()
 
   if (!agent) return null
+
+  // Heather 2026-12-05: a paying sponsor's strip shows on every listing in its category
+  // except its own. An affiliate sponsor's strip still stays off a listing that carries
+  // its own banner (an affiliate is not advertised on another affiliate's banner listing).
+  if (hostHasOwnBanner && agent.is_affiliate === true) return null
 
   const { data: current } = await supabase
     .from('agents')
@@ -52,7 +57,7 @@ export default async function AgentListingBanner({ categorySlug, currentAgentSlu
     return null
   })()
 
-  return (
+  const strip = (
     <>
       <style>{`
         .alb-link {
@@ -159,4 +164,8 @@ export default async function AgentListingBanner({ categorySlug, currentAgentSlu
       </a>
     </>
   )
+
+  // On a listing with its own banner the page renders no wrapper, so the strip brings its own
+  // (and brings nothing at all when it is not shown).
+  return hostHasOwnBanner ? <div className="hp-wrap" style={{ paddingTop: '1.5rem' }}>{strip}</div> : strip
 }
