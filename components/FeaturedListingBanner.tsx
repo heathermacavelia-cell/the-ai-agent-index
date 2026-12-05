@@ -138,6 +138,12 @@ export default function FeaturedListingBanner({
   const hasG2 = g2Rating != null && Number(g2Rating) >= MIN_G2_RATING_FOR_BANNER && g2ReviewCount != null && g2ReviewCount > 0
   const g2Count = Number(g2ReviewCount)
   const hasVideo = demoVideoUrl && demoVideoType
+  // The sponsor's logo, large and faint, fills the right side of the banner (Heather
+  // 2026-12-05, option C). It is a column of its own, so it never sits behind the text.
+  // Not shown when a demo video takes that side, or when the background already carries
+  // its own artwork (a photo, or a radial-gradient glow such as Capsule's).
+  const hasOwnArtwork = !!bannerImageUrl || /radial-gradient/i.test(bgColor)
+  const showMark = !!logoUrl && !hasVideo && !hasOwnArtwork
   const hasSocialProof = priceLabel || hasG2
 
   return (
@@ -266,6 +272,23 @@ export default function FeaturedListingBanner({
         .premium-proof-dot {
           color: var(--pb-muted);
         }
+        .premium-banner-mark {
+          width: clamp(220px, 30%, 420px);
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0.16;
+          pointer-events: none;
+        }
+        .premium-banner-outer .premium-banner-mark img {
+          width: 100%;
+          max-height: 124px;
+          object-fit: contain;
+        }
+        @media (max-width: 900px) {
+          .premium-banner-mark { display: none; }
+        }
         .premium-banner-video {
           width: 320px;
           flex-shrink: 0;
@@ -342,6 +365,13 @@ export default function FeaturedListingBanner({
               )}
             </div>
           </div>
+
+          {showMark && (
+            <div className="premium-banner-mark" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logoUrl as string} alt="" />
+            </div>
+          )}
 
           {hasVideo && (
             <div className="premium-banner-video">
