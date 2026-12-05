@@ -216,13 +216,31 @@ export default async function CategoryPage({ params }: Props) {
   }, null)
   const meta = await categoryMeta(cat, agents ? agentList.length : null)
 
+  // Same-rating ties in the box: the category sponsor first, then other paying
+  // listings (affiliate / Featured, is_featured), then A-Z (Heather 2026-12-05).
+  // A tie-break never lifts a lower rating above a higher one and never changes
+  // a rating. Same sponsor conditions as components/CategorySponsor.tsx.
+  const sponsorToday = new Date().toISOString().split('T')[0]
+  const { data: catSponsor } = await supabase
+    .from('sponsors')
+    .select('agent_slug')
+    .eq('category_slug', category)
+    .eq('tier', 'category')
+    .eq('is_active', true)
+    .lte('start_date', sponsorToday)
+    .or(`end_date.is.null,end_date.gte.${sponsorToday}`)
+    .maybeSingle()
+  const sponsorSlug = (catSponsor as { agent_slug?: string | null } | null)?.agent_slug ?? null
+  const payRank = (a: { slug: string; is_featured?: boolean | null }) =>
+    sponsorSlug && a.slug === sponsorSlug ? 0 : a.is_featured ? 1 : 2
+
   // Top five by the PUBLISHED rating (the number each listing shows, via
   // lib/rating), never the raw column, so the box and the listings agree.
   // Feeds both the visible "Highest-rated" box and the ItemList JSON-LD.
   const editorPicks = agentList
     .map(a => ({ ...a, rating: displayRating(a) }))
     .filter((a): a is typeof a & { rating: number } => a.rating != null && a.pricing_model !== 'discontinued')
-    .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name))
+    .sort((a, b) => b.rating - a.rating || payRank(a) - payRank(b) || a.name.localeCompare(b.name))
     .slice(0, 5)
   const topRatedHeading = 'Highest-rated ' + displayName.split(' ').map((w, i) => (i === 0 || w === 'AI' || w === 'HR') ? w : w.toLowerCase()).join(' ').replace(/^AI /, 'AI ')
 
