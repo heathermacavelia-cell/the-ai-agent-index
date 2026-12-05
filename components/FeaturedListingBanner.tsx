@@ -108,8 +108,10 @@ export default function FeaturedListingBanner({
       }
     : {
         '--pb-hook': '#FFFFFF',
-        '--pb-text': 'rgba(255,255,255,0.8)',
-        '--pb-muted': 'rgba(255,255,255,0.68)',
+        // Full white body text: at 80% white the subhook fell under 4.5:1 contrast on 19 of
+        // the bright banner colours (measured 2026-12-05).
+        '--pb-text': '#FFFFFF',
+        '--pb-muted': 'rgba(255,255,255,0.9)',
         '--pb-rule': 'rgba(255,255,255,0.25)',
         '--pb-edge': 'rgba(255,255,255,0.08)',
         '--pb-btn-bg': '#FFFFFF',
