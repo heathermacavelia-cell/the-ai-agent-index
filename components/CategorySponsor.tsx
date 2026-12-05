@@ -50,6 +50,8 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
   return (
     <div className="cs-card">
       <style>{`
+        /* Rules on .cs-card descendants are scoped through .cs-card so the category page's
+           .cp a / .cp p resets (specificity 0,1,1) cannot override them. */
         .cs-card {
           display: grid;
           grid-template-columns: 340px 1fr;
@@ -123,6 +125,7 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
           border-top: 1px solid #e2e8f0;
           flex-wrap: wrap;
         }
+        .cs-proofcol { flex: 1 1 240px; min-width: 0; }
         .cs-proof {
           margin: 0;
           font-size: 0.8125rem;
@@ -130,7 +133,7 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
           color: #475569;
           max-width: 380px;
         }
-        .cs-disclosure {
+        .cs-card .cs-disclosure {
           margin: 0.25rem 0 0;
           font-size: 0.75rem;
           line-height: 1.4;
@@ -149,7 +152,7 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
           font-weight: 600;
           color: #0f172a;
         }
-        .cs-cta {
+        .cs-card .cs-cta {
           display: inline-flex;
           align-items: center;
           gap: 0.375rem;
@@ -162,7 +165,7 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
           border-radius: 8px;
           white-space: nowrap;
         }
-        .cs-cta:hover { background: #27272a; color: #ffffff; }
+        .cs-card .cs-cta:hover { background: #27272a; color: #ffffff; }
         @media (max-width: 760px) {
           .cs-card { grid-template-columns: 1fr; }
           .cs-brand { min-height: 130px; padding: 1.5rem; }
@@ -171,7 +174,7 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
           .cs-hook { font-size: 1.25rem; }
           .cs-foot { flex-direction: column; align-items: stretch; gap: 0.875rem; }
           .cs-action { margin-left: 0; justify-content: flex-start; gap: 0.75rem; }
-          .cs-cta { width: 100%; justify-content: center; }
+          .cs-card .cs-cta { width: 100%; justify-content: center; }
         }
       `}</style>
 
@@ -201,7 +204,7 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
 
         <div className="cs-foot">
           {(sponsor.social_proof || agent?.is_affiliate) && (
-            <div>
+            <div className="cs-proofcol">
               {sponsor.social_proof && <p className="cs-proof">{sponsor.social_proof as string}</p>}
               {agent?.is_affiliate && (
                 <p className="cs-disclosure">We may earn a commission if you sign up through this link. It does not change our review or rating.</p>

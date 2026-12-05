@@ -240,7 +240,7 @@ export default function FeaturedListingBanner({
           gap: 1.125rem;
           flex-wrap: wrap;
         }
-        .premium-cta-btn {
+        .premium-banner-outer .premium-cta-btn {
           display: inline-flex;
           align-items: center;
           gap: 0.375rem;
@@ -254,7 +254,7 @@ export default function FeaturedListingBanner({
           white-space: nowrap;
           transition: background 0.15s;
         }
-        .premium-cta-btn:hover { background: var(--pb-btn-hover); color: var(--pb-btn-fg); }
+        .premium-banner-outer .premium-cta-btn:hover { background: var(--pb-btn-hover); color: var(--pb-btn-fg); }
         .premium-social-proof {
           display: flex;
           align-items: center;
@@ -284,7 +284,7 @@ export default function FeaturedListingBanner({
           .premium-hook {
             font-size: 1.25rem;
           }
-          .premium-cta-btn {
+          .premium-banner-outer .premium-cta-btn {
             width: 100%;
             justify-content: center;
           }
