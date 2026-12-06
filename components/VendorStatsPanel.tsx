@@ -63,7 +63,10 @@ const CSS = `
 .vsp .vsp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .vsp .vsp-empty{font-size:13px;color:#6B7280;background:#F9FAFB;border-radius:8px;padding:10px 12px;margin:0}
 .vsp .vsp-lock{border:1px dashed #D1D5DB;border-radius:11px;padding:16px;background:#FAFAFA}
-.vsp .vsp-lock ul{margin:8px 0 14px;padding-left:18px;color:#374151;font-size:13px}
+.vsp .vsp-lock ul{margin:8px 0 14px;padding-left:20px;color:#374151;font-size:13px;list-style:disc}
+.vsp .vsp-lock li{margin:3px 0;list-style:disc}
+.vsp .vsp-two .vsp-row{grid-template-columns:minmax(0,1fr) 64px 36px}
+.vsp .vsp-two .vsp-row-name{white-space:normal}
 .vsp .vsp-cta{display:inline-block;background:#111827;color:#fff;font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:9px;text-decoration:none}
 .vsp .vsp-fine{font-size:12px;color:#6B7280;margin:16px 0 0}
 .vsp .vsp-demo{background:#FEF3C7;color:#92400E;font-size:12.5px;border-radius:8px;padding:8px 12px;margin-bottom:14px}
@@ -180,7 +183,9 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
 
       <div className="vsp-tiles">
         <div className="vsp-tile vsp-tile-lead"><div className="vsp-num">{fmt(d.totals.ai)}</div><div className="vsp-lab">AI reads</div><Trend now={d.totals.ai} prev={d.totals.ai_prev} /></div>
-        <div className="vsp-tile"><div className="vsp-num">{fmt(d.ai.live)}</div><div className="vsp-lab">Live AI answers</div><div className="vsp-note">Fetched while answering a person</div></div>
+        {d.ai.live > 0
+          ? <div className="vsp-tile"><div className="vsp-num">{fmt(d.ai.live)}</div><div className="vsp-lab">Live AI answers</div><div className="vsp-note">Fetched while answering a person</div></div>
+          : <div className="vsp-tile"><div className="vsp-num">{fmt(d.ai.systems.length)}</div><div className="vsp-lab">AI systems reading you</div><div className="vsp-note">Named below, with what each read was for</div></div>}
         <div className="vsp-tile"><div className="vsp-num">{fmt(d.totals.human)}</div><div className="vsp-lab">Human views</div>{sinceNote ? <div className="vsp-note">Counted since {day(d.human_since)}</div> : <Trend now={d.totals.human} prev={d.totals.human_prev} />}</div>
         <div className="vsp-tile"><div className="vsp-num">{fmt(d.totals.clicks)}</div><div className="vsp-lab">Clicks to your site</div>{sinceNote ? <div className="vsp-note">Counted since {day(d.human_since)}</div> : <Trend now={d.totals.clicks} prev={d.totals.clicks_prev} />}</div>
       </div>
