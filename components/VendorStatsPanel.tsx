@@ -172,7 +172,7 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
   return (
     <div className="vsp">
       <style>{CSS}</style>
-      {d.demo && <div className="vsp-demo">Preview only: this view includes views from before counting was cleaned up on Dec 6, 2026, so the human numbers contain our own test visits.</div>}
+      {d.demo && <div className="vsp-demo">Preview only: this view shows every recorded view, including our own test visits.</div>}
       <div className="vsp-top">
         <div>
           <h2 className="vsp-h">How {d.name} is being found</h2>
@@ -263,7 +263,7 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
         </div>
       )}
 
-      <p className="vsp-fine">These are counts of page reads and clicks. We do not store anything that identifies a visitor, so we never report people or locations. AI systems do not tell us what a person asked them; the searches above are the ones made on our own site and server.</p>
+      <p className="vsp-fine">These are counts of page reads and clicks. We do not store anything that identifies a visitor, so we never report people or locations. Human views before Dec 6, 2026 leave out any day our editors were working on your listing, so our own checks are not counted as yours. AI systems do not tell us what a person asked them; the searches above are the ones made on our own site and server.</p>
     </div>
   )
 }

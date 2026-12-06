@@ -4,15 +4,22 @@ import { createServiceClient } from '@/lib/supabase'
 // the vendor emails. Everything is read through the vendor_stats() database
 // function, which only the service role may run.
 //
-// TWO START DATES, and both matter:
-//  - Human views and clicks are shown from STATS_EPOCH only. Before that
-//    moment our own visits (and preview builds) were counted as people.
+// THE START DATES, and they matter:
+//  - From STATS_EPOCH on, human views and clicks are clean: our own browsers
+//    and preview builds are not counted (lib/internalVisit.ts).
+//  - Between HUMAN_HISTORY_FROM and STATS_EPOCH they are shown too (Heather
+//    2026-12-06), minus what we can identify as ours: views that arrived from a
+//    preview build, and every view on a day we edited or verified that listing.
+//    That errs low: a real visitor on an edit day is dropped as well.
+//  - Nothing before HUMAN_HISTORY_FROM: until 2026-09-25 human views were
+//    counted on the server and scrapers counted as people.
 //  - AI reads are shown from AI_EPOCH. The live-answer fetchers (ChatGPT-User,
 //    Claude-User, Perplexity-User) were first recognised on that day.
 // The words on screen are "views" and "reads", never "visitors" or "people":
 // no visitor identifier of any kind is stored.
 
 export const STATS_EPOCH = '2026-12-06T17:38:00Z'
+export const HUMAN_HISTORY_FROM = '2026-09-26T00:00:00Z'
 export const AI_EPOCH = '2026-11-09T00:00:00Z'
 export const STATS_WINDOWS = [7, 28, 90]
 
@@ -112,19 +119,20 @@ function otherSlug(path: string, slug: string): string | null {
 export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: boolean) {
   const days = STATS_WINDOWS.includes(daysIn) ? daysIn : 28
   const epoch = demo ? '2000-01-01T00:00:00Z' : STATS_EPOCH
+  const historyFrom = demo ? '2000-01-01T00:00:00Z' : HUMAN_HISTORY_FROM
   const svc = createServiceClient()
-  const { data, error } = await svc.rpc('vendor_stats', { p_slug: agent.slug, p_days: days, p_epoch: epoch })
+  const { data, error } = await svc.rpc('vendor_stats', { p_slug: agent.slug, p_days: days, p_epoch: epoch, p_history_from: historyFrom })
   if (error || !data) throw new Error(error?.message ?? 'no stats')
   const raw = data as RawStats
 
   const now = Date.now()
   const span = days * 86400000
-  const humanSince = Math.max(Date.parse(epoch), now - span)
+  const humanSince = Math.max(Date.parse(historyFrom), now - span)
   // The 90-day view has no earlier-period comparison: reading 180 days of the
   // traffic log in one go ran past the database's 8-second limit (2026-12-06).
   // vendor_stats() reads an earlier period only for 7 and 28 days.
   const comparable = days <= 28
-  const humanPrevOk = comparable && now - 2 * span >= Date.parse(epoch)
+  const humanPrevOk = comparable && now - 2 * span >= Date.parse(historyFrom)
   const aiPrevOk = comparable && now - 2 * span >= Date.parse(AI_EPOCH)
 
   const systems = raw.ai_bots.map((b) => {
