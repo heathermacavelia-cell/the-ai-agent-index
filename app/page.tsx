@@ -13,7 +13,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import RelatedGuides from '@/components/RelatedGuides'
 import { parseSubScores, ratingPayload, resolveRating } from '@/lib/rating'
 import { getActiveAgentCount } from '@/lib/agentCount'
-import { categoryCountWord, getCatalogRows, getSiteStats, isInDate, longDate, ratingOf, shortDate, type CatalogRow } from '@/lib/siteStats'
+import { categoryCountWord, getCatalogRows, getCategorySponsors, getSiteStats, isInDate, longDate, ratingOf, shortDate, type CatalogRow } from '@/lib/siteStats'
 import { formatCardPrice } from '@/lib/price'
 import { getTier } from '@/lib/vendorPlans'
 import { CATEGORY_SHORT_LABELS } from '@/lib/categories'
@@ -152,13 +152,14 @@ function Ticks({ score }: { score: number }) {
 }
 
 export default async function HomePage() {
-  const [catalog, stats, topIntegrations, featuredAgents, recentAgents, agencyCount] = await Promise.all([
+  const [catalog, stats, topIntegrations, featuredAgents, recentAgents, agencyCount, categorySponsors] = await Promise.all([
     getCatalogRows(),
     getSiteStats(),
     getTopIntegrations(),
     getFeaturedAgents(),
     getRecentlyVerifiedAgents(),
     getAgencyCount(),
+    getCategorySponsors(),
   ])
   const rows = catalog ?? []
   const featuredRotation = pickFeatured(featuredAgents, new Set(recentAgents.map((a) => a.slug)))
@@ -209,7 +210,7 @@ export default async function HomePage() {
     : null
   const footerJson = footerSample ? JSON.stringify([footerSample], null, 2) : null
 
-  const categoryRows = buildCategoryRows(rows, stats?.perCategory)
+  const categoryRows = buildCategoryRows(rows, stats?.perCategory, categorySponsors)
 
   // These two say what the page IS: a searchable site, and a collection of the
   // category pages. No ratings and no agent-level data here - the listing pages

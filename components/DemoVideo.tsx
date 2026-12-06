@@ -7,10 +7,14 @@ interface DemoVideoProps {
   variant?: 'banner' | 'standalone'
 }
 
+function youtubeId(url: string): string | null {
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([a-zA-Z0-9_-]+)/)
+  return match ? match[1] : null
+}
+
 function getEmbedUrl(url: string, type: 'youtube' | 'vimeo'): string {
   if (type === 'youtube') {
-    const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([a-zA-Z0-9_-]+)/)
-    const id = match ? match[1] : url
+    const id = youtubeId(url) ?? url
     return 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0'
   }
   if (type === 'vimeo') {
@@ -31,6 +35,10 @@ export default function DemoVideo({ url, type, variant = 'banner' }: DemoVideoPr
   const playIconColor = isBanner ? '#fff' : '#374151'
   const thumbBg = isBanner ? 'linear-gradient(135deg, #2a2a4a 0%, #1B1B2F 100%)' : '#F9FAFB'
   const labelColor = isBanner ? 'rgba(255,255,255,0.4)' : '#9CA3AF'
+  // A YouTube video shows its own thumbnail before it plays (2026-12-06: the plain
+  // dark box read as a placeholder on Capsule's pale banner). Other types keep the box.
+  const ytId = type === 'youtube' ? youtubeId(url) : null
+  const thumbUrl = ytId ? 'https://i.ytimg.com/vi/' + ytId + '/hqdefault.jpg' : null
 
   if (isPlaying && type === 'mp4') {
     return (
@@ -68,9 +76,10 @@ export default function DemoVideo({ url, type, variant = 'banner' }: DemoVideoPr
         overflow: 'hidden',
         aspectRatio: '16/9',
         position: 'relative',
-        border: borderStyle,
+        border: thumbUrl ? '1px solid rgba(0,0,0,0.08)' : borderStyle,
+        boxShadow: thumbUrl && isBanner ? '0 8px 24px rgba(0,0,0,0.12)' : undefined,
         cursor: 'pointer',
-        background: thumbBg,
+        background: thumbUrl ? '#000 url(' + thumbUrl + ') center / cover no-repeat' : thumbBg,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -80,22 +89,25 @@ export default function DemoVideo({ url, type, variant = 'banner' }: DemoVideoPr
         width: '48px',
         height: '48px',
         borderRadius: '50%',
-        background: playBg,
-        border: playBorder,
+        background: thumbUrl ? 'rgba(0,0,0,0.55)' : playBg,
+        border: thumbUrl ? '1px solid rgba(255,255,255,0.3)' : playBorder,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
         zIndex: 1,
       }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill={playIconColor}><path d="M8 5v14l11-7z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill={thumbUrl ? '#fff' : playIconColor}><path d="M8 5v14l11-7z"/></svg>
       </div>
       <span style={{
         position: 'absolute',
         top: '0.375rem',
         right: '0.5rem',
         fontSize: '0.5625rem',
-        color: labelColor,
+        color: thumbUrl ? '#fff' : labelColor,
+        background: thumbUrl ? 'rgba(0,0,0,0.55)' : undefined,
+        padding: thumbUrl ? '0.125rem 0.375rem' : undefined,
+        borderRadius: thumbUrl ? '0.25rem' : undefined,
         letterSpacing: '0.03em',
         fontWeight: 600,
         textTransform: 'uppercase',

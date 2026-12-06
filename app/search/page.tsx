@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import AgentLogo from '@/components/AgentLogo'
 import CategoryGrid, { buildCategoryRows } from '@/components/CategoryGrid'
-import { getCatalogRows, getSiteStats } from '@/lib/siteStats'
+import { getCatalogRows, getSiteStats, getCategorySponsors } from '@/lib/siteStats'
 import { getTier } from '@/lib/vendorPlans'
 import { capabilityLabel } from '@/lib/tags'
 import { resolveRating } from '@/lib/rating'
@@ -137,8 +137,8 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
     .select('*', { count: 'exact', head: true })
     .eq('is_active', true)
 
-  const [catalog, stats] = await Promise.all([getCatalogRows(), getSiteStats()])
-  const categoryRows = buildCategoryRows(catalog ?? [], stats?.perCategory)
+  const [catalog, stats, categorySponsors] = await Promise.all([getCatalogRows(), getSiteStats(), getCategorySponsors()])
+  const categoryRows = buildCategoryRows(catalog ?? [], stats?.perCategory, categorySponsors)
 
   const FETCH_LIMIT = tokens.length > 1 ? 50 : 100
 

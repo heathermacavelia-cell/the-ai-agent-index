@@ -51,6 +51,29 @@ export const getCatalogRows = cache(async (): Promise<CatalogRow[] | null> => {
   }
 })
 
+/**
+ * Category sponsor per category (category slug -> agent slug), with the same
+ * conditions as components/CategorySponsor.tsx and the category page. Used only
+ * to break rating ties on the homepage and search category cards. Empty on error.
+ */
+export const getCategorySponsors = cache(async (): Promise<Record<string, string>> => {
+  const supabase = createClient()
+  const today = new Date().toISOString().split('T')[0]
+  const { data, error } = await supabase
+    .from('sponsors')
+    .select('category_slug, agent_slug')
+    .eq('tier', 'category')
+    .eq('is_active', true)
+    .lte('start_date', today)
+    .or(`end_date.is.null,end_date.gte.${today}`)
+  const out: Record<string, string> = {}
+  if (error || !data) return out
+  for (const r of data as { category_slug: string | null; agent_slug: string | null }[]) {
+    if (r.category_slug && r.agent_slug) out[r.category_slug] = r.agent_slug
+  }
+  return out
+})
+
 export interface SiteStats {
   agents: number
   rated: number

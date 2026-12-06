@@ -6,22 +6,35 @@ import { isInDate, ratingOf, type CatalogRow } from '@/lib/siteStats'
 // Names, card text and the colour on top of each card come from the category
 // registry (lib/categories.ts). The colours are tied to the registry's order.
 
-function topRatedInDate(rows: CatalogRow[], category: string): { row: CatalogRow; rating: number }[] {
+// Ties on the published rating go to the category sponsor or a paying listing
+// (vendor_managed) first, then affiliate listings, then A-Z (Heather 2026-12-06,
+// the same order as the category page's Highest-rated box). A tie-break never
+// lifts a lower rating above a higher one and never changes a rating.
+function payRank(row: CatalogRow, sponsorSlug: string | null): number {
+  if ((sponsorSlug && row.slug === sponsorSlug) || row.vendor_managed === true) return 0
+  return row.is_affiliate === true ? 1 : 2
+}
+
+function topRatedInDate(rows: CatalogRow[], category: string, sponsorSlug: string | null): { row: CatalogRow; rating: number }[] {
   const now = Date.now()
   return rows
     .filter((r) => r.primary_category === category && isInDate(r, now))
     .map((row) => ({ row, rating: ratingOf(row) }))
     .filter((x): x is { row: CatalogRow; rating: number } => x.rating != null)
-    .sort((a, b) => b.rating - a.rating || Date.parse(b.row.last_verified_at ?? '') - Date.parse(a.row.last_verified_at ?? ''))
+    .sort((a, b) => b.rating - a.rating || payRank(a.row, sponsorSlug) - payRank(b.row, sponsorSlug) || a.row.name.localeCompare(b.row.name))
     .slice(0, 3)
 }
 
-export function buildCategoryRows(rows: CatalogRow[], perCategory: Record<string, number> | null | undefined) {
+export function buildCategoryRows(
+  rows: CatalogRow[],
+  perCategory: Record<string, number> | null | undefined,
+  sponsors: Record<string, string> | null = null,
+) {
   return CATEGORIES.map((c) => ({
     slug: c.slug,
     displayName: c.name,
     count: perCategory?.[c.slug] ?? null,
-    top: topRatedInDate(rows, c.slug),
+    top: topRatedInDate(rows, c.slug, sponsors?.[c.slug] ?? null),
     description: c.description,
     accent: c.accent,
   }))
