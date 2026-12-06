@@ -37,6 +37,7 @@ const AI_SYSTEMS: Record<string, { owner: string; kind: AiKind }> = {
   PerplexityBot: { owner: 'Perplexity', kind: 'search' },
   YouBot: { owner: 'You.com', kind: 'search' },
   Applebot: { owner: 'Apple', kind: 'search' },
+  'AzureAI-SearchBot': { owner: 'Microsoft Azure AI', kind: 'search' },
   GPTBot: { owner: 'OpenAI', kind: 'training' },
   ClaudeBot: { owner: 'Anthropic', kind: 'training' },
   'anthropic-ai': { owner: 'Anthropic', kind: 'training' },

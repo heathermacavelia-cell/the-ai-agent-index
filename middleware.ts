@@ -92,6 +92,10 @@ const AI_CRAWLERS: Record<string, string> = {
   'YouBot':          'YouBot',
   'Applebot':        'Applebot',
   'NotebookLM':      'NotebookLM',
+  // Added 2026-12-06. Microsoft publishes no page for this crawler. Identified
+  // from our own traffic: every request (1,100 in a day) came from Microsoft's
+  // network, from address blocks Azure reserves for its own services.
+  'AzureAI-SearchBot': 'AzureAI-SearchBot',
 };
 
 const SEARCH_BOTS: Record<string, string> = {
