@@ -1,0 +1,193 @@
+import { createServiceClient } from '@/lib/supabase'
+
+// Vendor stats: the numbers behind the stats panel in the vendor dashboard and
+// the vendor emails. Everything is read through the vendor_stats() database
+// function, which only the service role may run.
+//
+// TWO START DATES, and both matter:
+//  - Human views and clicks are shown from STATS_EPOCH only. Before that
+//    moment our own visits (and preview builds) were counted as people.
+//  - AI reads are shown from AI_EPOCH. The live-answer fetchers (ChatGPT-User,
+//    Claude-User, Perplexity-User) were first recognised on that day.
+// The words on screen are "views" and "reads", never "visitors" or "people":
+// no visitor identifier of any kind is stored.
+
+export const STATS_EPOCH = '2026-12-06T17:38:00Z'
+export const AI_EPOCH = '2026-11-09T00:00:00Z'
+export const STATS_WINDOWS = [7, 28, 90]
+
+export type AiKind = 'live' | 'search' | 'training'
+
+// What each AI system's reader is for, from each company's own crawler docs.
+const AI_SYSTEMS: Record<string, { owner: string; kind: AiKind }> = {
+  'ChatGPT-User': { owner: 'ChatGPT', kind: 'live' },
+  'Claude-User': { owner: 'Claude', kind: 'live' },
+  'Claude-Web': { owner: 'Claude', kind: 'live' },
+  'Perplexity-User': { owner: 'Perplexity', kind: 'live' },
+  NotebookLM: { owner: 'Google NotebookLM', kind: 'live' },
+  'OAI-SearchBot': { owner: 'ChatGPT search', kind: 'search' },
+  'Claude-SearchBot': { owner: 'Claude search', kind: 'search' },
+  PerplexityBot: { owner: 'Perplexity', kind: 'search' },
+  YouBot: { owner: 'You.com', kind: 'search' },
+  Applebot: { owner: 'Apple', kind: 'search' },
+  GPTBot: { owner: 'OpenAI', kind: 'training' },
+  ClaudeBot: { owner: 'Anthropic', kind: 'training' },
+  'anthropic-ai': { owner: 'Anthropic', kind: 'training' },
+  GoogleOther: { owner: 'Google', kind: 'training' },
+  'Google-CloudVertexBot': { owner: 'Google Vertex AI', kind: 'training' },
+  Bytespider: { owner: 'ByteDance', kind: 'training' },
+  CCBot: { owner: 'Common Crawl', kind: 'training' },
+  FacebookBot: { owner: 'Meta', kind: 'training' },
+  'cohere-ai': { owner: 'Cohere', kind: 'training' },
+  Diffbot: { owner: 'Diffbot', kind: 'training' },
+}
+
+export interface VendorAgent {
+  name: string
+  slug: string
+  submitted_tier: string | null
+  last_verified_at: string | null
+}
+
+// Who gets the full panel: listings that pay us. Heather's word on the Stripe
+// payment is the record, and it is written to submitted_tier ('managed' =
+// Featured or a category sponsor, 'legacy' = Noded). Affiliates do not pay.
+export function isPayingListing(agent: VendorAgent): boolean {
+  return agent.submitted_tier === 'managed' || agent.submitted_tier === 'legacy'
+}
+
+// A search someone typed may carry something personal. Anything that looks
+// like an email address, a phone number, a web address or a self-introduction
+// is dropped rather than shown to a vendor. This is a screen, not a guarantee.
+export function safeQuery(q: unknown): string | null {
+  if (typeof q !== 'string') return null
+  const s = q.replace(/\s+/g, ' ').trim()
+  if (s.length < 3) return null
+  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(s)) return null
+  if (/(?:\+?\d[\s().-]?){7,}/.test(s)) return null
+  if (/https?:\/\/|www\./i.test(s)) return null
+  if (/\b(my name is|i am called|this is [A-Z][a-z]+ from|call me at|reach me at)\b/i.test(s)) return null
+  if (/\b(mr|mrs|ms|dr)\.? [A-Z][a-z]+/.test(s)) return null
+  return s.length > 160 ? s.slice(0, 157) + '...' : s
+}
+
+interface RawStats {
+  totals: { human: number; human_prev: number; ai: number; ai_prev: number; search: number; clicks: number; clicks_prev: number }
+  by_kind: { kind: string; visitor_type: string; n: number }[]
+  ai_bots: { bot: string; n: number }[]
+  pages: { path: string; kind: string; human: number; ai: number }[]
+  page_count: number
+  clicks: { src: string; n: number }[]
+  referrers: { domain: string; n: number }[]
+  daily: { d: string; human: number; ai: number }[]
+  find: { count: number; queries: { q: string; at: string }[] }
+  mcp: { lookups: number; searches: number; queries: { q: string | null; filters: Record<string, unknown> | null; at: string }[] }
+  changes: { type: string; text: string; at: string }[]
+}
+
+const CLICK_LABELS: Record<string, string> = {
+  listing: 'Your listing',
+  pricing: 'Pricing link on your listing',
+  'pricing-section': 'Pricing section on your listing',
+  compare: 'Comparison pages',
+  stack: 'Stacks',
+  banner: 'Your Featured banner',
+  sponsor: 'Your banner on other listings',
+  category: 'Category page spotlight',
+  consider: '"Also consider" box',
+  'tip-listing': 'Partner tip on a listing',
+  'tip-category': 'Partner tip on a category page',
+  'tip-hub': 'Partner tip on a hub page',
+}
+
+function pageLabel(path: string): string {
+  const last = path.split('/').pop() ?? path
+  return path.startsWith('/compare/') ? last.replace(/-vs-/g, ' vs ') : last
+}
+
+export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: boolean) {
+  const days = STATS_WINDOWS.includes(daysIn) ? daysIn : 28
+  const epoch = demo ? '2000-01-01T00:00:00Z' : STATS_EPOCH
+  const svc = createServiceClient()
+  const { data, error } = await svc.rpc('vendor_stats', { p_slug: agent.slug, p_days: days, p_epoch: epoch })
+  if (error || !data) throw new Error(error?.message ?? 'no stats')
+  const raw = data as RawStats
+
+  const now = Date.now()
+  const span = days * 86400000
+  const humanSince = Math.max(Date.parse(epoch), now - span)
+  const humanPrevOk = now - 2 * span >= Date.parse(epoch)
+  const aiPrevOk = now - 2 * span >= Date.parse(AI_EPOCH)
+
+  const systems = raw.ai_bots.map((b) => {
+    const known = AI_SYSTEMS[b.bot]
+    return { bot: b.bot, owner: known?.owner ?? b.bot, kind: (known?.kind ?? 'training') as AiKind, n: Number(b.n) }
+  })
+  const byKind = (k: AiKind) => systems.filter((s) => s.kind === k).reduce((a, s) => a + s.n, 0)
+
+  const paying = demo || isPayingListing(agent)
+  const base = {
+    name: agent.name,
+    slug: agent.slug,
+    days,
+    paying,
+    demo,
+    human_since: new Date(humanSince).toISOString(),
+    last_verified_at: agent.last_verified_at,
+  }
+
+  if (!paying) {
+    // The teaser carries three real numbers and nothing else: locked detail is
+    // never sent to the browser.
+    return {
+      ...base,
+      headline: { ai_reads: Number(raw.totals.ai), ai_systems: systems.length, pages: Number(raw.page_count) },
+    }
+  }
+
+  const where = (kind: string, type: string) =>
+    raw.by_kind.filter((r) => r.kind === kind && r.visitor_type === type).reduce((a, r) => a + Number(r.n), 0)
+
+  return {
+    ...base,
+    totals: {
+      human: Number(raw.totals.human),
+      human_prev: humanPrevOk ? Number(raw.totals.human_prev) : null,
+      ai: Number(raw.totals.ai),
+      ai_prev: aiPrevOk ? Number(raw.totals.ai_prev) : null,
+      search: Number(raw.totals.search),
+      clicks: Number(raw.totals.clicks),
+      clicks_prev: humanPrevOk ? Number(raw.totals.clicks_prev) : null,
+    },
+    ai: { live: byKind('live'), search: byKind('search'), training: byKind('training'), systems },
+    where: {
+      listing: { human: where('listing', 'human'), ai: where('listing', 'ai_crawler') },
+      compare: { human: where('compare', 'human'), ai: where('compare', 'ai_crawler') },
+      alternatives: { human: where('alternatives', 'human'), ai: where('alternatives', 'ai_crawler') },
+    },
+    pages: raw.pages.map((p) => ({ path: p.path, label: pageLabel(p.path), kind: p.kind, human: Number(p.human), ai: Number(p.ai) })),
+    page_count: Number(raw.page_count),
+    clicks: raw.clicks.map((c) => ({ label: CLICK_LABELS[c.src] ?? c.src, n: Number(c.n) })),
+    referrers: raw.referrers.map((r) => ({ domain: r.domain, n: Number(r.n) })),
+    daily: raw.daily.map((d) => ({ d: d.d, human: Number(d.human), ai: Number(d.ai) })),
+    find: {
+      count: Number(raw.find.count),
+      queries: raw.find.queries.map((x) => safeQuery(x.q)).filter((x): x is string => !!x).slice(0, 15),
+    },
+    mcp: {
+      lookups: Number(raw.mcp.lookups),
+      searches: Number(raw.mcp.searches),
+      queries: raw.mcp.queries
+        .map((x) => {
+          const parts: string[] = []
+          const q = safeQuery(x.q)
+          if (q) parts.push(q)
+          for (const [k, v] of Object.entries(x.filters ?? {})) parts.push(k + ': ' + String(v).slice(0, 60))
+          return parts.join(' · ')
+        })
+        .filter((x) => x.length > 0)
+        .slice(0, 15),
+    },
+    changes: raw.changes.map((c) => ({ type: c.type, text: c.text, at: c.at })),
+  }
+}

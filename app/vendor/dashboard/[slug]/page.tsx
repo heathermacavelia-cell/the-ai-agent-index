@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { PLACEMENTS, getPlacement, getTier, EDITORIAL_REVIEW_PAYMENT_LINK } from '@/lib/vendorPlans'
 import { CUSTOMER_SEGMENT_OPTIONS, customerSegmentLabel } from '@/lib/taxonomy'
+import VendorStatsPanel from '@/components/VendorStatsPanel'
 
 const PRICING_MODELS = ['free', 'freemium', 'subscription', 'usage-based', 'one-time', 'custom']
 const LEGACY_SEGMENTS = ['b2c', 'b2b', 'both']
@@ -40,6 +41,8 @@ function MultiSelect({ label, options, value, onChange }: { label: string, optio
 export default function VendorDashboard({ params }: { params: { slug: string } }) {
   const searchParams = useSearchParams()
   const token = searchParams.get('token') ?? ''
+  // The stats-only link from our emails: opens the numbers, cannot edit the listing.
+  const statsToken = searchParams.get('stats') ?? ''
   const [agent, setAgent] = useState<Record<string, unknown> | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -84,7 +87,7 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
   const [securityCerts, setSecurityCerts] = useState<string[]>([])
 
   useEffect(() => {
-    if (!token) { setError('Invalid access link.'); setLoading(false); return }
+    if (!token) { if (!statsToken) setError('Invalid access link.'); setLoading(false); return }
     fetch('/api/vendor/agent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -158,6 +161,19 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
   }
 
   if (loading) return <div style={{ maxWidth: '780px', margin: '4rem auto', padding: '0 1.5rem', textAlign: 'center', color: '#6B7280' }}>Loading your dashboard...</div>
+  if (!token && statsToken) return (
+    <div style={{ maxWidth: '780px', margin: '0 auto', padding: '3rem 1.5rem 5rem' }}>
+      <div style={{ marginBottom: '2rem' }}>
+        <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.375rem' }}>Vendor Stats</p>
+        <a href={'/agents/' + params.slug} style={{ fontSize: '0.875rem', color: '#2563EB' }}>View public listing →</a>
+      </div>
+      <VendorStatsPanel slug={params.slug} stats={statsToken} />
+      <p style={{ fontSize: '0.875rem', color: '#6B7280', lineHeight: 1.6 }}>
+        This link shows your stats only. To edit your listing,{' '}
+        <a href={'/vendor?slug=' + params.slug} style={{ color: '#2563EB' }}>request a dashboard login link</a>.
+      </p>
+    </div>
+  )
   if (error && !agent) return <div style={{ maxWidth: '780px', margin: '4rem auto', padding: '0 1.5rem', textAlign: 'center', color: '#EF4444' }}>{error}</div>
 
   if (saved) return (
@@ -177,6 +193,8 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
         <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#111827', marginBottom: '0.5rem' }}>{String(agent?.name ?? '')}</h1>
         <a href={'/agents/' + params.slug} style={{ fontSize: '0.875rem', color: '#2563EB' }}>View public listing →</a>
       </div>
+
+      <VendorStatsPanel slug={params.slug} token={token} />
 
       <div style={{ backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.875rem', padding: '1.5rem', marginBottom: '1.5rem' }}>
         <h2 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: '0.375rem' }}>Your badges</h2>

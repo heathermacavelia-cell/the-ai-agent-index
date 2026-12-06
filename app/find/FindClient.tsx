@@ -5,6 +5,7 @@ import Link from 'next/link'
 import AgentLogo from '@/components/AgentLogo'
 import CompareButton from '@/components/CompareButton'
 import { CATEGORY_MENU_LABELS, CATEGORY_SHORT_LABELS } from '@/lib/categories'
+import { isInternalVisit } from '@/lib/internalVisit'
 
 interface Match {
   slug: string
@@ -190,7 +191,8 @@ function FindClientInner() {
     try {
       const res = await fetch('/api/match', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Our own test searches are marked so they never reach a vendor's report.
+        headers: { 'Content-Type': 'application/json', ...(isInternalVisit() ? { 'x-aai-internal': '1' } : {}) },
         body: JSON.stringify({ query: q }),
       })
       const data: MatchResponse = await res.json()

@@ -928,6 +928,8 @@ interface LogEntry {
   shortlist: string
   latencyMs: number
   estCostUsd: number
+  // true when the search came from one of our own browsers (lib/internalVisit.ts)
+  internal?: boolean
 }
 
 async function logQuery(e: LogEntry): Promise<string | null> {
@@ -952,6 +954,8 @@ async function logQuery(e: LogEntry): Promise<string | null> {
         shortlist: e.shortlist,
         latency_ms: e.latencyMs,
         est_cost_usd: Number(e.estCostUsd.toFixed(5)),
+        // Only written when true, so an ordinary search never depends on the column.
+        ...(e.internal ? { internal: true } : {}),
       })
       .select('id')
       .single()
@@ -1137,6 +1141,7 @@ export async function POST(req: NextRequest) {
         shortlist: shortlistShape,
         latencyMs,
         estCostUsd: costUsd,
+        internal: req.headers.get('x-aai-internal') === '1',
       })
       return NextResponse.json({ ...body, refine, search_id: searchId }, {
         headers: {
