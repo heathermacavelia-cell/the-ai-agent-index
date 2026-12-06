@@ -77,9 +77,11 @@ const fmt = (n: number) => n.toLocaleString('en-US')
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
 function Trend({ now, prev }: { now: number; prev: number | null }) {
-  if (prev === null) return <div className="vsp-note">No earlier period to compare yet</div>
+  if (prev === null) return <div className="vsp-note">Not enough history yet for an earlier period</div>
   if (prev === 0 && now === 0) return <div className="vsp-note">Same as the period before</div>
-  if (prev === 0) return <div className="vsp-note vsp-up">Up from 0 the period before</div>
+  // Small numbers: a percentage of 4 or 5 says nothing ("Down 100%"), so show
+  // the plain earlier figure, with no colour.
+  if (now < 10 || prev < 10) return <div className="vsp-note">{fmt(prev)} in the period before</div>
   const pct = Math.round(((now - prev) / prev) * 100)
   if (pct === 0) return <div className="vsp-note">Same as the period before</div>
   return <div className={'vsp-note ' + (pct > 0 ? 'vsp-up' : 'vsp-down')}>{pct > 0 ? 'Up' : 'Down'} {Math.abs(pct)}% on the period before ({fmt(prev)})</div>

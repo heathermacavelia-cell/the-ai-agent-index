@@ -128,12 +128,13 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
   const now = Date.now()
   const span = days * 86400000
   const humanSince = Math.max(Date.parse(historyFrom), now - span)
-  // The 90-day view has no earlier-period comparison: reading 180 days of the
-  // traffic log in one go ran past the database's 8-second limit (2026-12-06).
-  // vendor_stats() reads an earlier period only for 7 and 28 days.
-  const comparable = days <= 28
-  const humanPrevOk = comparable && now - 2 * span >= Date.parse(historyFrom)
-  const aiPrevOk = comparable && now - 2 * span >= Date.parse(AI_EPOCH)
+  // vendor_stats() reads finished days from the daily summary table
+  // (vendor_stats_daily, filled nightly by /api/cron/vendor-stats-rollup) and
+  // today from the live log, so every window has an earlier period to compare
+  // with once the history reaches back far enough. Windows are whole Toronto
+  // calendar days, today included.
+  const humanPrevOk = now - 2 * span >= Date.parse(historyFrom)
+  const aiPrevOk = now - 2 * span >= Date.parse(AI_EPOCH)
 
   const systems = raw.ai_bots.map((b) => {
     const known = AI_SYSTEMS[b.bot]
