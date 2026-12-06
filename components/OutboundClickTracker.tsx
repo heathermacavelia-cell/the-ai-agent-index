@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { isInternalVisit } from '@/lib/internalVisit'
 
 // Listens for clicks on any link carrying data-out="{slug}" and reports them
 // to /api/out. It does not change the link, its rel attributes or where it
@@ -16,6 +17,7 @@ export default function OutboundClickTracker() {
       const slug = link.getAttribute('data-out')
       if (!slug) return
       const from = link.getAttribute('data-out-from') || 'listing'
+      if (isInternalVisit()) return // our own clicks and preview builds are not counted
       const body = JSON.stringify({ slug, from })
       try {
         if (navigator.sendBeacon) {

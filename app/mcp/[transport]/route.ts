@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase'
 import { ratingPayload } from '@/lib/rating'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { CATEGORIES, CATEGORY_SLUGS_SENTENCE, AGENT_TYPE_EXAMPLES_SENTENCE } from '@/lib/categories'
+import { logMcpCall } from '@/lib/mcpLog'
 
 // ============================================================
 // Template resolution
@@ -110,7 +111,7 @@ const handler = createMcpHandler(
           openWorldHint: false,
         },
       },
-      async ({ category, agent_type, pricing, integration, capability, query, limit, mcp }) => {
+      async ({ category, agent_type, pricing, integration, capability, query, limit, mcp }, extra) => {
         const supabase = createClient()
         let q = supabase
           .from('agents')
@@ -161,6 +162,8 @@ const handler = createMcpHandler(
           }
         })
 
+        await logMcpCall('search_agents', agents.map(a => a.slug), query ?? null, { category, agent_type, pricing, integration, capability, mcp }, extra)
+
         const result = { count: agents.length, agents }
         return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }], structuredContent: result }
       }
@@ -200,7 +203,7 @@ const handler = createMcpHandler(
         },
         annotations: { title: 'Get Agent Details', readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false },
       },
-      async ({ slug }) => {
+      async ({ slug }, extra) => {
         const supabase = createClient()
         const { data, error } = await supabase.from('agents').select('*').eq('slug', slug).eq('is_active', true).single()
 
@@ -249,6 +252,8 @@ const handler = createMcpHandler(
           last_verified_at: data.last_verified_at,
           url: `https://theaiagentindex.com/agents/${data.slug}`, website: data.website_url,
         }
+
+        await logMcpCall('get_agent', [data.slug], null, null, extra)
 
         return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }], structuredContent: result }
       }

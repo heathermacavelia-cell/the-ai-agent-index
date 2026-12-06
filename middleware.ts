@@ -209,7 +209,12 @@ function classifyVisitor(userAgent: string): { type: BufferKey['visitorType']; b
 
   const genericBotPatterns = /bot|crawler|spider|scraper|fetcher|curl|wget|python-requests|axios|node-fetch|Go-http-client|Java\/|HeadlessChrome/i;
   if (genericBotPatterns.test(userAgent)) {
-    return { type: 'search_bot', botName: 'unknown-bot' };
+    // Keep the crawler's own name where it gives one (2026-12-06). Before this
+    // every unrecognised crawler was stored as 'unknown-bot' and could never be
+    // identified afterwards, because the user agent itself is not stored.
+    const named = userAgent.match(/[A-Za-z0-9._-]*(?:bot|crawler|spider|scraper|fetcher|curl|wget|python-requests|axios|node-fetch|Go-http-client|HeadlessChrome)[A-Za-z0-9._-]*/i);
+    const label = named && named[0].length > 2 ? 'unknown:' + named[0].slice(0, 40) : 'unknown-bot';
+    return { type: 'search_bot', botName: label };
   }
 
   return { type: 'human', botName: null };

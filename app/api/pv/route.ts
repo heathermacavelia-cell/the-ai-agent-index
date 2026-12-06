@@ -17,6 +17,11 @@ export async function POST(request: NextRequest) {
     const ua = request.headers.get('user-agent') ?? ''
     if (!ua || BOT_UA.test(ua)) return new NextResponse(null, { status: 204 })
 
+    // Only the live site is counted. Preview builds share this database, so
+    // without this check our own test loads on a preview became vendor numbers.
+    const host = (request.headers.get('host') ?? '').toLowerCase().replace(/^www\./, '')
+    if (host !== 'theaiagentindex.com') return new NextResponse(null, { status: 204 })
+
     const body = JSON.parse(await request.text())
     const rawPath = typeof body?.path === 'string' ? body.path : ''
     const path = rawPath.split('?')[0].split('#')[0]

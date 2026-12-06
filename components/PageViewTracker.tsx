@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
+import { isInternalVisit } from '@/lib/internalVisit'
 
 // Counts one human page view per page shown in a real browser, including
 // in-site navigation. The referrer is sent only with the first view of a
@@ -16,6 +17,7 @@ export default function PageViewTracker() {
     if (!pathname) return
     try {
       if ((navigator as Navigator & { webdriver?: boolean }).webdriver) return // automated browser
+      if (isInternalVisit()) return // our own visits and preview builds are not counted
       const ref = first.current ? document.referrer : ''
       first.current = false
       const body = JSON.stringify({ path: pathname, ref })
