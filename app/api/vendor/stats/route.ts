@@ -1,7 +1,8 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
-import { getVendorStats } from '@/lib/vendorStats'
+import { getVendorStats, isPayingListing } from '@/lib/vendorStats'
+import { effectiveFrequency } from '@/lib/vendorStatsEmail'
 
 // Stats for one listing, for its vendor.
 // Two ways in:
@@ -25,17 +26,19 @@ export async function POST(req: NextRequest) {
 
     const supabase = createServiceClient()
     let agentId: string | null = null
+    let storedFrequency: string | null = null
 
     if (token) {
       const { data: claim } = await supabase
         .from('agent_claims')
-        .select('id, agent_id, access_token_expires, stats_token')
+        .select('id, agent_id, access_token_expires, stats_token, stats_frequency')
         .eq('agent_slug', slug)
         .eq('access_token', token)
         .eq('status', 'approved')
         .maybeSingle()
       if (claim && claim.access_token_expires && new Date(claim.access_token_expires) >= new Date()) {
         agentId = claim.agent_id
+        storedFrequency = claim.stats_frequency
         if (!claim.stats_token) {
           await supabase.from('agent_claims').update({ stats_token: randomBytes(32).toString('hex') }).eq('id', claim.id)
         }
@@ -43,12 +46,12 @@ export async function POST(req: NextRequest) {
     } else if (stats.length >= 32) {
       const { data: claim } = await supabase
         .from('agent_claims')
-        .select('agent_id')
+        .select('agent_id, stats_frequency')
         .eq('agent_slug', slug)
         .eq('stats_token', stats)
         .eq('status', 'approved')
         .maybeSingle()
-      if (claim) agentId = claim.agent_id
+      if (claim) { agentId = claim.agent_id; storedFrequency = claim.stats_frequency }
     }
 
     if (!agentId) {
@@ -65,7 +68,10 @@ export async function POST(req: NextRequest) {
 
     // demo shows the full panel with pre-launch data. Preview builds only.
     const demo = body?.demo === true && process.env.VERCEL_ENV !== 'production'
-    return NextResponse.json(await getVendorStats(agent, days, demo))
+    // How often this claim gets the stats email, for the switch in the panel.
+    const paying = isPayingListing(agent)
+    const email = { frequency: effectiveFrequency(storedFrequency, paying), weekly: paying }
+    return NextResponse.json({ ...(await getVendorStats(agent, days, demo)), email })
   } catch (err) {
     console.error('vendor stats failed:', err)
     return NextResponse.json({ error: 'Stats are not available right now.' }, { status: 500 })

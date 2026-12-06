@@ -25,7 +25,7 @@ interface Teaser {
   name: string; slug: string; days: number; paying: false; demo: boolean; human_since: string; last_verified_at: string | null
   headline: { ai_reads: number; ai_systems: number; pages: number }
 }
-type Stats = Full | Teaser
+type Stats = (Full | Teaser) & { email?: { frequency: 'weekly' | 'monthly' | 'off'; weekly: boolean } }
 
 const CSS = `
 .vsp{border:1px solid #E5E7EB;border-radius:14px;background:#fff;padding:24px;margin-bottom:24px;color:#111827;font-size:14px;line-height:1.5}
@@ -69,6 +69,8 @@ const CSS = `
 .vsp .vsp-two .vsp-row-name{white-space:normal}
 .vsp .vsp-cta{display:inline-block;background:#111827;color:#fff;font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:9px;text-decoration:none}
 .vsp .vsp-fine{font-size:12px;color:#6B7280;margin:16px 0 0}
+.vsp .vsp-mail{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #F3F4F6;padding-top:16px;margin-top:18px;font-size:13px;color:#374151}
+.vsp .vsp-mail-note{font-size:12px;color:#6B7280}
 .vsp .vsp-demo{background:#FEF3C7;color:#92400E;font-size:12.5px;border-radius:8px;padding:8px 12px;margin-bottom:14px}
 @media (max-width:640px){.vsp{padding:16px}.vsp .vsp-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .vsp-two{grid-template-columns:1fr}.vsp .vsp-row{grid-template-columns:minmax(0,1fr) 70px 44px}}
 `
@@ -98,6 +100,39 @@ function Rows({ rows }: { rows: { name: React.ReactNode; n: number }[] }) {
           <div className="vsp-val">{fmt(r.n)}</div>
         </div>
       ))}
+    </div>
+  )
+}
+
+// "Email me these numbers": weekly (paying listings only), monthly or off.
+// Saved on the vendor's own claim; the unsubscribe link in the email sets "off".
+function EmailSwitch({ slug, token, stats, email }: { slug: string; token?: string; stats?: string; email?: { frequency: string; weekly: boolean } }) {
+  const [freq, setFreq] = useState(email?.frequency ?? '')
+  const [note, setNote] = useState('')
+  useEffect(() => { setFreq(email?.frequency ?? '') }, [email?.frequency])
+  if (!email) return null
+  const options = (email.weekly ? ['weekly', 'monthly', 'off'] : ['monthly', 'off'])
+  const save = (f: string) => {
+    if (f === freq) return
+    setNote('Saving...')
+    fetch('/api/vendor/stats-frequency', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agent_slug: slug, token: token || undefined, stats: stats || undefined, frequency: f }),
+    })
+      .then((r) => r.json())
+      .then((d) => { if (d?.error) setNote(String(d.error)); else { setFreq(String(d.frequency)); setNote('Saved.') } })
+      .catch(() => setNote('That did not save. Please try again.'))
+  }
+  return (
+    <div className="vsp-mail">
+      <span>Email me these numbers:</span>
+      <div className="vsp-tabs" role="group" aria-label="Email frequency">
+        {options.map((f) => (
+          <button key={f} type="button" className="vsp-tab" aria-pressed={freq === f} onClick={() => save(f)}>{f === 'off' ? 'Off' : f === 'weekly' ? 'Weekly' : 'Monthly'}</button>
+        ))}
+      </div>
+      {note && <span className="vsp-mail-note" role="status">{note}</span>}
     </div>
   )
 }
@@ -163,6 +198,7 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
           </ul>
           <a className="vsp-cta" href="/advertise#placements">See what Featured includes</a>
         </div>
+        <EmailSwitch slug={slug} token={token} stats={stats} email={data.email} />
         <p className="vsp-fine">These are counts of page reads. We do not store anything that identifies a visitor, so we never report people or locations.</p>
       </div>
     )
@@ -265,6 +301,7 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
         </div>
       )}
 
+      <EmailSwitch slug={slug} token={token} stats={stats} email={d.email} />
       <p className="vsp-fine">These are counts of page reads and clicks. We do not store anything that identifies a visitor, so we never report people or locations. Human views before Dec 6, 2026 leave out any day our editors were working on your listing, so our own checks are not counted as yours. AI systems do not tell us what a person asked them; the searches above are the ones made on our own site and server.</p>
     </div>
   )

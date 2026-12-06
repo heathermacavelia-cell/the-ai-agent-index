@@ -50,6 +50,13 @@ const AI_SYSTEMS: Record<string, { owner: string; kind: AiKind }> = {
   Diffbot: { owner: 'Diffbot', kind: 'training' },
 }
 
+// Owner and purpose of one AI reader, for the panel and the vendor emails.
+// A reader we have not classified is shown under its own name as training.
+export function aiSystem(bot: string): { bot: string; owner: string; kind: AiKind } {
+  const known = AI_SYSTEMS[bot]
+  return { bot, owner: known?.owner ?? bot, kind: known?.kind ?? 'training' }
+}
+
 export interface VendorAgent {
   name: string
   slug: string

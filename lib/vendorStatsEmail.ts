@@ -1,0 +1,298 @@
+import { createHmac } from 'crypto'
+import { createServiceClient } from '@/lib/supabase'
+import { isRelayAddress } from '@/lib/queueReminders'
+import { AI_EPOCH, HUMAN_HISTORY_FROM, aiSystem, isPayingListing } from '@/lib/vendorStats'
+
+// THE VENDOR STATS EMAILS, ruled by Heather 2026-12-06.
+//  - A paying listing (submitted_tier 'managed' or 'legacy') gets the WEEKLY
+//    email: headline numbers for the last seven finished days.
+//  - Every other approved claim, affiliates included, gets the MONTHLY teaser:
+//    three real numbers for the last four weeks, the same three the locked
+//    panel shows.
+//  - The button opens the stats-only link (agent_claims.stats_token). That link
+//    cannot edit a listing, so a forwarded email is harmless.
+//  - Each claim can switch to monthly or off (agent_claims.stats_frequency).
+// These are commercial emails sent from Canada: approved claims only, the
+// mailing address in the footer, an unsubscribe link from the first send.
+// Every number comes from the daily summary table through ONE database call
+// (vendor_stats_email_batch), never from one call per vendor.
+
+export const SITE_URL = 'https://theaiagentindex.com'
+export const WEEKLY_DAYS = 7
+export const MONTHLY_DAYS = 28
+export const TEST_ADDRESS = 'hello@theaiagentindex.com'
+
+export type Frequency = 'weekly' | 'monthly' | 'off'
+export const FREQUENCIES: Frequency[] = ['weekly', 'monthly', 'off']
+export type EmailKind = 'weekly' | 'monthly'
+
+// What a claim receives. Nothing stored means the default for its tier.
+// A listing that does not pay can never get the weekly email.
+export function effectiveFrequency(stored: string | null | undefined, paying: boolean): Frequency {
+  if (stored === 'off') return 'off'
+  if (!paying) return 'monthly'
+  return stored === 'monthly' ? 'monthly' : 'weekly'
+}
+
+// The unsubscribe link carries no email address. The signature stops anyone
+// switching off a claim they do not own by guessing its id.
+export function statsEmailSignature(claimId: string): string {
+  return createHmac('sha256', process.env.CRON_SECRET ?? '').update('stats-email:' + claimId).digest('hex').slice(0, 32)
+}
+
+export function statsUnsubscribeUrl(claimId: string): string {
+  return SITE_URL + '/api/stats-unsubscribe?c=' + encodeURIComponent(claimId) + '&t=' + statsEmailSignature(claimId)
+}
+
+export interface BatchRow {
+  slug: string
+  ai: number
+  ai_prev: number
+  human: number
+  human_prev: number
+  clicks: number
+  clicks_prev: number
+  page_count: number
+  bots: { bot: string; n: number }[]
+  through: string // last finished Toronto day in the summary table, YYYY-MM-DD
+}
+
+type Supa = ReturnType<typeof createServiceClient>
+
+// One call for every claimed listing.
+export async function readBatch(svc: Supa, days: number): Promise<Map<string, BatchRow>> {
+  const { data, error } = await svc.rpc('vendor_stats_email_batch', { p_days: days, p_history_from: HUMAN_HISTORY_FROM })
+  if (error) throw new Error(error.message)
+  const out = new Map<string, BatchRow>()
+  for (const r of (data ?? []) as any[]) {
+    out.set(r.slug, {
+      slug: r.slug,
+      ai: Number(r.ai), ai_prev: Number(r.ai_prev),
+      human: Number(r.human), human_prev: Number(r.human_prev),
+      clicks: Number(r.clicks), clicks_prev: Number(r.clicks_prev),
+      page_count: Number(r.page_count),
+      bots: Array.isArray(r.bots) ? r.bots.map((b: any) => ({ bot: String(b.bot), n: Number(b.n) })) : [],
+      through: String(r.through),
+    })
+  }
+  return out
+}
+
+const torontoDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(d)
+const torontoWeekday = (d: Date) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'short' }).format(d)
+const DAY = 86400000
+
+export interface Claim {
+  id: string
+  agent_id: string
+  claimant_email: string
+  claimant_name: string | null
+  stats_token: string | null
+  stats_frequency: string | null
+  stats_last_sent_at: string | null
+}
+
+export interface Listing {
+  id: string
+  slug: string
+  name: string
+  submitted_tier: string | null
+  last_verified_at: string | null
+  queue_emails_opt_out: boolean | null
+  link_outreach_opt_out: boolean | null
+}
+
+export interface Due {
+  kind: EmailKind
+  claim: Claim
+  listing: Listing
+  numbers: BatchRow
+}
+
+export interface Plan {
+  through: string | null   // last finished day the numbers run to
+  stale: boolean           // true when last night's summary is missing: nothing is sent
+  weekday: string
+  due: Due[]
+  skipped: Record<string, number>
+}
+
+// Decide who is due an email right now. Used by the daily cron run and by the
+// admin page (which shows the plan without sending anything).
+//   Weekly: Mondays, when the last email is at least six days old.
+//   Monthly: Monday to Thursday, when the last email is at least 27 days old.
+// A claim is left out when: it switched the email off, the address belongs to a
+// relay inbox, the listing's contact asked us to stop our other emails, or (for
+// the teaser) there were no AI reads to report.
+export async function planRun(svc: Supa, now: number, onlySlug?: string): Promise<Plan> {
+  const weekday = torontoWeekday(new Date(now))
+  const skipped: Record<string, number> = {}
+  const skip = (why: string) => { skipped[why] = (skipped[why] ?? 0) + 1 }
+
+  let claimQuery = svc
+    .from('agent_claims')
+    .select('id, agent_id, agent_slug, claimant_email, claimant_name, stats_token, stats_frequency, stats_last_sent_at')
+    .eq('status', 'approved')
+    .order('created_at', { ascending: true })
+    .limit(2000)
+  if (onlySlug) claimQuery = claimQuery.eq('agent_slug', onlySlug)
+  const { data: claimRows, error: claimError } = await claimQuery
+  if (claimError) throw new Error(claimError.message)
+  const claims = (claimRows ?? []) as Claim[]
+  if (claims.length === 0) return { through: null, stale: false, weekday, due: [], skipped }
+
+  const ids = Array.from(new Set(claims.map((c) => c.agent_id)))
+  const { data: listingRows, error: listingError } = await svc
+    .from('agents')
+    .select('id, slug, name, submitted_tier, last_verified_at, queue_emails_opt_out, link_outreach_opt_out')
+    .in('id', ids)
+    .eq('is_active', true)
+  if (listingError) throw new Error(listingError.message)
+  const listings = new Map<string, Listing>(((listingRows ?? []) as Listing[]).map((l) => [l.id, l]))
+
+  const [week, month] = await Promise.all([readBatch(svc, WEEKLY_DAYS), readBatch(svc, MONTHLY_DAYS)])
+  const through = week.values().next().value?.through ?? month.values().next().value?.through ?? null
+  const yesterday = torontoDay(new Date(now - DAY))
+  const stale = through !== yesterday
+
+  const due: Due[] = []
+  for (const claim of claims) {
+    const listing = listings.get(claim.agent_id)
+    if (!listing) { skip('listing not active'); continue }
+    const email = String(claim.claimant_email ?? '').trim().toLowerCase()
+    if (!email.includes('@') || !claim.stats_token) { skip('no address or stats link'); continue }
+    if (isRelayAddress(email)) { skip('relay inbox'); continue }
+    if (listing.queue_emails_opt_out || listing.link_outreach_opt_out) { skip('asked us to stop other emails'); continue }
+    const paying = isPayingListing(listing)
+    const freq = effectiveFrequency(claim.stats_frequency, paying)
+    if (freq === 'off') { skip('switched off'); continue }
+    const last = claim.stats_last_sent_at ? Date.parse(claim.stats_last_sent_at) : 0
+    const kind: EmailKind = paying && freq === 'weekly' ? 'weekly' : 'monthly'
+    const numbers = (kind === 'weekly' ? week : month).get(listing.slug)
+    if (!numbers) { skip('no numbers'); continue }
+    // The admin test and plan for one listing ignore the calendar.
+    if (!onlySlug) {
+      if (kind === 'weekly') {
+        if (weekday !== 'Mon') { skip('weekly: not Monday'); continue }
+        if (last && now - last < 6 * DAY) { skip('weekly: sent this week'); continue }
+      } else {
+        if (!['Mon', 'Tue', 'Wed', 'Thu'].includes(weekday)) { skip('monthly: not Monday to Thursday'); continue }
+        if (last && now - last < 27 * DAY) { skip('monthly: sent in the last four weeks'); continue }
+      }
+    }
+    // A paying listing always gets its email. A teaser with nothing in it is not sent.
+    if (!paying && numbers.ai === 0) { skip('teaser: no AI reads to report'); continue }
+    due.push({ kind, claim: { ...claim, claimant_email: email }, listing, numbers })
+  }
+  // Weekly first: those go to paying listings.
+  due.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'weekly' ? -1 : 1))
+  return { through, stale, weekday, due, skipped }
+}
+
+// ---------- the emails ----------
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const fmt = (n: number) => n.toLocaleString('en-US')
+const P = 'style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#1F2937"'
+const para = (s: string) => '<p ' + P + '>' + s + '</p>'
+const button = (href: string, label: string) =>
+  '<p style="margin:20px 0"><a href="' + href + '" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px">' + label + '</a></p>'
+
+// A YYYY-MM-DD day moved by n days, and its short label ("Dec 5").
+const shiftDay = (day: string, n: number) => new Date(Date.parse(day + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10)
+const dayLabel = (day: string, year = false) =>
+  new Date(day + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' })
+
+function tile(num: number, label: string, note: string, lead = false, wide = false): string {
+  return '<td ' + (wide ? 'colspan="2"' : 'width="50%"') + ' valign="top" style="padding:6px">' +
+    '<div style="border:1px solid ' + (lead ? '#BFDBFE' : '#E5E7EB') + ';background:' + (lead ? '#EFF6FF' : '#ffffff') + ';border-radius:10px;padding:14px">' +
+    '<div style="font-size:26px;font-weight:800;line-height:1.1;color:#111827">' + fmt(num) + '</div>' +
+    '<div style="font-size:13px;font-weight:600;color:#374151;margin-top:4px">' + label + '</div>' +
+    '<div style="font-size:12px;color:#6B7280;margin-top:2px">' + note + '</div>' +
+    '</div></td>'
+}
+
+const grid = (cells: string[]) => {
+  const rows: string[] = []
+  for (let i = 0; i < cells.length; i += 2) rows.push('<tr>' + cells[i] + (cells[i + 1] ?? '') + '</tr>')
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:4px -6px 10px">' + rows.join('') + '</table>'
+}
+
+// Only a real first name is used in the greeting. A company name or a single
+// word is not guessed at.
+function greeting(name: string | null): string {
+  const parts = String(name ?? '').trim().split(/\s+/)
+  if (parts.length >= 2 && /^[A-Z][a-z]{1,19}$/.test(parts[0]) && !/^(The|Team|Mr|Mrs|Ms|Dr)$/.test(parts[0])) return 'Hi ' + esc(parts[0]) + ','
+  return 'Hi,'
+}
+
+function shell(body: string, fine: string, unsub: string): string {
+  return '<div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;color:#1F2937">' + body +
+    para('Heather<br>The AI Agent Index') +
+    '<p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:#64748B">' + fine + '</p>' +
+    '<p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#64748B">theaiagentindex.com &middot; ' + esc(process.env.MAILING_ADDRESS ?? '') + ' &middot; <a href="' + unsub + '" style="color:#64748B">Unsubscribe</a></p>' +
+    '</div>'
+}
+
+const COUNTS_NOTE = 'These are counts of page reads and clicks on your listing and the comparison pages you appear on. We do not store anything that identifies a visitor.'
+
+export function statsLink(slug: string, statsToken: string): string {
+  return SITE_URL + '/vendor/dashboard/' + slug + '?stats=' + statsToken
+}
+
+export function buildStatsEmail(d: Due): { subject: string; html: string; unsub: string } {
+  const n = d.numbers
+  const name = d.listing.name
+  const days = d.kind === 'weekly' ? WEEKLY_DAYS : MONTHLY_DAYS
+  const from = shiftDay(n.through, -(days - 1))
+  const range = dayLabel(from) + ' to ' + dayLabel(n.through)
+  const link = statsLink(d.listing.slug, d.claim.stats_token ?? '')
+  const unsub = statsUnsubscribeUrl(d.claim.id)
+  const systems = n.bots.map((b) => ({ ...aiSystem(b.bot), n: b.n }))
+
+  if (d.kind === 'monthly' && !isPayingListing(d.listing)) {
+    // THE TEASER: the same three numbers the locked panel shows, nothing more.
+    const subject = name + ': ' + fmt(n.ai) + ' AI ' + (n.ai === 1 ? 'read' : 'reads') + ' in the last four weeks'
+    const body =
+      para(greeting(d.claim.claimant_name)) +
+      para('Here is how ' + esc(name) + ' was found on The AI Agent Index in the four weeks from ' + range + '.') +
+      grid([
+        tile(n.ai, 'AI reads of your pages', 'Times an AI system fetched your listing or a comparison you appear in', true),
+        tile(systems.length, 'AI ' + (systems.length === 1 ? 'system' : 'systems') + ' reading you', 'Which ones is part of the full report'),
+        tile(n.page_count, 'Comparison ' + (n.page_count === 1 ? 'page' : 'pages') + ' you appear on', 'Pages where buyers and AI weigh you against a rival', false, true),
+      ]) +
+      button(link, 'See your stats') +
+      para('The full report names each AI system, shows every comparison page with its numbers, clicks through to your site and the searches that recommended you. It comes with a Featured Listing: <a href="' + SITE_URL + '/advertise#placements" style="color:#2563EB">see what Featured includes</a>.') +
+      para('Is anything on your listing out of date? Reply and I&rsquo;ll fix it.')
+    const fine = 'These are counts of page reads on your listing and the comparison pages you appear on. We do not store anything that identifies a visitor. You get this once a month because you claimed the ' + esc(name) + ' listing. You can turn it off from your stats page.'
+    return { subject, html: shell(body, fine, unsub), unsub }
+  }
+
+  // THE FULL EMAIL, for a paying listing. Weekly by default, monthly if they chose it.
+  const span = d.kind === 'weekly' ? 'week' : 'four weeks'
+  const before = (prev: number) => fmt(prev) + ' in the ' + span + ' before'
+  const prevStart = Date.parse(shiftDay(from, -days) + 'T00:00:00Z')
+  const aiNote = prevStart >= Date.parse(AI_EPOCH) ? before(n.ai_prev) : 'Fetches by AI systems'
+  const humanOk = prevStart >= Date.parse(HUMAN_HISTORY_FROM)
+  const live = systems.filter((s) => s.kind === 'live').reduce((a, s) => a + s.n, 0)
+  const top = systems.slice(0, 3).map((s) => esc(s.owner) + ' (' + fmt(s.n) + ')')
+  const more = systems.length - top.length
+  const subject = n.ai > 0
+    ? name + ': ' + fmt(n.ai) + ' AI ' + (n.ai === 1 ? 'read' : 'reads') + (d.kind === 'weekly' ? ' this week' : ' in the last four weeks')
+    : name + ': your ' + span + ' on The AI Agent Index'
+  const body =
+    para(greeting(d.claim.claimant_name)) +
+    para('Here is how ' + esc(name) + ' was found on The AI Agent Index from ' + range + '.') +
+    grid([
+      tile(n.ai, 'AI reads', aiNote, true),
+      tile(live, 'Live AI answers', 'Fetched while answering a person'),
+      tile(n.human, 'Human views', humanOk ? before(n.human_prev) : 'Views of your pages'),
+      tile(n.clicks, 'Clicks to your site', humanOk ? before(n.clicks_prev) : 'From your listing and placements'),
+    ]) +
+    (top.length > 0 ? para('AI systems that read you: ' + top.join(', ') + (more > 0 ? ' and ' + more + ' more' : '') + '.') : '') +
+    (n.page_count > 0 ? para('You appeared on ' + fmt(n.page_count) + ' comparison ' + (n.page_count === 1 ? 'page' : 'pages') + ' that were read in this period.') : '') +
+    button(link, 'Open your full stats') +
+    para('Your stats page has each comparison page with its numbers, which placement each click came from, and the searches that recommended you.')
+  const fine = COUNTS_NOTE + ' You get this ' + (d.kind === 'weekly' ? 'every week' : 'once a month') + ' because you claimed the ' + esc(name) + ' listing. You can change how often, or turn it off, from your stats page.'
+  return { subject, html: shell(body, fine, unsub), unsub }
+}
