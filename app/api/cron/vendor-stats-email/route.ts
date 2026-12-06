@@ -42,7 +42,7 @@ export async function GET(req: Request) {
     let sent = 0
     const failed: string[] = []
     for (const d of plan.due.slice(0, MAX_PER_RUN)) {
-      const { subject, html, unsub } = buildStatsEmail(d)
+      const { subject, html, unsub } = buildStatsEmail(d, plan.medians)
       const { error } = await resend.emails.send({
         from: 'The AI Agent Index <hello@theaiagentindex.com>',
         to: d.claim.claimant_email,

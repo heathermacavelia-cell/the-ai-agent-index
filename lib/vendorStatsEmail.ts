@@ -2,13 +2,18 @@ import { createHmac } from 'crypto'
 import { createServiceClient } from '@/lib/supabase'
 import { isRelayAddress } from '@/lib/queueReminders'
 import { AI_EPOCH, HUMAN_HISTORY_FROM, aiSystem, isPayingListing } from '@/lib/vendorStats'
+import { EDITORIAL_REVIEW_PAYMENT_LINK } from '@/lib/vendorPlans'
 
 // THE VENDOR STATS EMAILS, ruled by Heather 2026-12-06.
 //  - A paying listing (submitted_tier 'managed' or 'legacy') gets the WEEKLY
 //    email: headline numbers for the last seven finished days.
 //  - Every other approved claim, affiliates included, gets the MONTHLY teaser:
 //    three real numbers for the last four weeks, the same three the locked
-//    panel shows.
+//    panel shows. What the teaser offers depends on the listing (Heather
+//    2026-12-06): a listing that has NOT had an editorial audit is offered the
+//    $39 Editorial Review, with the measured difference in AI reads between
+//    audited and unaudited listings; an audited listing is offered the
+//    Featured Listing only.
 //  - The button opens the stats-only link (agent_claims.stats_token). That link
 //    cannot edit a listing, so a forwarded email is harmless.
 //  - Each claim can switch to monthly or off (agent_claims.stats_frequency).
@@ -98,6 +103,8 @@ export interface Listing {
   name: string
   submitted_tier: string | null
   last_verified_at: string | null
+  created_at: string | null
+  is_affiliate: boolean | null
   queue_emails_opt_out: boolean | null
   link_outreach_opt_out: boolean | null
 }
@@ -109,7 +116,23 @@ export interface Due {
   numbers: BatchRow
 }
 
+// AI reads of a listing's pages (the listing and the comparison pages it is
+// on - the same count as the teaser's first number) over the last 28 finished
+// days: the median ("typical" in the email) for audited listings and for
+// listings not yet audited. Listings under five weeks old are left out.
+// Measured fresh for every run, never typed in.
+// 2026-12-06: 84 audited (382 listings) against 37 not audited (59).
+export interface Medians { audited: number; unaudited: number }
+
+export async function readMedians(svc: Supa): Promise<Medians | null> {
+  const { data, error } = await svc.rpc('vendor_stats_audit_medians')
+  const row = Array.isArray(data) ? data[0] : data
+  if (error || !row || row.audited == null || row.unaudited == null) return null
+  return { audited: Math.round(Number(row.audited)), unaudited: Math.round(Number(row.unaudited)) }
+}
+
 export interface Plan {
+  medians: Medians | null
   through: string | null   // last finished day the numbers run to
   stale: boolean           // true when last night's summary is missing: nothing is sent
   weekday: string
@@ -139,18 +162,18 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
   const { data: claimRows, error: claimError } = await claimQuery
   if (claimError) throw new Error(claimError.message)
   const claims = (claimRows ?? []) as Claim[]
-  if (claims.length === 0) return { through: null, stale: false, weekday, due: [], skipped }
+  if (claims.length === 0) return { medians: null, through: null, stale: false, weekday, due: [], skipped }
 
   const ids = Array.from(new Set(claims.map((c) => c.agent_id)))
   const { data: listingRows, error: listingError } = await svc
     .from('agents')
-    .select('id, slug, name, submitted_tier, last_verified_at, queue_emails_opt_out, link_outreach_opt_out')
+    .select('id, slug, name, submitted_tier, last_verified_at, created_at, is_affiliate, queue_emails_opt_out, link_outreach_opt_out')
     .in('id', ids)
     .eq('is_active', true)
   if (listingError) throw new Error(listingError.message)
   const listings = new Map<string, Listing>(((listingRows ?? []) as Listing[]).map((l) => [l.id, l]))
 
-  const [week, month] = await Promise.all([readBatch(svc, WEEKLY_DAYS), readBatch(svc, MONTHLY_DAYS)])
+  const [week, month, medians] = await Promise.all([readBatch(svc, WEEKLY_DAYS), readBatch(svc, MONTHLY_DAYS), readMedians(svc)])
   const through = week.values().next().value?.through ?? month.values().next().value?.through ?? null
   const yesterday = torontoDay(new Date(now - DAY))
   const stale = through !== yesterday
@@ -186,7 +209,7 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
   }
   // Weekly first: those go to paying listings.
   due.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'weekly' ? -1 : 1))
-  return { through, stale, weekday, due, skipped }
+  return { medians, through, stale, weekday, due, skipped }
 }
 
 // ---------- the emails ----------
@@ -240,7 +263,7 @@ export function statsLink(slug: string, statsToken: string): string {
   return SITE_URL + '/vendor/dashboard/' + slug + '?stats=' + statsToken
 }
 
-export function buildStatsEmail(d: Due): { subject: string; html: string; unsub: string } {
+export function buildStatsEmail(d: Due, medians: Medians | null): { subject: string; html: string; unsub: string } {
   const n = d.numbers
   const name = d.listing.name
   const days = d.kind === 'weekly' ? WEEKLY_DAYS : MONTHLY_DAYS
@@ -253,6 +276,33 @@ export function buildStatsEmail(d: Due): { subject: string; html: string; unsub:
   if (d.kind === 'monthly' && !isPayingListing(d.listing)) {
     // THE TEASER: the same three numbers the locked panel shows, nothing more.
     const subject = name + ': ' + fmt(n.ai) + ' AI ' + (n.ai === 1 ? 'read' : 'reads') + ' in the last four weeks'
+    const featured = '<a href="' + SITE_URL + '/advertise#placements" style="color:#2563EB">See what a Featured Listing includes</a>'
+    let offer: string
+    if (!d.listing.last_verified_at) {
+      // NOT AUDITED: offer the Editorial Review. Every sentence here is true of
+      // every unaudited listing (no rating, no strengths and limitations), and
+      // the two figures are measured for this run. They are left out if the
+      // measurement is missing or does not show audited listings ahead.
+      // The comparison is made against THIS listing's own number, and only when
+      // it is fair and true: the listing has been live for the whole four weeks
+      // and sits below the typical audited listing.
+      const liveAllPeriod = !!d.listing.created_at && Date.parse(d.listing.created_at) <= Date.parse(from + 'T00:00:00Z')
+      const gap = medians && liveAllPeriod && medians.audited > medians.unaudited && n.ai < medians.audited
+        ? ' In the same four weeks, a typical audited listing on our site was read by AI systems ' + fmt(medians.audited) + ' times, against ' + fmt(n.ai) + ' for yours.'
+        : ''
+      offer =
+        para(esc(name) + ' has a free listing that has not had our editorial audit. It has no rating and no strengths and limitations, and its pricing, security and data-training details have not been researched. Those fields are what an audited listing gives AI systems and buyers to read.' + gap) +
+        para('The $39 Editorial Review adds them: we check your pricing, features and MCP status against your own site and rate the listing, live within 3 business days.') +
+        button(EDITORIAL_REVIEW_PAYMENT_LINK + '?client_reference_id=' + encodeURIComponent(d.listing.slug), 'Get the Editorial Review: $39') +
+        para('<span style="font-size:13px;color:#64748B">Use the same product name at checkout so we can match it to your listing.</span>')
+    } else {
+      // AUDITED: offer the Featured Listing only. Affiliates get this too
+      // (Heather 2026-12-06): their 14-day re-checks are something we do for
+      // now, not a promise to them, so the email does not mention it.
+      offer =
+        para('The full report names each AI system, shows every comparison page with its numbers, clicks through to your site and the searches that recommended you. It comes with a Featured Listing.') +
+        para('No time to keep your listing up to date? With a Featured Listing we re-check it against your site every 14 days. ' + featured + '.')
+    }
     const body =
       para(greeting(d.claim.claimant_name)) +
       para('Here is how ' + esc(name) + ' was found on The AI Agent Index in the four weeks from ' + range + '.') +
@@ -262,8 +312,7 @@ export function buildStatsEmail(d: Due): { subject: string; html: string; unsub:
         tile(n.page_count, 'Comparison ' + (n.page_count === 1 ? 'page' : 'pages') + ' you appear on', 'Pages where buyers and AI weigh you against a rival', false, true),
       ]) +
       button(link, 'See your stats') +
-      para('The full report names each AI system, shows every comparison page with its numbers, clicks through to your site and the searches that recommended you. It comes with a Featured Listing: <a href="' + SITE_URL + '/advertise#placements" style="color:#2563EB">see what Featured includes</a>.') +
-      para('Is anything on your listing out of date? Reply and I&rsquo;ll fix it.')
+      offer
     const fine = 'These are counts of page reads on your listing and the comparison pages you appear on. We do not store anything that identifies a visitor. You get this once a month because you claimed the ' + esc(name) + ' listing. You can turn it off from your stats page.'
     return { subject, html: shell(body, fine, unsub), unsub }
   }

@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
         const why = Object.keys(plan.skipped)[0]
         return NextResponse.json({ error: why ? 'No email for this listing: ' + why + '.' : 'No approved claim on that listing.' }, { status: 404 })
       }
-      const { subject, html } = buildStatsEmail(d)
+      const { subject, html } = buildStatsEmail(d, plan.medians)
       const resend = new Resend(process.env.RESEND_API_KEY)
       const { error } = await resend.emails.send({
         from: 'The AI Agent Index <hello@theaiagentindex.com>',
