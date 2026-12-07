@@ -50,7 +50,7 @@ export default function TermsPage() {
 
         <section>
           <h2 style={sectionH2}>Editorial independence</h2>
-          <p>Payment and affiliate relationships never affect a rating or a score. This is not a courtesy and it is not negotiable. Where payment or an affiliate relationship affects where a product appears, such as an upgraded listing, a sponsored slot or paid placement above free listings, that placement is labeled or explained on the page where it appears.</p>
+          <p>Payment and affiliate relationships never affect a rating or a score. This is not a courtesy and it is not negotiable. Where payment or an affiliate relationship affects where a product appears, such as a sponsored slot or paid placement above free listings, that placement is labeled or explained on the page where it appears.</p>
           <p style={para}>Paid products buy speed, editorial attention, ongoing maintenance and clearly labeled advertising placement. Nothing else.</p>
           <p style={para}>Our audited badge means a listing has passed a full editorial audit, and it displays the date of that audit. It does not mean anyone paid. A free listing we audit later carries the same badge on the same terms.</p>
         </section>
@@ -89,7 +89,7 @@ export default function TermsPage() {
 
         <section>
           <h2 style={sectionH2}>Advertising placements</h2>
-          <p>Upgraded Listing, Comparison Placement and Own the Category are advertising products. They are labeled on the page so a first-time reader can tell that placement was paid for.</p>
+          <p>Comparison Placement and Own the Category are advertising products. They are labeled on the page so a first-time reader can tell that placement was paid for. An Upgraded Listing is an upgrade to the vendor&apos;s own listing page, not a placement on anyone else&apos;s page, and we earn nothing from clicks on it.</p>
           <p style={para}>Every paid placement includes a full audit of the listing it promotes and a re-audit every 14 days while it runs, because an out-of-date listing in a promoted position serves nobody.</p>
           <p style={para}>Where a vendor contributes to how their own side of a comparison is written, the page says so, and the other product&apos;s section remains our independent assessment. Any claim a vendor supplies is verified like every other claim on this site before it is published.</p>
         </section>
