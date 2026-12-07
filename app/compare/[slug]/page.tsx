@@ -307,7 +307,7 @@ function NoComparisonYet({ agents, notAudited }: { agents: any[]; notAudited: an
         <Link href="/compare" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>Browse our editorial comparisons &rarr;</Link>
       </p>
       <p style={{ color: '#6B7280', fontSize: '0.875rem', lineHeight: 1.65, margin: 0 }}>
-        Is {freeNames.length === 1 ? freeNames[0] : 'one of these'} your product? The Editorial Review is a full audit against your own site for {review.price}, once, and audited listings are eligible for comparison pages. <a href={EDITORIAL_REVIEW_PAYMENT_LINK} rel="nofollow" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>Get the Editorial Review</a>
+        Is {freeNames.length === 1 ? freeNames[0] : 'one of these'} your product? The Editorial Review is a full audit against your own site for {review.price}, once, and audited listings get comparison pages. <a href={EDITORIAL_REVIEW_PAYMENT_LINK} rel="nofollow" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>Get the Editorial Review</a>
       </p>
     </div>
   )
