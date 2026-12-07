@@ -28,6 +28,11 @@ interface FeaturedListingBannerProps {
   demoVideoType?: string | null
   // The listing's slug, for outbound click counting (data-out). Agency pages omit it.
   outSlug?: string | null
+  // Whether the banner carries the "Sponsored" label. Affiliate banners and
+  // agency banners do (the default). A banner a vendor bought for its OWN
+  // listing, with no affiliate link, is a listing upgrade and passes false
+  // (Heather 2026-12-06). "Editorial score is independent." shows either way.
+  sponsoredLabel?: boolean
 }
 
 // Relative luminance (WCAG) of one sRGB colour, 0 = black, 1 = white.
@@ -88,6 +93,7 @@ export default function FeaturedListingBanner({
   demoVideoUrl,
   demoVideoType,
   outSlug,
+  sponsoredLabel = true,
 }: FeaturedListingBannerProps) {
 
   const bgColor = bannerColor || '#1B1B2F'
@@ -345,7 +351,7 @@ export default function FeaturedListingBanner({
                   <div className="premium-logo-divider" />
                 </>
               )}
-              <span className="premium-badge">Sponsored</span>
+              {sponsoredLabel && <span className="premium-badge">Sponsored</span>}
               <span className="premium-disclaimer">Editorial score is independent.</span>
             </div>
 

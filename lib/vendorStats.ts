@@ -129,13 +129,14 @@ const CLICK_LABELS: Record<string, string> = {
   'tip-hub': 'Partner tip on a hub page',
 }
 
-// The other product on a comparison page, from its path (a-vs-b).
-function otherSlug(path: string, slug: string): string | null {
-  if (!path.startsWith('/compare/')) return null
-  const last = path.split('/').pop() ?? ''
-  if (last.startsWith(slug + '-vs-')) return last.slice(slug.length + 4)
-  if (last.endsWith('-vs-' + slug)) return last.slice(0, -(slug.length + 4))
-  return null
+// The other products on a comparison page, from its path (a-vs-b, or
+// a-vs-b-vs-c on a three-way page). Empty when the path is not a comparison
+// that names this listing.
+function otherSlugs(path: string, slug: string): string[] {
+  if (!path.startsWith('/compare/')) return []
+  const parts = (path.split('/').pop() ?? '').split('-vs-').filter((p) => p !== '')
+  if (!parts.includes(slug)) return []
+  return parts.filter((p) => p !== slug)
 }
 
 export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: boolean) {
@@ -184,16 +185,16 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
     }
   }
 
-  // Name the rival on each comparison page (the path only carries its slug).
-  const others = raw.pages.map((p) => otherSlug(p.path, agent.slug)).filter((s): s is string => !!s)
+  // Name the rivals on each comparison page (the path only carries their slugs).
+  const others = Array.from(new Set(raw.pages.flatMap((p) => otherSlugs(p.path, agent.slug))))
   const names = new Map<string, string>()
   if (others.length > 0) {
     const { data: rows } = await svc.from('agents').select('slug, name').in('slug', others)
     for (const r of (rows ?? []) as { slug: string; name: string }[]) names.set(r.slug, r.name)
   }
   const pageLabel = (path: string): string => {
-    const other = otherSlug(path, agent.slug)
-    if (other) return agent.name + ' vs ' + (names.get(other) ?? other)
+    const rivals = otherSlugs(path, agent.slug)
+    if (rivals.length > 0) return agent.name + ' vs ' + rivals.map((r) => names.get(r) ?? r).join(' vs ')
     return path.startsWith('/alternatives/') ? 'Alternatives to ' + agent.name : (path.split('/').pop() ?? path)
   }
 

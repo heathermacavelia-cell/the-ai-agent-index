@@ -486,6 +486,7 @@ export default function AgentPageClient({
           logoUrl={agent.sponsor_logo_url}
           agentName={agent.name}
           outSlug={agent.slug}
+          sponsoredLabel={isAffiliate}
           startingPrice={agent.starting_price}
           priceCurrency={agent.price_currency}
           pricingModel={agent.pricing_model}
