@@ -729,8 +729,8 @@ export default function AgentPageClient({
               <a href="#reviews" style={{ textDecoration: 'none' }}>
                 <div style={{ padding: '0.875rem 0.75rem', textAlign: 'center', cursor: 'pointer' }}>
                   <p style={{ fontSize: '0.5625rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 0.3rem' }}>Reviews</p>
-                  <p style={{ fontSize: '1.25rem', fontWeight: 800, color: '#111827', margin: 0, lineHeight: 1.1 }}>{ratingCount}</p>
-                  <p style={{ fontSize: '0.625rem', color: '#2563EB', margin: '0.2rem 0 0' }}>{ratingAvg.toFixed(1)} avg ↓</p>
+                  <p style={{ fontSize: '1.0625rem', fontWeight: 800, color: '#111827', margin: 0, lineHeight: 1.1 }}>{ratingAvg.toFixed(1) + ' / 5'}</p>
+                  <p style={{ fontSize: '0.6875rem', color: '#2563EB', margin: '0.2rem 0 0' }}>{ratingCount.toLocaleString() + (ratingCount === 1 ? ' review ↓' : ' reviews ↓')}</p>
                 </div>
               </a>
             ) : (
