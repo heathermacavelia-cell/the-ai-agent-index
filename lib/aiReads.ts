@@ -17,20 +17,32 @@ export async function getAiReadsSummary(categorySlugs: string[]): Promise<AiRead
   try {
     const svc = createServiceClient()
     const pub = createClient()
-    const [{ data: reads, error }, { data: agents }, { data: alts }] = await Promise.all([
+    const [{ data: reads, error }, { data: agents }, { data: alts }, { data: editorial }] = await Promise.all([
       fetchAllRows<{ path: string; reads: number }>((from, to) =>
         svc.rpc('ai_reads_by_path', { days: 30 })
           .order('path', { ascending: true })
           .order('reads', { ascending: true })
           .range(from, to)
       ),
-      pub.from('agents').select('slug, primary_category').eq('is_active', true),
+      pub.from('agents').select('slug, primary_category, last_verified_at').eq('is_active', true),
       pub.from('alternatives').select('slug, agent_slug').eq('is_active', true),
+      pub.from('comparisons').select('slug').eq('is_active', true),
     ])
     if (error || !reads || !agents) return null
 
     const catOf = new Map<string, string>()
-    for (const a of agents as { slug: string; primary_category: string }[]) catOf.set(a.slug, a.primary_category)
+    // Only audited listings get a comparison page (2026-12-07). A /compare/
+    // address that names a listing we have not audited shows a short notice,
+    // not a comparison, unless an editorial comparison exists for it - so a read
+    // of it is not counted as a comparison read.
+    const notAudited = new Set<string>()
+    for (const a of agents as { slug: string; primary_category: string; last_verified_at: string | null }[]) {
+      catOf.set(a.slug, a.primary_category)
+      if (!a.last_verified_at) notAudited.add(a.slug)
+    }
+    const editorialPairs = new Set(((editorial ?? []) as { slug: string }[]).map((r) => r.slug))
+    const isComparisonPage = (pair: string): boolean =>
+      editorialPairs.has(pair) || !pair.split('-vs-').some((s) => notAudited.has(s))
     const altCat = new Map<string, string>()
     for (const r of (alts ?? []) as { slug: string; agent_slug: string }[]) {
       const c = catOf.get(r.agent_slug)
@@ -61,6 +73,7 @@ export async function getAiReadsSummary(categorySlugs: string[]): Promise<AiRead
         const slug = p.slice(8).split('/')[0]
         if (p.slice(8) === slug) { cat = catOf.get(slug); kind = 'listing' }
       } else if (p.startsWith('/compare/') && p !== '/compare/build') {
+        if (!isComparisonPage(p.slice(9))) continue
         compareTotal += n
         cat = firstAgentCategory(p.slice(9)); kind = 'compare'
       } else if (p.startsWith('/alternatives/')) {

@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { getSiteStats, getCatalogRows, categoryCountWord } from '@/lib/siteStats'
 import { EDITOR, EDITOR_PERSON } from '@/lib/editor'
+import { readAuditNumbers, auditNumbersSentence } from '@/lib/auditNumbers'
+import { getPlacement, getTier } from '@/lib/vendorPlans'
 
 // Rewritten 2026-11-07 (Heather: "very transparently"), then 2026-11-14 (Heather: the
 // site must explain the work that goes into each listing, why buyers should shop
@@ -39,6 +41,8 @@ export default async function AboutPage() {
   const now = Date.now()
   const audited = rows ? rows.filter(r => r.last_verified_at).length : null
   const audited30 = rows ? rows.filter(r => r.last_verified_at && Date.parse(r.last_verified_at) >= now - 30 * 86400000).length : null
+  // Audited vs free listings, measured and dated. Null when there is nothing safe to print.
+  const auditSentence = auditNumbersSentence(await readAuditNumbers())
   const supabase = createClient()
   const { count: agencyCount } = await supabase
     .from('agencies')
@@ -134,12 +138,16 @@ export default async function AboutPage() {
 
           <h2 style={h2}>Why vendors list here</h2>
           <p style={p}>
-            Buyers reach these pages when they are comparing named products, from search and increasingly through AI assistants: our pages are cited by Microsoft Copilot and appear in Google&apos;s AI Overviews. Behind every page sits structured data, a public API and an MCP server, so an assistant reading your listing gets typed facts rather than marketing copy to interpret. What it repeats about your product is only as accurate as the last time somebody checked, and keeping it checked is the work we do.
+            More buyers now ask an AI assistant which tool to use, and the assistant answers from pages like ours. What it says about your product is only as accurate as the last time somebody checked. That is the difference between a free listing and an audited one.{auditSentence ? ' ' + auditSentence : ''}
+          </p>
+          <p style={p}>
+            Our pages are cited by Microsoft Copilot and appear in Google&apos;s AI Overviews. Behind every page sits structured data, a public API and an MCP server, so an assistant reading your listing gets typed facts rather than marketing copy to interpret.
           </p>
           <ul style={{ marginBottom: '1.25rem', paddingLeft: '1.5rem' }}>
             <li style={li}><strong>Free listing.</strong> Any AI agent or agency that fits the index can be listed at no cost. A free agent listing gets a lighter check of the basics, and the page says so.</li>
-            <li style={li}><strong>Editorial Review ($39 once).</strong> The full audit described above within 3 business days, a followed link to your site, and an editorial rating once the evidence supports one.</li>
-            <li style={li}><strong>Featured Listing, Comparison Placement and Own the Category.</strong> Each includes the full audit, a re-audit every 14 days and a report after each re-check, plus placement where buyers compare you with competitors, from your own listing to the top of your category. See <Link href="/advertise" style={a}>Advertise</Link>.</li>
+            <li style={li}><strong>Editorial Review ({getTier('review').price} once).</strong> The full audit described above within 3 business days, a followed link to your site, an editorial rating once the evidence supports one, and eligibility for our comparison pages and guides.</li>
+            <li style={li}><strong>Upgraded Listing ({getPlacement('featured-listing').price} a month).</strong> Your listing is re-checked every 14 days and carries your own banner and demo video, and you get a stats dashboard with an email every two weeks.</li>
+            <li style={li}><strong>Comparison Placement and Own the Category.</strong> Each includes everything in the Upgraded Listing, plus placement where buyers compare you with competitors, up to the top of your category. See <Link href="/advertise" style={a}>Advertise</Link>.</li>
             <li style={li}><strong>For agencies:</strong> a paid review with the &quot;Independently Reviewed&quot; badge, and Agency Spotlight placement next to the tools you work with. See <Link href="/advertise/agencies" style={a}>agency advertising</Link>.</li>
           </ul>
           <p style={p}>

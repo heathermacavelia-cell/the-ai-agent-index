@@ -57,7 +57,7 @@ function waitText(weeks: number) {
   return weeks === 1 ? 'about 1 week' : 'about ' + weeks + ' weeks'
 }
 
-export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {} }: { freeWaitWeeks?: number | null; aiReadsByCategory?: Record<string, number> }) {
+export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {}, auditLine = '' }: { freeWaitWeeks?: number | null; aiReadsByCategory?: Record<string, number>; auditLine?: string }) {
   const [form, setForm] = useState({
     name: '', developer: '', website_url: '', pricing_url: '', logo_url: '',
     short_description: '', primary_category: '',
@@ -325,6 +325,9 @@ export default function SubmitForm({ freeWaitWeeks = null, aiReadsByCategory = {
             and nobody is asked for money before they know what they are getting. */}
         <div style={{ borderTop: '1px solid #F3F4F6', paddingTop: '1.25rem' }}>
           <label style={labelStyle}>How should we handle your listing? <span style={{ color: '#EF4444' }}>*</span></label>
+          {auditLine && (
+            <p style={{ margin: '0.375rem 0 0', fontSize: '0.8125rem', color: '#374151', lineHeight: 1.55 }}>{auditLine}</p>
+          )}
           {(() => {
             const n = aiReadsByCategory[form.primary_category] ?? 0
             const label = isCategorySlug(form.primary_category) ? categoryShortBare(form.primary_category) : undefined

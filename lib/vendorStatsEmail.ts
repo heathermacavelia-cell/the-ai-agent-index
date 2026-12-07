@@ -5,38 +5,42 @@ import { AI_EPOCH, HUMAN_HISTORY_FROM, aiSystem, isPayingListing } from '@/lib/v
 import { EDITORIAL_REVIEW_PAYMENT_LINK } from '@/lib/vendorPlans'
 
 // THE VENDOR STATS EMAILS, ruled by Heather 2026-12-06.
-//  - A paying listing (submitted_tier 'managed' or 'legacy') gets the WEEKLY
-//    email: headline numbers for the last seven finished days.
+//  - A paying listing (submitted_tier 'managed' or 'legacy') gets the full
+//    email EVERY TWO WEEKS (Heather 2026-12-07; it was weekly): headline numbers
+//    for the last fourteen finished days. Two weeks gives bigger numbers and
+//    puts one 14-day re-check inside every email.
 //  - Every other approved claim, affiliates included, gets the MONTHLY teaser:
 //    three real numbers for the last four weeks, the same three the locked
 //    panel shows. What the teaser offers depends on the listing (Heather
 //    2026-12-06): a listing that has NOT had an editorial audit is offered the
 //    $39 Editorial Review, with the measured difference in AI reads between
 //    audited and unaudited listings; an audited listing is offered the
-//    Featured Listing only.
+//    Upgraded Listing only.
 //  - The button opens the stats-only link (agent_claims.stats_token). That link
 //    cannot edit a listing, so a forwarded email is harmless.
 //  - Each claim can switch to monthly or off (agent_claims.stats_frequency).
+//    The stored value for the two-week email is 'biweekly'. An older stored
+//    'weekly' is read as 'biweekly'.
 // These are commercial emails sent from Canada: approved claims only, the
 // mailing address in the footer, an unsubscribe link from the first send.
 // Every number comes from the daily summary table through ONE database call
 // (vendor_stats_email_batch), never from one call per vendor.
 
 export const SITE_URL = 'https://theaiagentindex.com'
-export const WEEKLY_DAYS = 7
+export const FULL_DAYS = 14
 export const MONTHLY_DAYS = 28
 export const TEST_ADDRESS = 'hello@theaiagentindex.com'
 
-export type Frequency = 'weekly' | 'monthly' | 'off'
-export const FREQUENCIES: Frequency[] = ['weekly', 'monthly', 'off']
-export type EmailKind = 'weekly' | 'monthly'
+export type Frequency = 'biweekly' | 'monthly' | 'off'
+export const FREQUENCIES: Frequency[] = ['biweekly', 'monthly', 'off']
+export type EmailKind = 'biweekly' | 'monthly'
 
 // What a claim receives. Nothing stored means the default for its tier.
-// A listing that does not pay can never get the weekly email.
+// A listing that does not pay can never get the two-week email.
 export function effectiveFrequency(stored: string | null | undefined, paying: boolean): Frequency {
   if (stored === 'off') return 'off'
   if (!paying) return 'monthly'
-  return stored === 'monthly' ? 'monthly' : 'weekly'
+  return stored === 'monthly' ? 'monthly' : 'biweekly'
 }
 
 // The unsubscribe link carries no email address. The signature stops anyone
@@ -143,7 +147,7 @@ export interface Plan {
 
 // Decide who is due an email right now. Used by the daily cron run and by the
 // admin page (which shows the plan without sending anything).
-//   Weekly: Mondays, when the last email is at least six days old.
+//   Every two weeks: Mondays, when the last email is at least thirteen days old.
 //   Monthly: Monday to Thursday, when the last email is at least 27 days old.
 // A claim is left out when: it switched the email off, the address belongs to a
 // relay inbox, the listing's contact asked us to stop our other emails, or (for
@@ -174,7 +178,7 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
   if (listingError) throw new Error(listingError.message)
   const listings = new Map<string, Listing>(((listingRows ?? []) as Listing[]).map((l) => [l.id, l]))
 
-  const [week, month, medians] = await Promise.all([readBatch(svc, WEEKLY_DAYS), readBatch(svc, MONTHLY_DAYS), readMedians(svc)])
+  const [week, month, medians] = await Promise.all([readBatch(svc, FULL_DAYS), readBatch(svc, MONTHLY_DAYS), readMedians(svc)])
   const through = week.values().next().value?.through ?? month.values().next().value?.through ?? null
   const yesterday = torontoDay(new Date(now - DAY))
   const stale = through !== yesterday
@@ -203,21 +207,21 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
     const freq = effectiveFrequency(claim.stats_frequency, paying)
     if (freq === 'off') { skip('switched off'); continue }
     const last = claim.stats_last_sent_at ? Date.parse(claim.stats_last_sent_at) : 0
-    const kind: EmailKind = paying && freq === 'weekly' ? 'weekly' : 'monthly'
-    const numbers = (kind === 'weekly' ? week : month).get(listing.slug)
+    const kind: EmailKind = paying && freq === 'biweekly' ? 'biweekly' : 'monthly'
+    const numbers = (kind === 'biweekly' ? week : month).get(listing.slug)
     if (!numbers) { skip('no numbers'); continue }
     // No report until the listing has been live for the whole period it covers
     // (Heather 2026-12-06): "in the last four weeks" must be four weeks of
     // being listed, not four days.
-    const days = kind === 'weekly' ? WEEKLY_DAYS : MONTHLY_DAYS
+    const days = kind === 'biweekly' ? FULL_DAYS : MONTHLY_DAYS
     const periodStart = Date.parse(numbers.through + 'T00:00:00-05:00') - (days - 1) * DAY
     const live = Math.max(listing.created_at ? Date.parse(listing.created_at) : 0, liveSince.get(claim.agent_id) ?? 0)
     if (!live || live > periodStart) { skip('not live for the whole period yet'); continue }
     // The admin test and plan for one listing ignore the calendar.
     if (!onlySlug) {
-      if (kind === 'weekly') {
-        if (weekday !== 'Mon') { skip('weekly: not Monday'); continue }
-        if (last && now - last < 6 * DAY) { skip('weekly: sent this week'); continue }
+      if (kind === 'biweekly') {
+        if (weekday !== 'Mon') { skip('two-week email: not Monday'); continue }
+        if (last && now - last < 13 * DAY) { skip('two-week email: sent in the last two weeks'); continue }
       } else {
         if (!['Mon', 'Tue', 'Wed', 'Thu'].includes(weekday)) { skip('monthly: not Monday to Thursday'); continue }
         if (last && now - last < 27 * DAY) { skip('monthly: sent in the last four weeks'); continue }
@@ -227,8 +231,8 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
     if (!paying && numbers.ai === 0) { skip('teaser: no AI reads to report'); continue }
     due.push({ kind, claim: { ...claim, claimant_email: email }, listing, numbers })
   }
-  // Weekly first: those go to paying listings.
-  due.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'weekly' ? -1 : 1))
+  // The two-week emails first: those go to paying listings.
+  due.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'biweekly' ? -1 : 1))
   return { medians, through, stale, weekday, due, skipped }
 }
 
@@ -286,7 +290,7 @@ export function statsLink(slug: string, statsToken: string): string {
 export function buildStatsEmail(d: Due, medians: Medians | null): { subject: string; html: string; unsub: string } {
   const n = d.numbers
   const name = d.listing.name
-  const days = d.kind === 'weekly' ? WEEKLY_DAYS : MONTHLY_DAYS
+  const days = d.kind === 'biweekly' ? FULL_DAYS : MONTHLY_DAYS
   const from = shiftDay(n.through, -(days - 1))
   const range = dayLabel(from) + ' to ' + dayLabel(n.through)
   const link = statsLink(d.listing.slug, d.claim.stats_token ?? '')
@@ -296,7 +300,7 @@ export function buildStatsEmail(d: Due, medians: Medians | null): { subject: str
   if (d.kind === 'monthly' && !isPayingListing(d.listing)) {
     // THE TEASER: the same three numbers the locked panel shows, nothing more.
     const subject = name + ': ' + fmt(n.ai) + ' AI ' + (n.ai === 1 ? 'read' : 'reads') + ' in the last four weeks'
-    const featured = '<a href="' + SITE_URL + '/advertise#placements" style="color:#2563EB">See what a Featured Listing includes</a>'
+    const featured = '<a href="' + SITE_URL + '/advertise#placements" style="color:#2563EB">See what an Upgraded Listing includes</a>'
     let offer: string
     if (!d.listing.last_verified_at) {
       // NOT AUDITED: offer the Editorial Review. Every sentence here is true of
@@ -316,12 +320,12 @@ export function buildStatsEmail(d: Due, medians: Medians | null): { subject: str
         button(EDITORIAL_REVIEW_PAYMENT_LINK + '?client_reference_id=' + encodeURIComponent(d.listing.slug), 'Get the Editorial Review: $39') +
         para('<span style="font-size:13px;color:#64748B">Use the same product name at checkout so we can match it to your listing.</span>')
     } else {
-      // AUDITED: offer the Featured Listing only. Affiliates get this too
+      // AUDITED: offer the Upgraded Listing only. Affiliates get this too
       // (Heather 2026-12-06): their 14-day re-checks are something we do for
       // now, not a promise to them, so the email does not mention it.
       offer =
-        para('The full report names each AI system, shows every comparison page with its numbers, clicks through to your site and the searches that recommended you. It comes with a Featured Listing.') +
-        para('No time to keep your listing up to date? With a Featured Listing we re-check it against your site every 14 days. ' + featured + '.')
+        para('The full report names each AI system, shows every comparison page with its numbers, clicks through to your site and the searches that recommended you. It comes with an Upgraded Listing.') +
+        para('No time to keep your listing up to date? With an Upgraded Listing we re-check it against your site every 14 days. ' + featured + '.')
     }
     const body =
       para(greeting(d.claim.claimant_name)) +
@@ -337,8 +341,8 @@ export function buildStatsEmail(d: Due, medians: Medians | null): { subject: str
     return { subject, html: shell(body, fine, unsub), unsub }
   }
 
-  // THE FULL EMAIL, for a paying listing. Weekly by default, monthly if they chose it.
-  const span = d.kind === 'weekly' ? 'week' : 'four weeks'
+  // THE FULL EMAIL, for a paying listing. Every two weeks by default, monthly if they chose it.
+  const span = d.kind === 'biweekly' ? 'two weeks' : 'four weeks'
   const before = (prev: number) => fmt(prev) + ' in the ' + span + ' before'
   const prevStart = Date.parse(shiftDay(from, -days) + 'T00:00:00Z')
   const aiNote = prevStart >= Date.parse(AI_EPOCH) ? before(n.ai_prev) : 'Fetches by AI systems'
@@ -347,7 +351,7 @@ export function buildStatsEmail(d: Due, medians: Medians | null): { subject: str
   const top = systems.slice(0, 3).map((s) => esc(s.owner) + ' (' + fmt(s.n) + ')')
   const more = systems.length - top.length
   const subject = n.ai > 0
-    ? name + ': ' + fmt(n.ai) + ' AI ' + (n.ai === 1 ? 'read' : 'reads') + (d.kind === 'weekly' ? ' this week' : ' in the last four weeks')
+    ? name + ': ' + fmt(n.ai) + ' AI ' + (n.ai === 1 ? 'read' : 'reads') + (d.kind === 'biweekly' ? ' in the last two weeks' : ' in the last four weeks')
     : name + ': your ' + span + ' on The AI Agent Index'
   const body =
     para(greeting(d.claim.claimant_name)) +
@@ -362,6 +366,6 @@ export function buildStatsEmail(d: Due, medians: Medians | null): { subject: str
     (n.page_count > 0 ? para('You appeared on ' + fmt(n.page_count) + ' comparison ' + (n.page_count === 1 ? 'page' : 'pages') + ' that were read in this period.') : '') +
     button(link, 'Open your full stats') +
     para('Your stats page has each comparison page with its numbers, which placement each click came from, and the searches that recommended you.')
-  const fine = COUNTS_NOTE + ' You get this ' + (d.kind === 'weekly' ? 'every week' : 'once a month') + ' because you claimed the ' + esc(name) + ' listing. You can change how often, or turn it off, from your stats page.'
+  const fine = COUNTS_NOTE + ' You get this ' + (d.kind === 'biweekly' ? 'every two weeks' : 'once a month') + ' because you claimed the ' + esc(name) + ' listing. You can change how often, or turn it off, from your stats page.'
   return { subject, html: shell(body, fine, unsub), unsub }
 }

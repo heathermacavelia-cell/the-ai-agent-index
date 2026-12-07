@@ -135,7 +135,7 @@ export default async function AgentPage({ params }: Props) {
   // At ~5K listings this should move to a Supabase RPC for performance.
   const { data: candidatePool } = await supabase
     .from('agents')
-    .select('id, name, slug, short_description, rating_avg, capability_tags, primary_category, agent_type')
+    .select('id, name, slug, short_description, rating_avg, capability_tags, primary_category, agent_type, last_verified_at')
     .eq('is_active', true)
     .neq('slug', params.slug)
 
@@ -187,8 +187,8 @@ export default async function AgentPage({ params }: Props) {
     .filter((c) => c._sameType > 0 || c._sharedTagCount > 0 || c.primary_category === agent.primary_category)
     .sort((a, b) => b._score - a._score)
     .slice(0, SIMILAR_AGENTS_LIMIT)
-    .map(({ id, name, slug, short_description, rating_avg, capability_tags }) => ({
-      id, name, slug, short_description, rating_avg, capability_tags
+    .map(({ id, name, slug, short_description, rating_avg, capability_tags, last_verified_at }) => ({
+      id, name, slug, short_description, rating_avg, capability_tags, audited: !!last_verified_at
     }))
 
   // The compare links under the similar agents must point at the order the compare
@@ -198,7 +198,13 @@ export default async function AgentPage({ params }: Props) {
     ? await supabase.from('comparisons').select('slug').in('slug', pairSlugs).eq('is_active', true)
     : { data: [] as { slug: string }[] }
   const editorialSet = new Set((editorialPairs ?? []).map((r: { slug: string }) => r.slug))
-  const similarWithCompare = similarAgents.map((s) => ({ ...s, compare_slug: canonicalPairSlug(agent.slug, s.slug, editorialSet) }))
+  // Only audited listings get a comparison page (Heather 2026-12-07), so the
+  // Compare links are offered only for a pair we would actually compare: both
+  // listings audited, or an editorial comparison exists for the pair.
+  const similarWithCompare = similarAgents.map(({ audited, ...s }) => {
+    const compare_slug = canonicalPairSlug(agent.slug, s.slug, editorialSet)
+    return { ...s, compare_slug, can_compare: editorialSet.has(compare_slug) || (!!agent.last_verified_at && audited) }
+  })
 
   // ----- Agent name map for internal linking -----
   // Built from the already-fetched candidatePool — no extra query needed.

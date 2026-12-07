@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
         through: plan.through,
         stale: plan.stale,
         weekday: plan.weekday,
-        weekly: plan.due.filter((d) => d.kind === 'weekly').map((d) => d.listing.name),
+        biweekly: plan.due.filter((d) => d.kind === 'biweekly').map((d) => d.listing.name),
         monthly: plan.due.filter((d) => d.kind === 'monthly').length,
         skipped: plan.skipped,
       })

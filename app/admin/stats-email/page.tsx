@@ -73,7 +73,7 @@ export default function AdminStatsEmailPage() {
         {plan && (
           <div style={{ fontSize: '0.875rem', marginTop: '0.75rem', lineHeight: 1.7 }}>
             <div><strong>Sending is {plan.enabled ? 'ON' : 'OFF'}</strong> · today is {plan.weekday} · numbers run to {plan.through}{plan.stale ? ' (behind: nothing would be sent)' : ''}</div>
-            <div>Weekly emails: {plan.weekly.length}{plan.weekly.length ? ' (' + plan.weekly.join(', ') + ')' : ''}</div>
+            <div>Two-week emails (paying listings): {plan.biweekly.length}{plan.biweekly.length ? ' (' + plan.biweekly.join(', ') + ')' : ''}</div>
             <div>Monthly teasers: {plan.monthly} (40 a day at most)</div>
             <div style={{ marginTop: '0.5rem', color: '#6B7280' }}>Left out today:</div>
             <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem', color: '#6B7280' }}>

@@ -50,7 +50,7 @@ export default function TermsPage() {
 
         <section>
           <h2 style={sectionH2}>Editorial independence</h2>
-          <p>Payment and affiliate relationships never affect a rating or a score. This is not a courtesy and it is not negotiable. Where payment or an affiliate relationship affects where a product appears, such as a featured listing, a sponsored slot or paid placement above free listings, that placement is labeled or explained on the page where it appears.</p>
+          <p>Payment and affiliate relationships never affect a rating or a score. This is not a courtesy and it is not negotiable. Where payment or an affiliate relationship affects where a product appears, such as an upgraded listing, a sponsored slot or paid placement above free listings, that placement is labeled or explained on the page where it appears.</p>
           <p style={para}>Paid products buy speed, editorial attention, ongoing maintenance and clearly labeled advertising placement. Nothing else.</p>
           <p style={para}>Our audited badge means a listing has passed a full editorial audit, and it displays the date of that audit. It does not mean anyone paid. A free listing we audit later carries the same badge on the same terms.</p>
         </section>
@@ -68,8 +68,8 @@ export default function TermsPage() {
               <p>A full editorial audit checked against your live public sources, published within <strong>3 business days</strong>. Includes the structured data fields our machine-readable surfaces publish, an audited badge with its date, and your own tracking link on your listing's Visit buttons.</p>
             </div>
             <div>
-              <p style={{ fontWeight: 600, color: '#111827', marginBottom: '0.25rem' }}>Featured Listing (129 USD per month, or 1,290 USD per year)</p>
-              <p>Everything in Editorial Review, published within <strong>1 business day</strong>. For as long as the subscription is active the listing is re-audited every 14 days, with a report to you after each re-audit, and carries a guaranteed spot in the homepage Featured table, which shows 5 listings at a time (if more than 5 listings hold Featured, their spots rotate), and a branded banner on your own listing. Agency listings get the banner but not the homepage spot.</p>
+              <p style={{ fontWeight: 600, color: '#111827', marginBottom: '0.25rem' }}>Upgraded Listing (129 USD per month, or 1,290 USD per year)</p>
+              <p>Everything in Editorial Review, published within <strong>1 business day</strong>. For as long as the subscription is active the listing is re-audited every 14 days, you have a stats dashboard for it with an email every two weeks, and it carries a guaranteed spot in the homepage Featured table, which shows 5 listings at a time (if more than 5 listings hold an Upgraded Listing, their spots rotate), and a branded banner on your own listing. Agency listings get the banner but not the homepage spot.</p>
             </div>
           </div>
 
@@ -81,15 +81,15 @@ export default function TermsPage() {
           <h2 style={sectionH2}>Payment and refunds</h2>
           <p>Payment is taken up front, in US dollars, through Stripe. We do not see or store your card details.</p>
           <p style={para}><strong>If your product does not qualify for the index, you get a full refund automatically.</strong> You do not have to ask. <strong>Once your listing is published, the payment is final</strong> and no refund is available, because the work has been done.</p>
-          <p style={para}>Monthly subscriptions (Featured Listing and every placement) can be canceled at any time. Cancellation takes effect at the end of the current billing month, and part-months are not refunded. If we remove or deactivate a subscribed listing for any reason other than your breach of these terms, we refund the unused part of that month.</p>
-          <p style={para}>A yearly Featured Listing is paid up front and renews automatically each year until you cancel. We email you a reminder before each renewal. You can cancel at any time before your renewal date, and the plan then runs to the end of the year you paid for. The unused part of a year is not refunded, except where we remove or deactivate the listing for a reason other than your breach of these terms, in which case we refund the unused whole months.</p>
-          <p style={para}>Prices may change. A change never affects an existing subscription until we have told you by email in advance. For Featured Listing that notice is at least 60 days, and any increase to an existing subscription is capped at 25% at a time. The first 10 Featured Listing subscribers keep the price they signed up at for as long as they stay subscribed without a break.</p>
+          <p style={para}>Monthly subscriptions (Upgraded Listing and every placement) can be canceled at any time. Cancellation takes effect at the end of the current billing month, and part-months are not refunded. If we remove or deactivate a subscribed listing for any reason other than your breach of these terms, we refund the unused part of that month.</p>
+          <p style={para}>A yearly Upgraded Listing is paid up front and renews automatically each year until you cancel. We email you a reminder before each renewal. You can cancel at any time before your renewal date, and the plan then runs to the end of the year you paid for. The unused part of a year is not refunded, except where we remove or deactivate the listing for a reason other than your breach of these terms, in which case we refund the unused whole months.</p>
+          <p style={para}>Prices may change. A change never affects an existing subscription until we have told you by email in advance. For Upgraded Listing that notice is at least 60 days, and any increase to an existing subscription is capped at 25% at a time. The first 10 Upgraded Listing subscribers keep the price they signed up at for as long as they stay subscribed without a break.</p>
           <p style={para}>Prices are exclusive of any sales tax, VAT or GST that may apply. Where we are required to collect such tax, it is shown at checkout.</p>
         </section>
 
         <section>
           <h2 style={sectionH2}>Advertising placements</h2>
-          <p>Featured Listing, Comparison Placement and Own the Category are advertising products. They are labeled on the page so a first-time reader can tell that placement was paid for.</p>
+          <p>Upgraded Listing, Comparison Placement and Own the Category are advertising products. They are labeled on the page so a first-time reader can tell that placement was paid for.</p>
           <p style={para}>Every paid placement includes a full audit of the listing it promotes and a re-audit every 14 days while it runs, because an out-of-date listing in a promoted position serves nobody.</p>
           <p style={para}>Where a vendor contributes to how their own side of a comparison is written, the page says so, and the other product&apos;s section remains our independent assessment. Any claim a vendor supplies is verified like every other claim on this site before it is published.</p>
         </section>

@@ -79,7 +79,8 @@ function CompareBuildContent() {
   useEffect(() => {
     fetch('/api/agents')
       .then(r => r.json())
-      .then(data => setAllAgents(Array.isArray(data) ? data : []))
+      // Audited listings only: a listing we have not audited has no comparison (Heather 2026-12-07).
+      .then(data => setAllAgents(Array.isArray(data) ? data.filter((a: any) => !!a.last_verified_at) : []))
       .catch(() => {})
   }, [])
 
@@ -131,7 +132,9 @@ function CompareBuildContent() {
         // Preserve board order
         const ordered = boardAgents
           .map(ba => safeData.find((d: AgentDetail) => d.slug === ba.slug))
-          .filter(Boolean) as AgentDetail[]
+          .filter(Boolean)
+          // A free listing saved to the board before 2026-12-07 is left out of the table.
+          .filter((d: any) => allAgents.length === 0 || allAgents.some(a => a.slug === d.slug)) as AgentDetail[]
         setAgentDetails(ordered)
 
         // Find similar agents

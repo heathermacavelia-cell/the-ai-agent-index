@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     // a self-submitted agency Claimed (ruled 2026-09-21c).
     const submissionNotes = 'Vendor submission.'
       + (isPaid ? ' Tier chosen: Independently Reviewed (' + AGENCY_REVIEW_PRICE + ' one-time). Check Stripe for payment before starting.' : '')
-      + (interested_in_ads ? ' Interested in advertising options (Featured Listing, banner).' : '')
+      + (interested_in_ads ? ' Interested in advertising options (Agency Spotlight, banner).' : '')
 
     const { error: insertError } = await supabase.from('agencies').insert({
       name: name.trim(),
@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
 
             ${interested_in_ads ? `
             <div style="background:#FFFBEB;border:2px solid #F59E0B;border-radius:8px;padding:12px 16px;margin:12px 0">
-              <p style="margin:0;font-size:14px;font-weight:700;color:#D97706">⭐ This agency is interested in advertising options (Featured Listing, banner)</p>
+              <p style="margin:0;font-size:14px;font-weight:700;color:#D97706">⭐ This agency is interested in advertising options (Agency Spotlight, banner)</p>
             </div>
             ` : ''}
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { EDITORIAL_REVIEW_PAYMENT_LINK, getTier } from '@/lib/vendorPlans'
 
 // The stats panel at the top of the vendor dashboard. Data: /api/vendor/stats.
 // A paying listing sees everything. Any other claimed listing sees three real
@@ -26,7 +27,7 @@ interface Teaser {
   name: string; slug: string; days: number; paying: false; demo: boolean; human_since: string; last_verified_at: string | null
   headline: { ai_reads: number; ai_systems: number; pages: number }
 }
-type Stats = (Full | Teaser) & { email?: { frequency: 'weekly' | 'monthly' | 'off'; weekly: boolean } }
+type Stats = (Full | Teaser) & { email?: { frequency: 'biweekly' | 'monthly' | 'off'; full: boolean } }
 
 const CSS = `
 .vsp{border:1px solid #E5E7EB;border-radius:14px;background:#fff;padding:24px;margin-bottom:24px;color:#111827;font-size:14px;line-height:1.5}
@@ -111,14 +112,14 @@ function Rows({ rows }: { rows: { name: React.ReactNode; n: number }[] }) {
   )
 }
 
-// "Email me these numbers": weekly (paying listings only), monthly or off.
+// "Email me these numbers": every two weeks (paying listings only), monthly or off.
 // Saved on the vendor's own claim; the unsubscribe link in the email sets "off".
-function EmailSwitch({ slug, token, stats, email }: { slug: string; token?: string; stats?: string; email?: { frequency: string; weekly: boolean } }) {
+function EmailSwitch({ slug, token, stats, email }: { slug: string; token?: string; stats?: string; email?: { frequency: string; full: boolean } }) {
   const [freq, setFreq] = useState(email?.frequency ?? '')
   const [note, setNote] = useState('')
   useEffect(() => { setFreq(email?.frequency ?? '') }, [email?.frequency])
   if (!email) return null
-  const options = (email.weekly ? ['weekly', 'monthly', 'off'] : ['monthly', 'off'])
+  const options = (email.full ? ['biweekly', 'monthly', 'off'] : ['monthly', 'off'])
   const save = (f: string) => {
     if (f === freq) return
     setNote('Saving...')
@@ -136,7 +137,7 @@ function EmailSwitch({ slug, token, stats, email }: { slug: string; token?: stri
       <span>Email me these numbers:</span>
       <div className="vsp-tabs" role="group" aria-label="Email frequency">
         {options.map((f) => (
-          <button key={f} type="button" className="vsp-tab" aria-pressed={freq === f} onClick={() => save(f)}>{f === 'off' ? 'Off' : f === 'weekly' ? 'Weekly' : 'Monthly'}</button>
+          <button key={f} type="button" className="vsp-tab" aria-pressed={freq === f} onClick={() => save(f)}>{f === 'off' ? 'Off' : f === 'biweekly' ? 'Every 2 weeks' : 'Monthly'}</button>
         ))}
       </div>
       {note && <span className="vsp-mail-note" role="status">{note}</span>}
@@ -191,20 +192,33 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
         </div>
         <div className="vsp-tiles" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}>
           <div className="vsp-tile vsp-tile-lead"><div className="vsp-num">{fmt(h.ai_reads)}</div><div className="vsp-lab">AI reads of your pages</div><div className="vsp-note">Times an AI system fetched your listing or a comparison you appear in</div></div>
-          <div className="vsp-tile"><div className="vsp-num">{fmt(h.ai_systems)}</div><div className="vsp-lab">AI systems reading you</div><div className="vsp-note">Which ones is part of the full report</div></div>
+          <div className="vsp-tile"><div className="vsp-num">{fmt(h.ai_systems)}</div><div className="vsp-lab">AI systems reading you</div><div className="vsp-note">Which ones is part of the full stats</div></div>
           <div className="vsp-tile"><div className="vsp-num">{fmt(h.pages)}</div><div className="vsp-lab">Comparison pages you appear on</div><div className="vsp-note">Pages where buyers and AI weigh you against a rival</div></div>
         </div>
+        {data.last_verified_at ? (
         <div className="vsp-lock">
-          <strong>The full report comes with a Featured Listing or a category sponsorship</strong>
+          <strong>The full stats come with an Upgraded Listing or a category sponsorship</strong>
           <ul>
             <li>Which AI systems read you, and whether it was a live answer for a person, AI search, or training</li>
             <li>Every comparison page you appear on, with its numbers, so you can see which rivals you are weighed against</li>
             <li>Clicks through to your site, by placement</li>
-            <li>The searches where you were recommended: our buyer matcher, AI agents using our MCP server, and Google</li>
-            <li>A weekly email with these numbers and one-click access</li>
+            <li>The searches where you were recommended: our buyer matcher, AI agents using our MCP server, and the questions Microsoft Copilot answered from your pages</li>
+            <li>An email every two weeks with these numbers and one-click access</li>
           </ul>
-          <a className="vsp-cta" href="/advertise#placements">See what Featured includes</a>
+          <a className="vsp-cta" href="/advertise#placements">See what an Upgraded Listing includes</a>
         </div>
+        ) : (
+        <div className="vsp-lock">
+          <strong>This listing has not had our editorial audit yet</strong>
+          <ul>
+            <li>It has no rating and no strengths and limitations</li>
+            <li>Its pricing, security and data-training details have not been researched</li>
+            <li>Only audited listings are eligible for comparison pages and our guides</li>
+            <li>The {getTier('review').price} Editorial Review adds all of this: we check your listing against your own site and rate it, live within {getTier('review').timeline}</li>
+          </ul>
+          <a className="vsp-cta" href={EDITORIAL_REVIEW_PAYMENT_LINK + '?client_reference_id=' + encodeURIComponent(slug)}>Get the Editorial Review: {getTier('review').price}</a>
+        </div>
+        )}
         <EmailSwitch slug={slug} token={token} stats={stats} email={data.email} />
         <p className="vsp-fine">These are counts of page reads. We do not store anything that identifies a visitor, so we never report people or locations.</p>
       </div>

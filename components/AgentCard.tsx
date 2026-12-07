@@ -62,12 +62,15 @@ export function AgentCard({ agent }: Props) {
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '0.25rem' }}>
-          <CompareCardButton
-            slug={agent.slug}
-            name={agent.name}
-            websiteUrl={agent.website_url}
-            faviconDomain={agent.favicon_domain}
-          />
+          {/* The compare builder is for audited listings only (Heather 2026-12-07). */}
+          {agent.last_verified_at && (
+            <CompareCardButton
+              slug={agent.slug}
+              name={agent.name}
+              websiteUrl={agent.website_url}
+              faviconDomain={agent.favicon_domain}
+            />
+          )}
         </div>
       </div>
     </article>

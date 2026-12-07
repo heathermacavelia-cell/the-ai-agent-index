@@ -10,8 +10,12 @@ import { CATEGORIES, CATEGORY_COUNT_WORD, categoryShort } from '@/lib/categories
 // THE LADDER, ruled 2026-09-25 (replaces the 2026-08-31 ladder):
 //   self      - free. A lighter check of the basics. NO STATED TIMELINE.
 //   review    - $39 one-time. Full editorial audit. Live in 3 business days.
-//   featured  - $129/month. Everything in review, re-audited every 14 days with
-//               a note to the vendor, homepage Featured spot, branded banner.
+//   featured  - $129/month. Sold as UPGRADED LISTING since 2026-12-07 (Heather;
+//               was "Featured Listing" - in this market "featured" reads as a
+//               short burst of attention). Everything in review, re-checked
+//               every 14 days, the vendor's own banner and demo video, the stats
+//               dashboard and an email every two weeks, homepage Featured spot.
+//               The code keeps the id 'featured-listing' and the FEATURED_ names.
 //   comparison- $199/month. Everything in featured, plus comparison placement.
 //   category  - $199 to $499/month by category traffic (ruled 2026-09-27),
 //               one per category. Everything in featured, plus the category
@@ -72,15 +76,18 @@ export const FEATURED_PAYMENT_LINK = 'https://buy.stripe.com/3cI4gzcoKe6FdGr2uRd
 export const FEATURED_ANNUAL_PAYMENT_LINK = 'https://buy.stripe.com/eVqfZhbkG6Ed8m7b1ndjO0p'
 export const FEATURED_ANNUAL_PRICE = '$1,290'
 
-// Example Featured report, sample data only (Heather 2026-11-15). Linked from
-// /submit and /advertise beside the Featured price.
-export const FEATURED_EXAMPLE_REPORT = '/advertise/sample-report'
+// THE EXAMPLE REPORT IS RETIRED (2026-12-07). The sample page showed a report
+// "after every re-check" with a per-listing Google AI figure, which the product
+// no longer promises: an Upgraded Listing comes with the stats dashboard and an
+// email every two weeks. /advertise/sample-report now sends readers here, and
+// nothing links to it. Kept as a constant so old imports still resolve.
+export const FEATURED_EXAMPLE_REPORT = '/advertise#placements'
 // FOUNDING PRICE (Heather 2026-11-10): the first 10 Featured vendors keep the
 // price they signed up at while continuously subscribed. Nothing to set in
 // Stripe: a later increase is a NEW price for new buyers only. Everyone else
 // renews at the price of the day, with 60 days' notice and any increase capped
 // at 25% at a time. When 10 vendors hold Featured, set this note to ''.
-export const FEATURED_FOUNDING_NOTE = 'Founding price: the first 10 Featured vendors keep the price they sign up at for as long as they stay subscribed.'
+export const FEATURED_FOUNDING_NOTE = 'Founding price: the first 10 Upgraded Listing vendors keep the price they sign up at for as long as they stay subscribed.'
 export const COMPARISON_PAYMENT_LINK = 'https://buy.stripe.com/cNibJ1dsO7Ih59Vc5rdjO05'
 export const CATEGORY_PAYMENT_LINK = 'https://buy.stripe.com/14A00j2OabYx59V1qNdjO06'
 
@@ -134,7 +141,7 @@ export const CATEGORY_LINKS: Record<string, string> = {
 // The bands. A category's band is set by hand at a monthly refresh from its
 // visits in CATEGORY_SPONSORS below (unsold categories only - a sponsor's price
 // changes only after 3 months' notice). Floor is $199 because Own the
-// Category includes Featured Listing ($129).
+// Category includes the Upgraded Listing ($129).
 export const CATEGORY_BANDS = [
   { price: '$499', minVisits: 3000 },
   { price: '$299', minVisits: 1000 },
@@ -184,7 +191,7 @@ export const AGENCY_REVIEW_PRICE = '$39'
 export const AGENCY_REVIEW_TIMELINE = '3 business days'
 
 // 'managed' is no longer offered on the submit form. Since 2026-09-27 a row with
-// submitted_tier = 'managed' is a PAYING Featured Listing holder: the homepage
+// submitted_tier = 'managed' is a PAYING Upgraded Listing holder: the homepage
 // Featured table (app/page.tsx pickFeatured) always shows those rows first.
 export type TierId = 'self' | 'review' | 'managed'
 
@@ -250,7 +257,7 @@ export const TIERS: Tier[] = [
     // submitted_tier = 'managed' and vendor_managed = true: 'managed' is the one
     // marker for a paying Featured holder (homepage Featured table, vendor box).
     id: 'managed',
-    name: 'Featured Listing',
+    name: 'Upgraded Listing',
     price: '$129',
     cadence: 'a month',
     timeline: '3 business days',
@@ -259,13 +266,12 @@ export const TIERS: Tier[] = [
     annualPrice: '$1,290',
     annualCheckout: FEATURED_ANNUAL_PAYMENT_LINK,
     note: FEATURED_FOUNDING_NOTE,
-    summary: 'The full audit, with a report to you after every re-check.',
+    summary: 'The full audit, re-checked every 14 days, with your own banner and stats dashboard.',
     points: [
       'Everything in the Editorial Review',
       'Re-checked every 14 days against your live pricing, plans and features, so what buyers and AI assistants read changes when your product does',
-      'A report after every re-check: what we changed, how often AI systems read your listing, how often it appeared in Google AI Overviews and AI Mode, and the questions Microsoft Copilot answered from it',
-      'Your launches added to your listing within 1 business day when you send them',
-      'A guaranteed homepage Featured spot and a branded banner with your demo video',
+      'A stats dashboard and an email every two weeks: how often AI systems read your listing and which ones, the questions Microsoft Copilot answered from it, how many people viewed it and how many clicked through to your site',
+      'Your own banner on your listing with your logo, headline, button and demo video, and a guaranteed homepage Featured spot',
       'Cancel anytime. Refunded in full if your agent does not qualify',
     ],
   },
@@ -300,7 +306,9 @@ export interface Placement {
 export const PLACEMENTS: Placement[] = [
   {
     id: 'featured-listing',
-    name: 'Featured Listing',
+    // Renamed from "Featured Listing" 2026-12-07 (Heather). The id stays: it is
+    // used in code and in the #placements links, never shown to a reader.
+    name: 'Upgraded Listing',
     price: '$129',
     period: 'USD/mo',
     checkout: FEATURED_PAYMENT_LINK,
@@ -308,20 +316,23 @@ export const PLACEMENTS: Placement[] = [
     // Agents only from 2026-10-08 (Heather): the agencies directory is too new to
     // charge $129 for. Agencies buy Agency Spotlight instead (/advertise/agencies).
     availability: 'Agents only',
-    who: 'What AI tells buyers about you stays right, and you see the proof.',
-    lead: 'Your listing is fully audited, then re-checked every 14 days. After each check you get a report: what we changed, how often AI systems read your listing, how often Google AI Overviews and AI Mode showed it, and the questions Microsoft Copilot answered from it. You also get a guaranteed homepage spot and a branded banner on your own page.',
-    short: 'Re-audited every 14 days with a report to you each time, a guaranteed homepage Featured spot and a branded banner with your demo video.',
+    // Wording approved by Heather 2026-12-07. EVERY SENTENCE IS A CLAIM (gate 10):
+    // it describes what the stats panel and the email actually show. Google's AI
+    // Overviews / AI Mode figure is NOT promised per listing (Google reports it
+    // for the whole site only), and there is no "report after every re-check".
+    who: 'Your listing, kept right and working for you.',
+    lead: 'Your listing is fully audited, then re-checked against your own pricing, product and security pages every 14 days. You get your own banner on the page with your logo, your headline, your button and your demo video. And you can see what it is doing for you: a stats dashboard and an email every two weeks showing how often AI systems read your listing, which ones, the questions Microsoft Copilot answered from it, how many people viewed it and how many clicked through to your site.',
+    short: 'Re-checked every 14 days, with your own banner, button and demo video on your listing, a stats dashboard with an email every two weeks, and a guaranteed homepage Featured spot.',
     features: [
       'Everything in the $39 Editorial Review, included: the full audit, the structured data AI systems read and the dated audited badge',
       'Re-checked every 14 days against your live pricing, plans, features and security pages',
-      'A report after every re-check: what we changed, how often AI systems read your listing, how often it appeared in Google AI Overviews and AI Mode, the questions Microsoft Copilot answered from it, and where else buyers find you on this site',
-      'Your launches added within 1 business day: send us the release and we verify it, add it to your listing and log it in our changelog',
+      'Your own banner on your listing, with your logo, your headline, one button with your link and wording, and your product demo video',
+      'A stats dashboard and an email every two weeks: how often AI systems read your listing and which ones, the questions Microsoft Copilot answered from it, how many people viewed it and how many clicked through to your site',
       'A guaranteed spot in the homepage Featured Agents table, which shows 5 listings at a time',
-      'A full-width branded banner on your listing, with your logo, your hook, one call-to-action button with your link and wording, and your product demo video',
       'Your own tracking link on your Visit buttons',
       'Live within 1 business day if your agent is already listed, 3 if it is new',
     ],
-    note: 'The homepage Featured table shows 5 listings at a time. Featured Listing holders always appear first, and the remaining spots rotate among our partner listings. If more than 5 vendors hold Featured, their spots rotate.',
+    note: 'The homepage Featured Agents table shows 5 listings at a time. Upgraded Listing holders always appear first, and the remaining spots rotate among our partner listings. If more than 5 vendors hold an Upgraded Listing, their spots rotate.',
     badge: null,
     highlight: true,
   },
@@ -336,9 +347,9 @@ export const PLACEMENTS: Placement[] = [
     who: 'Show up where buyers compare you with your competitors.',
     lead: 'Comparison pages are where buyers arrive already deciding. This puts you on the alternatives page of your choice, gives you a comparison page written by our editorial team, and places you as an "Also Consider" on up to three competitor listings.',
     // Traffic proof shown on /advertise from COMPARISON_SITE_VISITS / ALTERNATIVES_SITE_VISITS.
-    short: 'Everything in Featured, plus a place on the comparison and alternatives pages where buyers decide.',
+    short: 'Everything in the Upgraded Listing, plus a place on the comparison and alternatives pages where buyers decide.',
     features: [
-      'Everything in Featured Listing',
+      'Everything in the Upgraded Listing',
       'Placement on one alternatives page of your choice, with a positioning snippet',
       'One custom comparison page written by our editorial team, on a matchup you pick',
       '"Also Consider" placement on up to three competitor listings of your choice',
@@ -362,9 +373,9 @@ export const PLACEMENTS: Placement[] = [
     availability: 'Agents only',
     who: 'Be the first thing every buyer in your category sees.',
     lead: 'A full-width spotlight at the top of your category page, above every listing, and your banner at the top of every competitor listing in the category. Someone reading a competitor review has already narrowed their shortlist. This is the only placement that reaches them there.',
-    short: 'Everything in Featured, plus the top of your category page and a banner on every competitor listing in it. One per category, priced by its traffic.',
+    short: 'Everything in the Upgraded Listing, plus the top of your category page and a banner on every competitor listing in it. One per category, priced by its traffic.',
     features: [
-      'Everything in Featured Listing',
+      'Everything in the Upgraded Listing',
       'A full-width spotlight on your category page, above the agent listings, with logo, description, capability tags and a button',
       'A banner at the top of every other agent listing in your category',
       'Never shown on your own listing, and never on another category',
@@ -498,7 +509,7 @@ export const AGENT_TEST = {
 }
 
 // DEMO VIDEO ADD-ON RETIRED 2026-11-10 (Heather): nobody bought it. A demo video
-// is now part of Featured Listing (shown in the branded banner). Rows with
+// is now part of the Upgraded Listing (shown in the vendor's banner). Rows with
 // demo_video_url still render it; nothing on the site sells it separately.
 // --- AGENCY SPOTLIGHT, ruled 2026-10-08 (Heather) ------------------------------
 // Agencies are placed where buyers already are: a small Sponsored box on an agent

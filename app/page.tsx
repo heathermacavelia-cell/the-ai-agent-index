@@ -86,7 +86,7 @@ async function getFeaturedAgents(): Promise<Agent[]> {
 }
 
 // Featured rotation, ruled by Heather 2026-09-27: the homepage table shows
-// FEATURED_SLOTS listings, not every featured row. Paying Featured Listing
+// FEATURED_SLOTS listings, not every featured row. Paying Upgraded Listing
 // holders (submitted_tier = 'managed') are always shown first; the remaining
 // slots rotate at random among the other featured rows (affiliate banners).
 // If more than FEATURED_SLOTS listings pay, the paying ones rotate among
@@ -266,7 +266,7 @@ export default async function HomePage() {
             <HeroAiReads />
             <HeroSearch />
             <p style={{ marginTop: '20px', fontSize: '15px', color: '#374151' }}>
-              <strong style={{ color: '#111827' }}>Selling an AI agent?</strong> AI assistants read your listing when they answer questions about your product. <a href="/advertise#placements" className="hp-link">Featured listings are re-checked every 14 days, so the answers stay accurate</a>.
+              <strong style={{ color: '#111827' }}>Selling an AI agent?</strong> AI assistants read your listing when they answer questions about your product. <a href="/advertise#placements" className="hp-link">Upgraded listings are re-checked every 14 days, so the answers stay accurate</a>.
             </p>
             {stats && (
               <p className="hp-counts">

@@ -2,15 +2,16 @@ import type { Metadata } from 'next'
 import AdvertiseForm from '@/components/AdvertiseForm'
 import AiCrawlerStats from '@/components/AiCrawlerStats'
 import { getAiReadsSummary } from '@/lib/aiReads'
-import { TIERS, PLACEMENTS, FEATURED_ANNUAL_PAYMENT_LINK, FEATURED_ANNUAL_PRICE, FEATURED_FOUNDING_NOTE, FEATURED_EXAMPLE_REPORT, AGENT_TEST, CATEGORY_SPONSORS, PRICING_TERMS, TRAFFIC_SOURCE_NOTE, TRAFFIC_PERIOD, COMPARISON_SITE_VISITS, ALTERNATIVES_SITE_VISITS } from '@/lib/vendorPlans'
+import { readAuditNumbers, auditNumbersSentence } from '@/lib/auditNumbers'
+import { TIERS, PLACEMENTS, FEATURED_ANNUAL_PAYMENT_LINK, FEATURED_ANNUAL_PRICE, FEATURED_FOUNDING_NOTE, AGENT_TEST, CATEGORY_SPONSORS, PRICING_TERMS, TRAFFIC_SOURCE_NOTE, TRAFFIC_PERIOD, COMPARISON_SITE_VISITS, ALTERNATIVES_SITE_VISITS } from '@/lib/vendorPlans'
 
 export const metadata: Metadata = {
   title: 'Advertise | The AI Agent Index',
-  description: 'Reach buyers evaluating AI agents. Featured listings, comparison placements and category sponsorships, each with a re-audit every 14 days. Book online.',
+  description: 'Reach buyers evaluating AI agents. Upgraded listings, comparison placements and category sponsorships, each with a re-audit every 14 days. Book online.',
   alternates: { canonical: 'https://theaiagentindex.com/advertise' },
   openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],
     title: 'Advertise on The AI Agent Index',
-    description: 'Reach businesses actively choosing their AI automation stack. Featured listings, comparison placements and category sponsorships.',
+    description: 'Reach businesses actively choosing their AI automation stack. Upgraded listings, comparison placements and category sponsorships.',
     url: 'https://theaiagentindex.com/advertise',
   },
 }
@@ -46,6 +47,8 @@ function Check() {
 
 export default async function AdvertisePage() {
   const ai = await getAiReadsSummary(CATEGORY_SPONSORS.map(c => c.slug))
+  // Audited vs free listings, measured and dated. Null when there is nothing safe to print.
+  const auditSentence = auditNumbersSentence(await readAuditNumbers())
   return (
     <div style={{ backgroundColor: '#030712', minHeight: '100vh', color: 'white' }}>
 
@@ -93,6 +96,11 @@ export default async function AdvertisePage() {
             <p style={{ fontSize: '0.875rem', color: '#9CA3AF', lineHeight: 1.65 }}>
               An AI system reading your own website has to interpret marketing prose. Reading your listing here, it gets typed, structured data: what kind of agent it is, which workflows and languages it supports, how it deploys, what your contract and data-training terms are, whether you run an MCP server, and the identity links that tell it your product pages are all one product. Most of that never appears on the page a person sees. It is the part the machines use, and it is only as good as the last time somebody checked it.
             </p>
+            {auditSentence && (
+              <p style={{ fontSize: '0.875rem', color: '#D1D5DB', lineHeight: 1.65, marginTop: '0.75rem', marginBottom: 0 }}>
+                <strong style={{ color: 'white' }}>Audited listings are the ones AI systems use more.</strong> {auditSentence} These are counts from our own logs and from Microsoft&apos;s report for our site. They show what was read, not why: audited listings are also longer, rated and linked from more of our pages.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -116,7 +124,7 @@ export default async function AdvertisePage() {
         <p style={{ ...eyebrow, marginBottom: '0.75rem' }}>Placements</p>
         <h2 style={{ ...h2, marginBottom: '0.75rem' }}>Be where the decision happens</h2>
         <p style={{ color: '#9CA3AF', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '2rem', maxWidth: '660px' }}>
-          Three placements, each one step further into a buyer&apos;s search. Each one includes everything in Featured Listing, so a promoted listing is always a current one.
+          Three placements, each one step further into a buyer&apos;s search. Each one includes everything in the Upgraded Listing, so a promoted listing is always a current one.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {PLACEMENTS.map(p => (
@@ -150,13 +158,6 @@ export default async function AdvertisePage() {
                   </li>
                 ))}
               </ul>
-
-              {p.id === 'featured-listing' && (
-                <p style={{ marginTop: '1.25rem', marginBottom: 0, fontSize: '0.875rem', color: '#9CA3AF', lineHeight: 1.6 }}>
-                  What you get after every re-check:{' '}
-                  <a href={FEATURED_EXAMPLE_REPORT} style={{ color: '#60A5FA', fontWeight: 700, textDecoration: 'none' }}>See an example report &rarr;</a>
-                </p>
-              )}
 
               {p.id === 'comparison-placement' && (
                 <div style={{ marginTop: '1.25rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.75rem' }}>

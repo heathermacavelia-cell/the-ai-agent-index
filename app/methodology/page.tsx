@@ -408,8 +408,8 @@ export default function MethodologyPage() {
               </div>
 
               <div style={{ border: '1px solid #E5E7EB', borderRadius: '0.625rem', padding: '1.25rem' }}>
-                <p style={{ fontWeight: 700, color: '#111827', marginBottom: '0.375rem' }}>Featured Listing</p>
-                <p style={{ fontSize: '0.875rem', color: '#374151', lineHeight: 1.7, marginBottom: '0.75rem' }}>A guaranteed spot in the homepage Featured Agents table, which shows 5 listings at a time, with a full-width branded banner on the listing page: the vendor&apos;s logo, a short hook, one button with the vendor&apos;s link and wording, and a product demo video where one is provided.</p>
+                <p style={{ fontWeight: 700, color: '#111827', marginBottom: '0.375rem' }}>Upgraded Listing</p>
+                <p style={{ fontSize: '0.875rem', color: '#374151', lineHeight: 1.7, marginBottom: '0.75rem' }}>The vendor&apos;s own banner on its listing page: the vendor&apos;s logo, a short hook, one button with the vendor&apos;s link and wording, and a product demo video where one is provided. It comes with a re-check every 14 days, a guaranteed spot in the homepage Featured Agents table, which shows 5 listings at a time, and a stats dashboard for the vendor.</p>
                 <div style={{ backgroundColor: '#FEF9EC', border: '1px solid #FDE68A', borderRadius: '0.5rem', padding: '0.875rem 1rem' }}>
                   <p style={{ fontSize: '0.8125rem', color: '#92400E', fontWeight: 600, marginBottom: '0.25rem' }}>Important: how the banner&apos;s wording works</p>
                   <p style={{ fontSize: '0.8125rem', color: '#78350F', lineHeight: 1.6, margin: 0 }}>The hook may be written with the vendor, so it can sell. Like every other claim on the listing, it has to be supported by the vendor&apos;s own pages, and it is checked again at each 14-day re-audit. A hook those pages do not support is changed or removed. The banner never changes the listing&apos;s rating, its facts, or the verdicts on comparison and alternatives pages.</p>

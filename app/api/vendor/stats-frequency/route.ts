@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { isPayingListing } from '@/lib/vendorStats'
 import { FREQUENCIES, Frequency, effectiveFrequency } from '@/lib/vendorStatsEmail'
 
-// The "email me these numbers" switch in the stats panel: weekly, monthly or
+// The "email me these numbers" switch in the stats panel: every two weeks, monthly or
 // off, saved on the vendor's own claim (agent_claims.stats_frequency).
 // Either link opens it: the 24-hour login link or the stats-only link. Weekly
 // is for paying listings only.
@@ -46,8 +46,8 @@ export async function POST(req: NextRequest) {
       .eq('id', claim.agent_id)
       .maybeSingle()
     const paying = !!agent && isPayingListing(agent)
-    if (frequency === 'weekly' && !paying) {
-      return NextResponse.json({ error: 'The weekly email comes with a paid listing.' }, { status: 400 })
+    if (frequency === 'biweekly' && !paying) {
+      return NextResponse.json({ error: 'The email every two weeks comes with a paid listing.' }, { status: 400 })
     }
 
     const { error } = await supabase.from('agent_claims').update({ stats_frequency: frequency }).eq('id', claim.id)

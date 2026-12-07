@@ -138,7 +138,7 @@ export async function POST(req: NextRequest) {
       // away a real submission. 'legacy' is deliberately not settable here: it
       // belongs to the one grandfathered Vendor Managed customer and is set by hand.
       // 'managed' was the retired $99 tier (2026-09-25); since 2026-11-09 it is the
-      // $129/month Featured Listing chosen on /submit.
+      // $129/month Upgraded Listing chosen on /submit.
       const safeTier = ['self', 'review', 'managed'].includes(selected_tier) ? selected_tier : 'self'
 
     const { error } = await supabase.from('agents').insert({
@@ -196,12 +196,12 @@ export async function POST(req: NextRequest) {
           <div style="font-family:system-ui,sans-serif;max-width:600px">
             <p style="font-size:15px;color:#111827">A new agent has been submitted and is pending your approval.</p>
             <div style="background:${selected_tier === 'self' ? '#F3F4F6' : '#EFF6FF'};border:2px solid ${selected_tier === 'self' ? '#D1D5DB' : '#2563EB'};border-radius:8px;padding:12px 16px;margin:12px 0">
-              <p style="margin:0;font-size:14px;font-weight:700;color:${selected_tier === 'self' ? '#374151' : '#1E40AF'}">Tier chosen: ${selected_tier === 'managed' ? 'Featured Listing, $129/month - live in 3 business days, then the 14-day cohort' : selected_tier === 'review' ? 'Editorial Review, $39 one-time - live in 3 business days' : 'Self-managed, free - no timeline promised'}</p>
+              <p style="margin:0;font-size:14px;font-weight:700;color:${selected_tier === 'self' ? '#374151' : '#1E40AF'}">Tier chosen: ${selected_tier === 'managed' ? 'Upgraded Listing, $129/month - live in 3 business days, then the 14-day cohort' : selected_tier === 'review' ? 'Editorial Review, $39 one-time - live in 3 business days' : 'Self-managed, free - no timeline promised'}</p>
               ${selected_tier === 'self' ? '' : '<p style="margin:8px 0 0;font-size:13px;color:#1E3A5F">Check Stripe for a payment carrying this agent name before starting the clock.</p>'}
             </div>
             ${interested_in_ads ? `
               <div style="background:#FFFBEB;border:2px solid #F59E0B;border-radius:8px;padding:12px 16px;margin:12px 0">
-                <p style="margin:0;font-size:14px;font-weight:700;color:#D97706">⭐ This vendor is interested in advertising options (Featured Listing, Sponsored Placement, Comparison Ads)</p>
+                <p style="margin:0;font-size:14px;font-weight:700;color:#D97706">⭐ This vendor is interested in advertising options (Upgraded Listing, Sponsored Placement, Comparison Ads)</p>
               </div>
               ` : ''}
 
@@ -283,9 +283,9 @@ export async function POST(req: NextRequest) {
       let nextSteps = ''
  
       if (selected_tier === 'managed') {
-        tierLine = 'Featured Listing - $129 a month'
+        tierLine = 'Upgraded Listing - $129 a month'
         nextSteps =
-          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Once payment clears, your listing goes live within <strong>3 business days</strong>, fully audited against your live sources, and is then re-audited every 14 days with a report to you after each one.</p>' +
+          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Once payment clears, your listing goes live within <strong>3 business days</strong>, fully audited against your live sources, and is then re-audited every 14 days. You also get a stats dashboard for it, with an email every two weeks.</p>' +
           '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">If you paid on the checkout page that opened after you submitted, you are all set and there is nothing more to do. We will email you when your listing is live.</p>' +
           '<p style="margin:0 0 12px;font-size:13px;color:#6B7280;line-height:1.6">If checkout did not finish, you can <a href="' + FEATURED_PAYMENT_LINK + '" style="color:#2563EB">complete payment here</a>.</p>' +
           '<p style="margin:0;font-size:13px;color:#6B7280;line-height:1.6">Cancel anytime. If your agent does not qualify for the index we refund your first payment in full and cancel the subscription.</p>'

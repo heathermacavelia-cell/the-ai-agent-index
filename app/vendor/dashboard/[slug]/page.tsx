@@ -261,7 +261,7 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
         <div style={{ marginTop: '1.25rem' }}>
           <label style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', color: '#374151', marginBottom: '0.375rem' }}>
             Homepage marketing hook
-            <span style={{ fontSize: '0.75rem', fontWeight: 500, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '0.15rem 0.5rem', borderRadius: '9999px', marginLeft: '0.5rem' }}>Featured Listing</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: 500, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '0.15rem 0.5rem', borderRadius: '9999px', marginLeft: '0.5rem' }}>Upgraded Listing</span>
           </label>
           {agent?.vendor_managed ? (
             <>
@@ -273,11 +273,11 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
           ) : (
             <div style={{ border: '1px dashed #D1D5DB', borderRadius: '0.5rem', padding: '1rem', backgroundColor: '#FAFAFA' }}>
               <p style={{ fontSize: '0.875rem', color: '#374151', margin: '0 0 0.625rem', lineHeight: 1.6 }}>
-              Your own marketing hook on the homepage card comes with a Featured Listing: a full audit of your listing against your live sources, live within 1 business day and re-audited every 14 days with a note after each one, plus a homepage Featured spot and a branded banner on your listing. {getPlacement('featured-listing').price} a month.
+              Your own marketing hook on the homepage card comes with an Upgraded Listing: a full audit of your listing against your live sources, live within 1 business day and re-checked every 14 days, plus your own banner on your listing, a stats dashboard and a homepage Featured spot. {getPlacement('featured-listing').price} a month.
               </p>
               <a href="/advertise#placements" target="_blank" rel="noopener noreferrer"
                 style={{ display: 'inline-block', padding: '0.5rem 1rem', backgroundColor: '#2563EB', color: 'white', borderRadius: '0.5rem', fontSize: '0.8125rem', fontWeight: 600, textDecoration: 'none' }}>
-                See what Featured includes
+                See what an Upgraded Listing includes
               </a>
               <p style={{ fontSize: '0.75rem', color: '#9CA3AF', marginTop: '0.5rem', margin: '0.5rem 0 0' }}>Cancel anytime. Refunded in full if your agent does not qualify. Never affects your rating or your ranking.</p>
             </div>

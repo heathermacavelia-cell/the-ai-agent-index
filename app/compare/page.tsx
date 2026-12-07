@@ -82,7 +82,7 @@ export default async function CompareIndexPage() {
       <CompareList comparisons={comparisons ?? []} />
       <div style={{ marginTop: '3rem', padding: '1.5rem', backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.75rem' }}>
         <p style={{ fontSize: '0.9375rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>
-          <strong style={{ color: '#374151' }}>Want to compare specific agents?</strong> Use the URL pattern <code style={{ backgroundColor: '#E5E7EB', padding: '0.1rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.875rem' }}>/compare/agent-a-vs-agent-b</code> for two agents or <code style={{ backgroundColor: '#E5E7EB', padding: '0.1rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.875rem' }}>/compare/agent-a-vs-agent-b-vs-agent-c</code> for three — any agents in the index can be compared directly.
+          <strong style={{ color: '#374151' }}>Want to compare specific agents?</strong> Use the URL pattern <code style={{ backgroundColor: '#E5E7EB', padding: '0.1rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.875rem' }}>/compare/agent-a-vs-agent-b</code> for two agents or <code style={{ backgroundColor: '#E5E7EB', padding: '0.1rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.875rem' }}>/compare/agent-a-vs-agent-b-vs-agent-c</code> for three. Any two or three audited listings can be compared this way. A listing we have not audited yet has no comparison pages.
         </p>
       </div>
     </div>

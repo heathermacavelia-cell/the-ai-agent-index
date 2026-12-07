@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
     const demo = body?.demo === true && process.env.VERCEL_ENV !== 'production'
     // How often this claim gets the stats email, for the switch in the panel.
     const paying = isPayingListing(agent)
-    const email = { frequency: effectiveFrequency(storedFrequency, paying), weekly: paying }
+    const email = { frequency: effectiveFrequency(storedFrequency, paying), full: paying }
     return NextResponse.json({ ...(await getVendorStats(agent, days, demo)), email })
   } catch (err) {
     console.error('vendor stats failed:', err)

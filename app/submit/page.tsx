@@ -4,6 +4,8 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import { TIERS, PLACEMENTS, AGENT_TEST, CATEGORY_SPONSORS, FEATURED_EXAMPLE_REPORT } from '@/lib/vendorPlans'
 import { getAiReadsSummary } from '@/lib/aiReads'
 import { freeQueueWeeks, waitLabel } from '@/lib/freeQueue'
+import { readAuditNumbers, submitAuditLine } from '@/lib/auditNumbers'
+import { getTier } from '@/lib/vendorPlans'
 import { pageOpenGraph } from '@/lib/og'
 
 // The free-queue estimate and the AI-read counts are read live. Refresh hourly.
@@ -18,6 +20,9 @@ export const metadata: Metadata = {
 
 export default async function SubmitPage() {
   const freeWeeks = await freeQueueWeeks(false)
+  // Free vs audited, beside the choice (Heather 2026-12-07). The ratio is measured;
+  // when it cannot be, the line prints without a number.
+  const auditLine = submitAuditLine(await readAuditNumbers(), getTier('review').price)
   // AI reads per category, last 30 days, from our own logs (same source as
   // /advertise). Say "read", never "cited". Null if the logs are unreadable.
   const ai = await getAiReadsSummary(CATEGORY_SPONSORS.map(c => c.slug))
@@ -41,6 +46,9 @@ export default async function SubmitPage() {
         <h2 style={{ fontSize: '1rem', fontWeight: 700, color: '#111827', marginBottom: '0.375rem' }}>Choose how your listing is handled</h2>
         <p style={{ color: '#6B7280', fontSize: '0.875rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
           You do not choose now. Fill in the form below and pick at the end. A free listing is always available.
+        </p>
+        <p style={{ color: '#111827', fontSize: '0.9375rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
+          {auditLine}
         </p>
         {aiTotal > 0 && (
           <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '0.75rem', padding: '0.875rem 1.125rem', marginBottom: '1.25rem' }}>
@@ -117,7 +125,7 @@ export default async function SubmitPage() {
         <p style={{ fontSize: '0.75rem', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 0.5rem' }}>Want more than a listing?</p>
         <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 0.5rem', letterSpacing: '-0.01em' }}>Be the first name buyers see, or show them it works.</h2>
         <p style={{ fontSize: '0.875rem', color: '#9CA3AF', lineHeight: 1.65, margin: '0 0 1.25rem' }}>
-          Placements put you where buyers compare named products. Each one includes a Featured Listing, so you never pay for both. The hands-on test shows buyers what your agent actually does.
+          Placements put you where buyers compare named products. Each one includes an Upgraded Listing, so you never pay for both. The hands-on test shows buyers what your agent actually does.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.875rem', marginBottom: '1.25rem' }}>
           {PLACEMENTS.filter(p => p.id !== 'featured-listing').map(p => (
@@ -147,7 +155,7 @@ export default async function SubmitPage() {
         </p>
       </div>
 
-      <SubmitForm freeWaitWeeks={freeWeeks} aiReadsByCategory={aiByCategory} />
+      <SubmitForm freeWaitWeeks={freeWeeks} aiReadsByCategory={aiByCategory} auditLine={auditLine} />
       <NewsletterSignup sourcePage="/submit" sourceType="other" />
     </div>
   )

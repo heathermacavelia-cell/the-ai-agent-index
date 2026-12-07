@@ -325,7 +325,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
     }
   }
 
-  // Same rule as the homepage: paying Featured Listing holders first, then the
+  // Same rule as the homepage: paying Upgraded Listing holders first, then the
   // other featured rows at random. Unrated rows do not fill the free slots.
   const { data: featuredPool } = await supabase
     .from('agents')

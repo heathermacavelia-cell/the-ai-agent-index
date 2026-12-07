@@ -15,6 +15,7 @@ import { resolveRating } from '@/lib/rating'
 import { customerSegmentLabel, dataTrainingLabel, SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime } from '@/lib/price'
 import { ANY_VAR_REGEX, buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
+import { EDITORIAL_REVIEW_PAYMENT_LINK, getTier } from '@/lib/vendorPlans'
 
 export const dynamic = 'force-dynamic'
 
@@ -156,12 +157,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const supabase = createClient()
-  const [{ data: a }, { data: b }, { data: comp }] = await Promise.all([
-    supabase.from('agents').select('name, is_affiliate').eq('slug', parsed.slugA).single(),
-    supabase.from('agents').select('name, is_affiliate').eq('slug', parsed.slugB).single(),
+  const [{ data: a }, { data: b }, { data: comp }, cMeta] = await Promise.all([
+    supabase.from('agents').select('name, is_affiliate, last_verified_at').eq('slug', parsed.slugA).single(),
+    supabase.from('agents').select('name, is_affiliate, last_verified_at').eq('slug', parsed.slugB).single(),
     supabase.from('comparisons').select('verdict, meta_title, meta_description').eq('slug', params.slug).eq('is_active', true).maybeSingle(),
+    parsed.slugC
+      ? supabase.from('agents').select('name, last_verified_at').eq('slug', parsed.slugC).eq('is_active', true).maybeSingle()
+      : Promise.resolve({ data: null }),
   ])
   if (!a || !b) return {}
+  // ONLY AUDITED LISTINGS GET A COMPARISON PAGE (Heather 2026-12-07). A pair that
+  // includes a listing we have not audited, and has no editorial comparison of
+  // its own, shows a short notice instead of the table (see the page below). The
+  // address still answers normally, so an old link never lands on an error, and
+  // it is kept out of search indexes.
+  const cRow = (cMeta as { data: { name: string; last_verified_at: string | null } | null }).data
+  if (!comp && (!a.last_verified_at || !b.last_verified_at || (cRow && !cRow.last_verified_at))) {
+    const names = [a.name, b.name, ...(cRow ? [cRow.name] : [])].join(' vs ')
+    return {
+      title: { absolute: names + ': no comparison yet' },
+      description: 'We publish a comparison only when every listing in it has had our editorial audit. See each listing on The AI Agent Index.',
+      robots: { index: false, follow: true },
+    }
+  }
   const year = new Date().getFullYear()
   const twoWay = (suffix: string) => `${a.name} vs ${b.name}${suffix}`
   const threeWay = (suffix: string) => `${a.name} vs ${b.name} vs ${parsed.slugC}${suffix}`
@@ -258,6 +276,43 @@ function mcpLabel(ag: any): string {
   return ag.mcp_compatible === true ? 'Yes' : ag.mcp_compatible === false ? 'No' : '—'
 }
 
+// Shown in place of the comparison table when a listing in the pair has not had
+// our editorial audit. It answers 200 with noindex (set in generateMetadata) and
+// links to every listing in the pair, so a visitor from an old link still gets
+// somewhere useful. No comparison data and no structured data is printed.
+function NoComparisonYet({ agents, notAudited }: { agents: any[]; notAudited: any[] }) {
+  const names = agents.map((ag) => ag.name)
+  const title = names.join(' vs ')
+  const freeNames = notAudited.map((ag) => ag.name)
+  const freeList = freeNames.length === 1 ? freeNames[0] : freeNames.slice(0, -1).join(', ') + ' and ' + freeNames[freeNames.length - 1]
+  const review = getTier('review')
+  const card: React.CSSProperties = { display: 'block', backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1rem 1.25rem', textDecoration: 'none' }
+  return (
+    <div style={{ maxWidth: '760px', margin: '0 auto', padding: '3rem 1.5rem 5rem' }}>
+      <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.5rem' }}>Comparison</p>
+      <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#111827', letterSpacing: '-0.02em', marginBottom: '0.75rem' }}>{title}</h1>
+      <p style={{ color: '#374151', fontSize: '1rem', lineHeight: 1.65, marginBottom: '1.5rem' }}>
+        We publish a side-by-side comparison only when every listing in it has had our editorial audit, so that both sides are held to the same checks. {freeNames.length === 1 ? 'The listing for ' + freeList + ' has' : 'The listings for ' + freeList + ' have'} not been audited yet, so there is no comparison for this pair. You can still read each listing below.
+      </p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '2rem' }}>
+        {agents.map((ag) => (
+          <Link key={ag.slug} href={'/agents/' + ag.slug} style={card}>
+            <span style={{ display: 'block', fontWeight: 700, color: '#111827', fontSize: '1rem' }}>{ag.name}</span>
+            <span style={{ display: 'block', fontSize: '0.8125rem', color: ag.last_verified_at ? '#047857' : '#6B7280', margin: '0.125rem 0 0.375rem' }}>{ag.last_verified_at ? 'Editorially audited' : 'Not yet audited'}</span>
+            {ag.short_description && <span style={{ display: 'block', fontSize: '0.875rem', color: '#4B5563', lineHeight: 1.55 }}>{ag.short_description}</span>}
+          </Link>
+        ))}
+      </div>
+      <p style={{ color: '#374151', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '0.75rem' }}>
+        <Link href="/compare" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>Browse our editorial comparisons &rarr;</Link>
+      </p>
+      <p style={{ color: '#6B7280', fontSize: '0.875rem', lineHeight: 1.65, margin: 0 }}>
+        Is {freeNames.length === 1 ? freeNames[0] : 'one of these'} your product? The Editorial Review is a full audit against your own site for {review.price}, once, and audited listings are eligible for comparison pages. <a href={EDITORIAL_REVIEW_PAYMENT_LINK} rel="nofollow" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>Get the Editorial Review</a>
+      </p>
+    </div>
+  )
+}
+
 export default async function ComparePage({ params }: Props) {
   const parsed = parseCompareSlug(params.slug)
   if (!parsed) notFound()
@@ -283,6 +338,14 @@ export default async function ComparePage({ params }: Props) {
 
   if (!a || !b) notFound()
   const c = cResult?.data ?? null
+
+  // Only audited listings get a comparison page (Heather 2026-12-07). An
+  // editorial comparison (a `comparisons` row) is always shown.
+  const pairAgents = [a, b, ...(c ? [c] : [])]
+  const notAudited = pairAgents.filter((ag) => !ag.last_verified_at)
+  if (!comparison && notAudited.length > 0) {
+    return <NoComparisonYet agents={pairAgents} notAudited={notAudited} />
+  }
 
   const agentSlugs = [parsed.slugA, parsed.slugB, ...(parsed.slugC ? [parsed.slugC] : [])]
   const agentNames = [a.name, b.name, ...(c ? [c.name] : [])]

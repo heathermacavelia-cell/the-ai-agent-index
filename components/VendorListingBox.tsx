@@ -4,7 +4,7 @@ import Link from 'next/link'
 // tier 'standard'  - 30-day / free / $39 rows: accuracy pitch for Featured.
 // tier 'fourteen'  - affiliate, vendor_managed and legacy (noded) rows: already
 //                    re-checked every 14 days, so the pitch is the placement only.
-// tier 'featured'  - paying Featured Listing holders (submitted_tier = 'managed',
+// tier 'featured'  - paying Upgraded Listing holders (submitted_tier = 'managed',
 //                    set by SQL when payment starts): no upsell, a quiet note.
 // aiReads30 is shown only at 10 or more - AI READS from our logs, never citations.
 export interface VendorBoxData {
@@ -29,7 +29,7 @@ export default function VendorListingBox({ data, slug, claimed }: { data: Vendor
   if (data.tier === 'featured') {
     return (
       <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1.25rem' }}>
-        <h3 style={h}>Featured listing</h3>
+        <h3 style={h}>Upgraded listing</h3>
         <p style={p}>{readsLine}Re-checked every 14 days.</p>
         {ownerLink}
       </div>
@@ -41,14 +41,14 @@ export default function VendorListingBox({ data, slug, claimed }: { data: Vendor
       <h3 style={h}>Is this your product?</h3>
       {data.tier === 'standard' ? (
         <p style={p}>
-          {readsLine}{data.lastChecked ? <>Last checked {data.lastChecked}. </> : null}AI assistants repeat what this page says, so keep it current: Featured Listings are re-checked every 14 days.
+          {readsLine}{data.lastChecked ? <>Last checked {data.lastChecked}. </> : null}AI assistants repeat what this page says, so keep it current: Upgraded Listings are re-checked every 14 days.
         </p>
       ) : (
         <p style={p}>
-          {readsLine}It is re-checked every 14 days. Featured Listing adds a guaranteed homepage spot and a report to you after every re-audit.
+          {readsLine}It is re-checked every 14 days. An Upgraded Listing adds your own banner, a stats dashboard and a guaranteed homepage spot.
         </p>
       )}
-      <Link href="/advertise#placements" style={primary}>Get Featured →</Link>
+      <Link href="/advertise#placements" style={primary}>Upgrade your listing →</Link>
       {ownerLink}
     </div>
   )
