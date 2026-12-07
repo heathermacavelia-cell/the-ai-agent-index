@@ -190,10 +190,10 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
           </div>
           {tabs}
         </div>
-        <div className="vsp-tiles" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}>
+        <div className="vsp-tiles" style={{ gridTemplateColumns: data.last_verified_at ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))' }}>
           <div className="vsp-tile vsp-tile-lead"><div className="vsp-num">{fmt(h.ai_reads)}</div><div className="vsp-lab">AI reads of your pages</div><div className="vsp-note">Times an AI system fetched your listing or a comparison you appear in</div></div>
           <div className="vsp-tile"><div className="vsp-num">{fmt(h.ai_systems)}</div><div className="vsp-lab">AI systems reading you</div><div className="vsp-note">Which ones is part of the full stats</div></div>
-          <div className="vsp-tile"><div className="vsp-num">{fmt(h.pages)}</div><div className="vsp-lab">Comparison pages you appear on</div><div className="vsp-note">Pages where buyers and AI weigh you against a rival</div></div>
+          {data.last_verified_at ? <div className="vsp-tile"><div className="vsp-num">{fmt(h.pages)}</div><div className="vsp-lab">Comparison pages you appear on</div><div className="vsp-note">Pages where buyers and AI weigh you against a rival</div></div> : null}
         </div>
         {data.last_verified_at ? (
         <div className="vsp-lock">

@@ -222,7 +222,7 @@ export default async function HomePage() {
     '@type': 'WebSite',
     name: 'The AI Agent Index',
     url: siteUrl,
-    description: "Independent research index of business AI agents. Every audited listing is checked against the vendor's own pricing, product, security and legal pages and shows the date it was last verified. Ratings cannot be bought, paid placements are labeled, and vendor changes are logged on a public changelog.",
+    description: "Independent research index of business AI agents. Every audited listing is checked against the vendor's own pricing, product, security and legal pages and shows the date it was last verified. Ratings cannot be bought, sponsored placements are labeled, and vendor changes are logged on a public changelog.",
     publisher: { '@id': siteUrl + '/#organization' },
     potentialAction: {
       '@type': 'SearchAction',

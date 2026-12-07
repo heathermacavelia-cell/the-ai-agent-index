@@ -151,7 +151,7 @@ export default async function AboutPage() {
             <li style={li}><strong>For agencies:</strong> a paid review with the &quot;Independently Reviewed&quot; badge, and Agency Spotlight placement next to the tools you work with. See <Link href="/advertise/agencies" style={a}>agency advertising</Link>.</li>
           </ul>
           <p style={p}>
-            Paid placements and affiliate links are always labeled, and paying never changes a rating or what an audit finds. That independence is what makes a placement worth having: buyers believe what sits next to it.
+            Sponsored placements and affiliate links are always labeled, and paying never changes a rating or what an audit finds. That independence is what makes a placement worth having: buyers believe what sits next to it.
           </p>
 
           <h2 style={h2}>Use the data</h2>

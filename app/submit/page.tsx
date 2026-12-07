@@ -151,7 +151,7 @@ export default async function SubmitPage() {
           See placements and the test &rarr;
         </a>
         <p style={{ fontSize: '0.75rem', color: '#6B7280', lineHeight: 1.5, margin: '0.875rem 0 0' }}>
-          Placements are labeled on the page and never change a rating or a ranking. You can submit below first and add a placement any time.
+          Sponsored placements are labeled on the page, and no placement changes a rating or a ranking. You can submit below first and add a placement any time.
         </p>
       </div>
 

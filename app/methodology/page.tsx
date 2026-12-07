@@ -76,7 +76,7 @@ export default function MethodologyPage() {
           <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#111827', marginBottom: '1rem' }}>What this index is</h2>
           <div style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.8, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <p>The AI Agent Index is an independent research index of business AI agents. Each audited listing records the same facts for every agent: what it costs on each billing term, what the entry plan leaves out, contract terms, whether customer data trains the vendor&apos;s models, security certifications, MCP support, integrations, how it is deployed and how much it does on its own.</p>
-            <p>Each of those facts is read on the vendor&apos;s own pages and dated. A rating comes from one published formula and cannot be bought. Paid placements and affiliate links exist, are always labeled, and never change a rating, a published fact or the order of organic results. This page explains how each of those works.</p>
+            <p>Each of those facts is read on the vendor&apos;s own pages and dated. A rating comes from one published formula and cannot be bought. Sponsored placements and affiliate links exist, are always labeled, and never change a rating, a published fact or the order of organic results. This page explains how each of those works.</p>
           </div>
         </section>
 
@@ -396,7 +396,7 @@ export default function MethodologyPage() {
           <p style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>11</p>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#111827', marginBottom: '1rem' }}>How paid placements work</h2>
           <div style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.8, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <p>The index offers four paid placement products. Every paid placement is clearly labeled so users always know what they are looking at.</p>
+            <p>The index offers four paid products. Sponsored placements on category pages, comparison and alternatives pages and other vendors&apos; listings are clearly labeled so users always know what they are looking at. An Upgraded Listing is the vendor&apos;s own banner on its own listing page.</p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div style={{ border: '1px solid #E5E7EB', borderRadius: '0.625rem', padding: '1.25rem' }}>

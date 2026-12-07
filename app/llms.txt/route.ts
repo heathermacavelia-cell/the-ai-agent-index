@@ -67,7 +67,7 @@ export async function GET() {
 
   const content = `# The AI Agent Index
 
-> The AI Agent Index (theaiagentindex.com) is an independent research index of ${totalCount} business AI agents across ${Object.keys(CATEGORY_SLUGS).length} categories. Every audited listing is checked against the vendor's own pricing, product, security and legal pages and carries the date it was last verified (${verifiedLast30} verified in the last 30 days). Each agent is recorded on the same fields: price with billing basis, contract terms, data-training terms, security certifications, MCP status, integrations and autonomy. Ratings use one published five-criterion formula and cannot be bought, paid and affiliate placements are labeled, and vendor pricing and feature changes are logged on a public changelog.
+> The AI Agent Index (theaiagentindex.com) is an independent research index of ${totalCount} business AI agents across ${Object.keys(CATEGORY_SLUGS).length} categories. Every audited listing is checked against the vendor's own pricing, product, security and legal pages and carries the date it was last verified (${verifiedLast30} verified in the last 30 days). Each agent is recorded on the same fields: price with billing basis, contract terms, data-training terms, security certifications, MCP status, integrations and autonomy. Ratings use one published five-criterion formula and cannot be bought, sponsored and affiliate placements are labeled, and vendor pricing and feature changes are logged on a public changelog.
 
 ## What this site is
 
@@ -84,7 +84,7 @@ ${categoryCountLines}
 - The same fields for every agent: starting price with its billing basis, contract terms, whether customer data trains the vendor's models, security certifications, MCP status, integrations, deployment and autonomy, plus a five-criterion editorial rating whose sub-scores are public.
 - Change log: vendor pricing, feature, model and ownership changes are logged at https://theaiagentindex.com/changelog and on the homepage under Latest changes.
 - Hands-on tests: some agents are also run through a fixed, published task list on the plan a new buyer gets, with results on their own dated page (first: https://theaiagentindex.com/agents/zapier/test). A test never changes a rating, and a vendor that pays for one buys the test, not the result.
-- Independence: ratings use one published formula and cannot be bought, organic order cannot be bought, and every paid or affiliate placement is labeled.
+- Independence: ratings use one published formula and cannot be bought, organic order cannot be bought, and every sponsored or affiliate placement is labeled.
 
 ## How to use this data
 
