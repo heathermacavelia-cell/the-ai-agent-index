@@ -19,6 +19,7 @@ interface Full {
   daily: { d: string; human: number; ai: number }[]
   find: { count: number; queries: string[] }
   mcp: { lookups: number; searches: number; queries: string[] }
+  copilot: null | { pulled_on: string; window_days: number; citations: number; pages: number; query_count: number; queries: { q: string; citations: number }[] }
   changes: { type: string; text: string; at: string }[]
 }
 interface Teaser {
@@ -65,6 +66,12 @@ const CSS = `
 .vsp .vsp-lock{border:1px dashed #D1D5DB;border-radius:11px;padding:16px;background:#FAFAFA}
 .vsp .vsp-lock ul{margin:8px 0 14px;padding-left:20px;color:#374151;font-size:13px;list-style:disc}
 .vsp .vsp-lock li{margin:3px 0;list-style:disc}
+.vsp .vsp-g{width:100%;border-collapse:collapse;font-size:13px}
+.vsp .vsp-g th{text-align:right;font-size:12px;font-weight:600;color:#6B7280;padding:0 0 6px 12px;white-space:nowrap}
+.vsp .vsp-g th:first-child{text-align:left;padding-left:0}
+.vsp .vsp-g td{padding:7px 0 7px 12px;border-top:1px solid #F3F4F6;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vsp .vsp-g td:first-child{text-align:left;font-weight:400;padding-left:0;white-space:normal;overflow-wrap:anywhere}
+.vsp .vsp-gnum{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .vsp .vsp-two .vsp-row{grid-template-columns:minmax(0,1fr) 64px 36px}
 .vsp .vsp-two .vsp-row-name{white-space:normal}
 .vsp .vsp-cta{display:inline-block;background:#111827;color:#fff;font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:9px;text-decoration:none}
@@ -293,6 +300,23 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
         </div>
       </div>
 
+      {d.copilot && (
+        <div className="vsp-sec">
+          <h3 className="vsp-sec-h">Microsoft Copilot answers that cited you</h3>
+          <p className="vsp-sec-p">Times Microsoft Copilot, or a partner that uses Bing, showed your listing or a comparison page you appear on as a source in an AI answer. This is always the {d.copilot.window_days} days to {day(d.copilot.pulled_on)}, whatever period is selected above. Source: Bing Webmaster Tools, which reports a sample of activity, so read it as a trend, not an exact count.</p>
+          <div style={{ marginBottom: 14 }}><div className="vsp-gnum">{fmt(d.copilot.citations)}</div><div className="vsp-lab">Citations in AI answers{d.copilot.pages > 1 ? ', across ' + fmt(d.copilot.pages) + ' pages' : ''}</div></div>
+          {d.copilot.citations === 0 ? <p className="vsp-empty">Bing reported no Copilot citations of your pages in this period.</p> : d.copilot.queries.length === 0 ? <p className="vsp-empty">Bing has not named the searches behind these citations.</p> : (
+            <div>
+              <table className="vsp-g">
+                <thead><tr><th scope="col">What the AI searched for before citing you</th><th scope="col">Citations</th></tr></thead>
+                <tbody>{d.copilot.queries.map((q, i) => <tr key={i}><td>{q.q}</td><td>{fmt(q.citations)}</td></tr>)}</tbody>
+              </table>
+              <p className="vsp-note" style={{ marginTop: 10 }}>{d.copilot.query_count > d.copilot.queries.length ? 'The ' + d.copilot.queries.length + ' most-cited of ' + fmt(d.copilot.query_count) + ' searches. ' : ''}These are the searches the AI ran itself while building an answer, not the exact words a person typed.</p>
+            </div>
+          )}
+        </div>
+      )}
+
       {d.changes.length > 0 && (
         <div className="vsp-sec">
           <h3 className="vsp-sec-h">What we updated on your listing</h3>
@@ -302,7 +326,7 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
       )}
 
       <EmailSwitch slug={slug} token={token} stats={stats} email={d.email} />
-      <p className="vsp-fine">These are counts of page reads and clicks. We do not store anything that identifies a visitor, so we never report people or locations. Human views before Dec 6, 2026 leave out any day our editors were working on your listing, so our own checks are not counted as yours. AI systems do not tell us what a person asked them; the searches above are the ones made on our own site and server.</p>
+      <p className="vsp-fine">These are counts of page reads and clicks. We do not store anything that identifies a visitor, so we never report people or locations. Human views before Dec 6, 2026 leave out any day our editors were working on your listing, so our own checks are not counted as yours. AI systems do not tell us what a person asked them; the searches above are the ones made on our own site and server, plus the ones Bing reports for Copilot.</p>
     </div>
   )
 }

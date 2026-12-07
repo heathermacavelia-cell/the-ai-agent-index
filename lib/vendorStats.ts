@@ -100,6 +100,20 @@ interface RawStats {
   changes: { type: string; text: string; at: string }[]
 }
 
+// What vendor_bing() returns: the newest weekly reading of Bing Webmaster
+// Tools' AI Performance report for the listing's pages. Bing has no API for
+// that report, so a scheduled task reads it in the browser and posts it to
+// /api/admin/bing-import. It is always a 30-day figure, whatever period the
+// panel is showing.
+interface RawCopilot {
+  pulled_on: string | null
+  window_days: number | null
+  citations: number
+  pages: number
+  query_count: number
+  queries: { q: string; citations: number }[]
+}
+
 const CLICK_LABELS: Record<string, string> = {
   listing: 'Your listing',
   pricing: 'Pricing link on your listing',
@@ -183,6 +197,29 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
     return path.startsWith('/alternatives/') ? 'Alternatives to ' + agent.name : (path.split('/').pop() ?? path)
   }
 
+  // Copilot citations are an extra: if they cannot be read, the rest of the
+  // panel still shows and this section is left out.
+  let copilot: null | { pulled_on: string; window_days: number; citations: number; pages: number; query_count: number; queries: { q: string; citations: number }[] } = null
+  try {
+    const { data: c, error: cErr } = await svc.rpc('vendor_bing', { p_slug: agent.slug })
+    const rc = c as RawCopilot | null
+    if (!cErr && rc && rc.pulled_on) {
+      copilot = {
+        pulled_on: rc.pulled_on,
+        window_days: Number(rc.window_days) || 30,
+        citations: Number(rc.citations),
+        pages: Number(rc.pages),
+        query_count: Number(rc.query_count),
+        queries: (rc.queries ?? [])
+          .map((x) => ({ q: safeQuery(x.q), citations: Number(x.citations) }))
+          .filter((x): x is { q: string; citations: number } => !!x.q)
+          .slice(0, 20),
+      }
+    }
+  } catch {
+    copilot = null
+  }
+
   const where = (kind: string, type: string) =>
     raw.by_kind.filter((r) => r.kind === kind && r.visitor_type === type).reduce((a, r) => a + Number(r.n), 0)
 
@@ -226,6 +263,7 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
         .filter((x) => x.length > 0)
         .slice(0, 15),
     },
+    copilot,
     changes: raw.changes.map((c) => ({ type: c.type, text: c.text, at: c.at })),
   }
 }
