@@ -446,10 +446,9 @@ const CATEGORY_TRAFFIC: Record<string, CategoryTraffic> = {
   'ai-hr-agents': { price: '$199', visits: 472, comparisonVisits: 158, alternativesVisits: 22 },
   'ai-meeting-agents': { price: '$199', visits: 185, comparisonVisits: 60, alternativesVisits: 11 },
   'ai-customer-success-agents': { price: '$199', visits: 154, comparisonVisits: 32, alternativesVisits: 10 },
-  // Capsule agreed by email on 2026-12-02. When Stripe shows the payment, set
-  // sponsor: 'Capsule' and remove `reserved`. $199 is the list price; Capsule's
-  // introductory price is $129 for 6 months.
-  'ai-video-agents': { reserved: true, price: '$199', visits: 102, comparisonVisits: 19, alternativesVisits: 0 },
+  // Capsule paid on 2026-12-07 (Stripe). $199 is the list price; Capsule's
+  // introductory price is $129 for 6 months (ends ~2027-06, tell Brian first).
+  'ai-video-agents': { sponsor: 'Capsule', price: '$199', visits: 102, comparisonVisits: 19, alternativesVisits: 0 },
   'ai-voice-agents': { price: '$199', visits: 95, comparisonVisits: 19, alternativesVisits: 0 },
 }
 
