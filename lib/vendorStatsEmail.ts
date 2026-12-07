@@ -95,6 +95,7 @@ export interface Claim {
   stats_token: string | null
   stats_frequency: string | null
   stats_last_sent_at: string | null
+  created_at: string | null
 }
 
 export interface Listing {
@@ -154,7 +155,7 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
 
   let claimQuery = svc
     .from('agent_claims')
-    .select('id, agent_id, agent_slug, claimant_email, claimant_name, stats_token, stats_frequency, stats_last_sent_at')
+    .select('id, agent_id, agent_slug, claimant_email, claimant_name, stats_token, stats_frequency, stats_last_sent_at, created_at')
     .eq('status', 'approved')
     .order('created_at', { ascending: true })
     .limit(2000)
@@ -178,6 +179,18 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
   const yesterday = torontoDay(new Date(now - DAY))
   const stale = through !== yesterday
 
+  // When each listing went live, as near as the data allows: the later of the
+  // day its row was created and the day its first claim was created. A
+  // submission can wait in the queue for weeks, and approving it is what
+  // creates the claim, so the row's own date alone would be too early. For an
+  // old listing claimed late this waits longer than it has to, never less.
+  const liveSince = new Map<string, number>()
+  for (const c of claims) {
+    const t = c.created_at ? Date.parse(c.created_at) : 0
+    const had = liveSince.get(c.agent_id)
+    if (t && (had === undefined || t < had)) liveSince.set(c.agent_id, t)
+  }
+
   const due: Due[] = []
   for (const claim of claims) {
     const listing = listings.get(claim.agent_id)
@@ -193,6 +206,13 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
     const kind: EmailKind = paying && freq === 'weekly' ? 'weekly' : 'monthly'
     const numbers = (kind === 'weekly' ? week : month).get(listing.slug)
     if (!numbers) { skip('no numbers'); continue }
+    // No report until the listing has been live for the whole period it covers
+    // (Heather 2026-12-06): "in the last four weeks" must be four weeks of
+    // being listed, not four days.
+    const days = kind === 'weekly' ? WEEKLY_DAYS : MONTHLY_DAYS
+    const periodStart = Date.parse(numbers.through + 'T00:00:00-05:00') - (days - 1) * DAY
+    const live = Math.max(listing.created_at ? Date.parse(listing.created_at) : 0, liveSince.get(claim.agent_id) ?? 0)
+    if (!live || live > periodStart) { skip('not live for the whole period yet'); continue }
     // The admin test and plan for one listing ignore the calendar.
     if (!onlySlug) {
       if (kind === 'weekly') {
