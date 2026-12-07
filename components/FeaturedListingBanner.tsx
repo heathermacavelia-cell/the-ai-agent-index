@@ -31,7 +31,9 @@ interface FeaturedListingBannerProps {
   // Whether the banner carries the "Sponsored" label. Affiliate banners and
   // agency banners do (the default). A banner a vendor bought for its OWN
   // listing, with no affiliate link, is a listing upgrade and passes false
-  // (Heather 2026-12-06). "Editorial score is independent." shows either way.
+  // (Heather 2026-12-06). The line "Editorial score is independent." and the
+  // divider go with the label: the page header above the banner already says
+  // the listing is independently reviewed.
   sponsoredLabel?: boolean
 }
 
@@ -348,11 +350,11 @@ export default function FeaturedListingBanner({
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={logoUrl} alt={agentName + ' logo'} className="premium-logo-img" />
-                  <div className="premium-logo-divider" />
+                  {sponsoredLabel && <div className="premium-logo-divider" />}
                 </>
               )}
               {sponsoredLabel && <span className="premium-badge">Sponsored</span>}
-              <span className="premium-disclaimer">Editorial score is independent.</span>
+              {sponsoredLabel && <span className="premium-disclaimer">Editorial score is independent.</span>}
             </div>
 
             <h2 className="premium-hook">{featuredHook}</h2>
