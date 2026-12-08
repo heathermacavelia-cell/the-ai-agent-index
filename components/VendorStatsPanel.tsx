@@ -17,6 +17,9 @@ interface Full {
   page_count: number
   clicks: { label: string; n: number }[]
   referrers: { domain: string; n: number }[]
+  arrived?: { label: string; n: number }[]
+  click_pages?: { label: string; n: number }[]
+  internal_since?: string
   daily: { d: string; human: number; ai: number }[]
   find: { count: number; queries: string[] }
   mcp: { lookups: number; searches: number; queries: string[] }
@@ -293,12 +296,24 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
           <h3 className="vsp-sec-h">Clicks to your site</h3>
           <p className="vsp-sec-p">By the placement that was clicked.</p>
           {d.clicks.length === 0 ? <p className="vsp-empty">No clicks counted in this period.</p> : <Rows rows={d.clicks.map((c) => ({ name: c.label, n: c.n }))} />}
+          {(d.click_pages ?? []).length > 0 && (
+            <div style={{ marginTop: 14 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: '#374151', marginBottom: 4 }}>Clicks from other pages, by page{d.internal_since ? ' (counted since ' + day(d.internal_since) + ')' : ''}</div>
+              <Rows rows={(d.click_pages ?? []).map((c) => ({ name: c.label, n: c.n }))} />
+            </div>
+          )}
         </div>
         <div>
-          <h3 className="vsp-sec-h">How people arrived</h3>
+          <h3 className="vsp-sec-h">How people arrived from other sites</h3>
           <p className="vsp-sec-p">Only where the visitor's browser told us. Most visits carry no source.</p>
           {d.referrers.length === 0 ? <p className="vsp-empty">No named sources in this period.</p> : <Rows rows={d.referrers.map((r) => ({ name: r.domain, n: r.n }))} />}
         </div>
+      </div>
+
+      <div className="vsp-sec">
+        <h3 className="vsp-sec-h">Which of our pages sent readers to your listing</h3>
+        <p className="vsp-sec-p">Views of your listing that came from another page on The AI Agent Index, such as a guide, a category page or our matcher.{d.internal_since ? ' Counted since ' + day(d.internal_since) + '.' : ''}</p>
+        {(d.arrived ?? []).length === 0 ? <p className="vsp-empty">None counted yet in this period.</p> : <Rows rows={(d.arrived ?? []).map((a) => ({ name: a.label, n: a.n }))} />}
       </div>
 
       <div className="vsp-sec vsp-two">

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase'
 import { money, currencyPrefix, isOneTime, subscriptionUnit } from '@/lib/price'
 import Link from 'next/link'
+import { placementUrl } from '@/lib/sponsorLink'
 
 export default async function CategorySponsor({ categorySlug }: { categorySlug: string }) {
   const supabase = createClient()
@@ -214,7 +215,7 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
           <div className="cs-action">
             <span className="cs-price">{pricingLabel}</span>
             <a
-              href={sponsor.cta_url as string}
+              href={placementUrl(sponsor.cta_url, 'category')}
               target="_blank"
               rel="sponsored noopener noreferrer"
               className="cs-cta"

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase'
 import AgentLogo from '@/components/AgentLogo'
+import { placementUrl } from '@/lib/sponsorLink'
 
 // Same-company test for the sponsor strip. Ruled 2026-09-21c: a sponsor is
 // never advertised on a listing from its own parent company (Instantly's
@@ -134,7 +135,7 @@ export default async function AgentListingBanner({ categorySlug, currentAgentSlu
         }
       `}</style>
       <a
-        href={sponsor.cta_url as string}
+        href={placementUrl(sponsor.cta_url, currentAgentSlug)}
         target="_blank"
         rel="sponsored noopener noreferrer"
         className="alb-link"

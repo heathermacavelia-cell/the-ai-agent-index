@@ -22,6 +22,8 @@ export const STATS_EPOCH = '2026-12-06T17:38:00Z'
 export const HUMAN_HISTORY_FROM = '2026-09-26T00:00:00Z'
 export const AI_EPOCH = '2026-11-09T00:00:00Z'
 export const STATS_WINDOWS = [7, 28, 90]
+// The day we began recording which of our own pages a reader came from.
+export const INTERNAL_SOURCE_FROM = '2026-12-08'
 
 export type AiKind = 'live' | 'search' | 'training'
 
@@ -94,6 +96,10 @@ interface RawStats {
   page_count: number
   clicks: { src: string; n: number }[]
   referrers: { domain: string; n: number }[]
+  // Our own pages that readers came from (listing views) or clicked out on.
+  // Recorded from INTERNAL_SOURCE_FROM; absent until the SQL of 2026-12-08 has run.
+  arrived?: { path: string; n: number }[]
+  click_pages?: { src: string; path: string; n: number }[]
   daily: { d: string; human: number; ai: number }[]
   find: { count: number; queries: { q: string; at: string }[] }
   mcp: { lookups: number; searches: number; queries: { q: string | null; filters: Record<string, unknown> | null; at: string }[] }
@@ -137,6 +143,15 @@ function otherSlugs(path: string, slug: string): string[] {
   const parts = (path.split('/').pop() ?? '').split('-vs-').filter((p) => p !== '')
   if (!parts.includes(slug)) return []
   return parts.filter((p) => p !== slug)
+}
+
+// The listing slugs a page path names: /agents/x, /compare/a-vs-b, /alternatives/x-alternatives.
+function pathSlugs(path: string): string[] {
+  const seg = path.split('/').filter((x) => x !== '')
+  if (seg[0] === 'agents' && seg[1]) return [seg[1]]
+  if (seg[0] === 'compare' && seg[1]) return seg[1].split('-vs-').filter((s) => s !== '')
+  if (seg[0] === 'alternatives' && seg[1]) return [seg[1].replace(/-alternatives$/, '')]
+  return []
 }
 
 export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: boolean) {
@@ -185,8 +200,15 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
     }
   }
 
-  // Name the rivals on each comparison page (the path only carries their slugs).
-  const others = Array.from(new Set(raw.pages.flatMap((p) => otherSlugs(p.path, agent.slug))))
+  // Name the rivals on each comparison page (the path only carries their slugs),
+  // and every listing named by a page a reader came from or clicked out on.
+  const arrived = raw.arrived ?? []
+  const clickPages = (raw.click_pages ?? []).filter((c) => c.path !== '/agents/' + agent.slug)
+  const sourcePaths = [...arrived.map((a) => a.path), ...clickPages.map((c) => c.path)]
+  const others = Array.from(new Set([
+    ...raw.pages.flatMap((p) => otherSlugs(p.path, agent.slug)),
+    ...sourcePaths.flatMap(pathSlugs),
+  ]))
   const names = new Map<string, string>()
   if (others.length > 0) {
     const { data: rows } = await svc.from('agents').select('slug, name').in('slug', others)
@@ -196,6 +218,33 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
     const rivals = otherSlugs(path, agent.slug)
     if (rivals.length > 0) return agent.name + ' vs ' + rivals.map((r) => names.get(r) ?? r).join(' vs ')
     return path.startsWith('/alternatives/') ? 'Alternatives to ' + agent.name : (path.split('/').pop() ?? path)
+  }
+
+  // Titles for the guides and category pages readers came from.
+  const guideTitles = new Map<string, string>()
+  const categoryNames = new Map<string, string>()
+  if (sourcePaths.length > 0) {
+    const guideSlugs = sourcePaths.filter((p) => p.startsWith('/resources/guides/')).map((p) => p.split('/')[3])
+    if (guideSlugs.length > 0) {
+      const { data: rows } = await svc.from('guides').select('slug, title').in('slug', guideSlugs)
+      for (const r of (rows ?? []) as { slug: string; title: string }[]) guideTitles.set(r.slug, r.title)
+    }
+    const { data: cats } = await svc.from('categories').select('slug, display_name')
+    for (const r of (cats ?? []) as { slug: string; display_name: string }[]) categoryNames.set(r.slug, r.display_name)
+  }
+  // A plain-English name for one of our own pages.
+  const sourceLabel = (path: string): string => {
+    const seg = path.split('/').filter((x) => x !== '')
+    if (seg.length === 0) return 'Homepage'
+    if (seg[0] === 'find') return 'Find an Agent (our matcher)'
+    if (seg[0] === 'resources' && seg[1] === 'guides') return seg[2] ? 'Guide: ' + (guideTitles.get(seg[2]) ?? seg[2]) : 'Guides index'
+    if (seg[0] === 'compare' && seg[1]) return 'Comparison: ' + seg[1].split('-vs-').map((s) => names.get(s) ?? s).join(' vs ')
+    if (seg[0] === 'alternatives' && seg[1]) { const s = seg[1].replace(/-alternatives$/, ''); return 'Alternatives to ' + (names.get(s) ?? s) }
+    if (seg[0] === 'agents' && seg[1]) return (names.get(seg[1]) ?? seg[1]) + ' listing'
+    if (seg[0] === 'agents') return 'All agents page'
+    if (seg[0] === 'stacks') return 'Stacks'
+    if (categoryNames.has(seg[0])) return 'Category page: ' + categoryNames.get(seg[0])
+    return path
   }
 
   // Copilot citations are an extra: if they cannot be read, the rest of the
@@ -245,6 +294,9 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
     page_count: Number(raw.page_count),
     clicks: raw.clicks.map((c) => ({ label: CLICK_LABELS[c.src] ?? c.src, n: Number(c.n) })),
     referrers: raw.referrers.map((r) => ({ domain: r.domain, n: Number(r.n) })),
+    arrived: arrived.map((a) => ({ label: sourceLabel(a.path), n: Number(a.n) })),
+    click_pages: clickPages.map((c) => ({ label: (CLICK_LABELS[c.src] ?? c.src) + ', on the ' + sourceLabel(c.path).replace(/^Category page: (.*)$/, '$1 category page'), n: Number(c.n) })),
+    internal_since: INTERNAL_SOURCE_FROM,
     daily: raw.daily.map((d) => ({ d: d.d, human: Number(d.human), ai: Number(d.ai) })),
     find: {
       count: Number(raw.find.count),

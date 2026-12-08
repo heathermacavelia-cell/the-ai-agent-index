@@ -18,7 +18,9 @@ export default function OutboundClickTracker() {
       if (!slug) return
       const from = link.getAttribute('data-out-from') || 'listing'
       if (isInternalVisit()) return // our own clicks and preview builds are not counted
-      const body = JSON.stringify({ slug, from })
+      // page = the page the click happened on (path only), so a sponsor can be
+      // shown which listing its banner was clicked on.
+      const body = JSON.stringify({ slug, from, page: window.location.pathname })
       try {
         if (navigator.sendBeacon) {
           navigator.sendBeacon('/api/out', new Blob([body], { type: 'application/json' }))
