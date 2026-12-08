@@ -82,7 +82,7 @@ export const metadata: Metadata = {
 
 // Prices are not shown here: the cards carry live pricing.
 const comparisonRows = [
-  { slug: 'capsule', start: 'Free plan for your first video', ai: 'Monthly credits with top-ups, and a typical video uses about 100 credits' },
+  { slug: 'capsule', start: 'Free plan for your first video, no card', ai: 'Monthly credits with top-ups, and a typical video uses about 100 credits' },
   { slug: 'heygen', start: 'Free plan with up to 3 videos a month, no card', ai: 'Monthly credits across features. Unused credits roll over one month on monthly billing and build up until renewal on yearly billing' },
   { slug: 'luma-agents', start: 'Paid plans, no free plan listed', ai: 'Monthly credits, and cost rises with resolution and length' },
   { slug: 'invideo', start: 'Paid plans, no free plan listed', ai: 'Monthly credits per seat, and unused credits do not roll over' },
