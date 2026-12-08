@@ -12,10 +12,10 @@ import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
 // GUIDE_SLUGS lists every agent the prose names. A name that is renamed in the database
 // updates here automatically. A slug that does not exist renders its raw template, loudly.
-const GUIDE_SLUGS = ['adroll', 'attentive-ai', 'canva-ai', 'copy-ai', 'crush', 'feedhive', 'hootsuite', 'jasper', 'klaviyo-ai', 'perplexity-ai', 'persado', 'semrush-ai', 'smartly-io', 'sprout-social', 'superscale', 'surfer-seo']
+const GUIDE_SLUGS = ['adroll', 'attentive-ai', 'canva-ai', 'capsule', 'copy-ai', 'crush', 'feedhive', 'heygen', 'hootsuite', 'jasper', 'klaviyo-ai', 'perplexity-ai', 'persado', 'predis-ai', 'semrush-ai', 'smartly-io', 'sprout-social', 'superscale', 'surfer-seo']
 
 // The agents this guide lists, in this order, under the guide's marketing functions.
-// Chosen by hand (Heather, 2026-10-29) - never by tag. Order is editorial, not a ranking.
+// Chosen by hand (Heather, 2026-10-29; predis-ai and the Video group added 2026-12-08) - never by tag. Order is editorial, not a ranking.
 const GUIDE_GROUPS: GuideGroup[] = [
   {
     heading: 'Content',
@@ -40,7 +40,12 @@ const GUIDE_GROUPS: GuideGroup[] = [
   {
     heading: 'Social',
     intro: 'Platforms that plan, schedule and publish social posts, with AI help for drafting and analysis.',
-    slugs: ['hootsuite', 'sprout-social', 'feedhive'],
+    slugs: ['hootsuite', 'sprout-social', 'feedhive', 'predis-ai'],
+  },
+  {
+    heading: 'Video',
+    intro: 'Agents that make marketing video with AI presenters, voiceover and your brand applied. Our guide to AI video agents for marketing compares more of them.',
+    slugs: ['capsule', 'heygen'],
   },
   {
     heading: 'Email and SMS',
@@ -67,11 +72,11 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'AI Marketing Agents: Content, SEO, Ads, Social (2026)',
-  description: 'Jasper for content, Surfer for SEO and AI search, Persado for regulated messaging, FeedHive for social. Chosen by marketing workflow.',
+  description: 'Jasper for content, Surfer for SEO and AI search, Persado for regulated messaging, FeedHive for social, Capsule and HeyGen for video. Picked by workflow.',
   openGraph: {
     images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],
     title: 'AI Marketing Agents: Content, SEO, Ads, Social (2026)',
-    description: 'Jasper for content, Surfer for SEO and AI search, Persado for regulated messaging, FeedHive for social. Chosen by marketing workflow.',
+    description: 'Jasper for content, Surfer for SEO and AI search, Persado for regulated messaging, FeedHive for social, Capsule and HeyGen for video. Picked by workflow.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-marketing-teams',
     type: 'article',
     siteName: 'The AI Agent Index',
@@ -80,7 +85,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     images: ['https://theaiagentindex.com/og-image-2026-11.png'],
     title: 'AI Marketing Agents: Content, SEO, Ads, Social (2026)',
-    description: 'Jasper for content, Surfer for SEO and AI search, Persado for regulated messaging, FeedHive for social. Chosen by marketing workflow.',
+    description: 'Jasper for content, Surfer for SEO and AI search, Persado for regulated messaging, FeedHive for social, Capsule and HeyGen for video. Picked by workflow.',
   },
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-marketing-teams',
@@ -102,7 +107,7 @@ The quality gap between AI-generated and human-generated content has narrowed, b
 AI SEO agents accelerate the workflow at the research and brief stages, which is where the most time is spent before a word is written. A tool that can analyze the top-ranking pages for a target keyword, identify structural patterns and content gaps, and generate a detailed brief in minutes rather than hours compresses the time from keyword opportunity to published content significantly. The output quality of the brief directly affects the quality of the content produced from it, and that is where the ROI from AI SEO tools compounds over time.
 
 AI search adds a second job: tracking whether answer engines such as ChatGPT, Gemini and Perplexity mention your brand, and for which prompts. Classic SEO work and this tracking are often sold separately, so decide which you need first.`,
-    inGuide: 'In this guide: {{surfer-seo.name}} for content scoring and tracking brand mentions in ChatGPT, Gemini, Perplexity and Google AI answers, {{semrush-ai.name}}, the AI layer of Adobe\'s Semrush platform, for AI visibility tracking across ChatGPT, Gemini and Perplexity, and {{perplexity-ai.name}} for research on the live web with every claim cited inline (its terms limit every plan, including Free, to personal, non-commercial use, so business use belongs on Enterprise). Check the plan before you buy: the entry Discovery plan on {{surfer-seo.name}} has no AI visibility tracking, which starts on AI Search Analytics or Standard, its plan list shows no integrations or MCP server, and the price on the {{semrush-ai.name}} card covers SEO Classic, with AI Visibility a separate per-domain subscription.',
+    inGuide: 'In this guide: {{surfer-seo.name}} for content scoring and tracking brand mentions in ChatGPT, Gemini, Perplexity and Google AI answers, {{semrush-ai.name}}, the AI layer of Adobe\'s Semrush platform, for AI visibility tracking across ChatGPT, Google AI, Gemini and Perplexity, and {{perplexity-ai.name}} for research on the live web with answers backed by cited sources (its current terms limit every plan, including Free, to personal, non-commercial use, so business use belongs on Enterprise for now, and new terms taking effect on January 1, 2027 cover use on behalf of a company). Check the plan before you buy: the entry Discovery plan on {{surfer-seo.name}} has no AI visibility tracking, which starts on AI Search Analytics or Standard, its plan list shows no integrations or MCP server, and the price on the {{semrush-ai.name}} card is its SEO plan, which leaves out AI search tracking: AI Visibility is sold separately per domain or in the bundled SEO + AI Search plans.',
   },
   {
     title: 'Paid media and ad creative',
@@ -116,21 +121,28 @@ The shift to AI-managed paid media is not a new phenomenon: algorithmic bid mana
     description: `Consistent social media presence requires publishing at a volume and frequency that is genuinely difficult to sustain manually alongside other marketing responsibilities. The content planning, scheduling, format adaptation, and analytics review that social media demands consumes significant marketing team time for what is often not the highest-leverage activity available. AI scheduling and content agents take over the operational layer so marketers can focus on the creative and strategic decisions that AI cannot make reliably.
 
 Publishing is only part of the job. Replies, mentions and messages arrive across every network, and keeping up with them, along with what people are saying about the brand, takes real time on top of posting. Social platforms with AI help draft replies and posts, suggest what to publish again, and summarize performance, while human marketers set the strategy, create the content, and review the outcomes.`,
-    inGuide: 'In this guide: {{hootsuite.name}} for publishing, a shared inbox, social listening and advocacy, {{sprout-social.name}} for publishing, an engagement inbox and reporting with its Trellis AI agent on every plan (Listening and Premium Analytics are paid add-ons from Standard up), and {{feedhive.name}} for AI-assisted scheduling across 10 networks with performance prediction and post recycling.',
+    inGuide: 'In this guide: {{hootsuite.name}} for publishing, a shared inbox, social listening and advocacy, {{sprout-social.name}} for publishing, an engagement inbox and reporting with its Trellis AI agent on every plan (Listening and Premium Analytics are paid add-ons from Standard up), {{feedhive.name}} for AI-assisted scheduling across 10 networks, with a writing score that flags weak posts before they go out and post recycling, and {{predis-ai.name}} for image ads, carousels and videos sized for each platform and matched to your brand kit, with scheduling and autopost from a calendar.',
   },
   {
     title: 'Design and visual content',
     description: `Marketing teams need a steady supply of visual assets: social graphics, ad variations, presentations, landing page images and resized versions of each for every channel. Much of that work is adapting an existing design rather than creating a new one, which is where AI design tools save the most time.
 
 AI design agents generate first drafts from a prompt, resize and reformat designs for different channels, apply brand kits so colors, fonts and logos stay consistent, and edit images without specialist software. The review step still matters: a designer or brand owner should approve anything that carries the brand.`,
-    inGuide: 'In this guide: {{canva-ai.name}} for visual design with Magic Studio, Canva AI 2.0 and a first-party MCP server, with a free tier for getting started.',
+    inGuide: 'In this guide: {{canva-ai.name}} for visual design with Cora, its new AI assistant, and a first-party MCP server, with a free tier for getting started.',
+  },
+  {
+    title: 'Video',
+    description: `Video now runs through most marketing channels: product explainers, social clips, ads, sales follow-ups and onboarding. Making it the traditional way takes scripting, filming, editing and voiceover, which is why many teams publish far less video than their channels could use.
+
+AI video agents take material you already have, or a short prompt, and return a draft video, often with an AI presenter or voiceover and with your brand applied. Review still matters: check facts, claims and any AI likeness before anything is published, and read the disclosure rules for AI-generated people that apply where you advertise.`,
+    inGuide: 'In this guide: {{capsule.name}} for on-brand video made from material you already have, such as a sales call, a slide deck or a blog post, with your first video free and API and MCP access from its Pro plan, and {{heygen.name}} for AI avatar video, with its Video Agent and lip-sync translation, free for up to 3 videos a month. Our guide to AI video agents for marketing compares more of them, with credits, limits and disclosure rules.',
   },
   {
     title: 'Email and SMS marketing',
     description: `Email and SMS are owned channels, which makes them some of the most measurable in marketing: every send can be tied to clicks and revenue. They also involve a lot of repetitive work, from building segments and writing campaign variants to setting up automated journeys for sign-ups, abandoned carts and win-backs.
 
 AI agents in this area draft campaign copy, build and refine audiences, set up automated flows and predict which customers are likely to buy or lapse. Because these messages go straight to customers' inboxes and phones, check consent, frequency and compliance settings before letting any agent send on its own. In the US, FCC rules require prior express written consent for telemarketing by autodialer or AI voice, so confirm how they apply to your texts and calls.`,
-    inGuide: 'In this guide: {{klaviyo-ai.name}} for ecommerce marketing with its Composer campaign agent, a Customer Agent (a paid add-on with a small free allowance) and predictive analytics built on store order history, and {{attentive-ai.name}} for SMS, email, RCS and push marketing with agentic AI for copy, sign-up, audiences and journeys, plus an MCP server for Claude and ChatGPT.',
+    inGuide: 'In this guide: {{klaviyo-ai.name}} for ecommerce marketing with its Composer campaign agent, a Customer Agent (a paid add-on with a small free allowance) and predictive analytics with order-based customer analysis, and {{attentive-ai.name}} for SMS, email, RCS and push marketing with agentic AI for copy, sign-up, audiences and journeys, plus an MCP server for Claude and ChatGPT.',
   },
 ]
 
@@ -157,7 +169,7 @@ const evaluationCriteria = [
   },
   {
     title: 'Data training and customer data',
-    detail: 'Marketing tools can hold customer lists, unreleased campaigns and brand assets, so check how each vendor uses them. Policies differ by vendor and plan, and each listing shows its data training status. {{jasper.name}}\'s terms, for example, allow your input and output to be used to develop its models unless you opt out by emailing its legal team. Get the answer for your plan in writing before you connect customer data.',
+    detail: 'Marketing tools can hold customer lists, unreleased campaigns and brand assets, so check how each vendor uses them. Policies differ by vendor and plan, and each listing shows its data training status. {{jasper.name}}\'s terms for its Creator and Pro plans, for example, let it use your content to improve AI models, with a right to object only for users in the EU and UK, while its Business plan agreement rules out training on customer content. Get the answer for your plan in writing before you connect customer data.',
   },
 ]
 
@@ -183,7 +195,7 @@ const mistakes = [
 const faqItems = [
   {
     q: 'What are the best AI agents for marketing teams in 2026?',
-    a: 'The marketing agents in this guide are chosen by function. For content, {{jasper.name}} generates on-brand content with brand voice controls, and {{copy-ai.name}} ties content to wider go-to-market workflows. For SEO and AI search, {{surfer-seo.name}} scores content and tracks AI visibility, and {{perplexity-ai.name}} gives cited research from the live web, with business use on Enterprise. For regulated messaging, {{persado.name}} scores and rewrites content against a brand\'s own rules before launch. For ads, {{superscale.name}} researches competitor ads and makes static ads inside Claude, ChatGPT or Grok Bot. For running and optimizing ad campaigns, {{smartly-io.name}}, {{adroll.name}} and {{crush.name}} handle execution, bidding and budget. For social, {{hootsuite.name}}, {{sprout-social.name}} and {{feedhive.name}} handle scheduling, publishing and engagement. For design, {{canva-ai.name}} produces visual content, and for email and SMS, {{klaviyo-ai.name}} and {{attentive-ai.name}} run campaigns and automated journeys. {{semrush-ai.name}} also tracks AI visibility alongside SEO. The right starting point is the marketing function with the largest gap between what needs to happen and what your team can currently deliver.',
+    a: 'The marketing agents in this guide are chosen by function. For content, {{jasper.name}} generates on-brand content with brand voice controls, and {{copy-ai.name}} ties content to wider go-to-market workflows. For SEO and AI search, {{surfer-seo.name}} scores content and tracks AI visibility, and {{perplexity-ai.name}} gives cited research from the live web, with business use on Enterprise until its new terms take effect on January 1, 2027. For regulated messaging, {{persado.name}} scores and rewrites content against a brand\'s own rules before launch. For ads, {{superscale.name}} researches competitor ads and makes static ads inside Claude, ChatGPT or Grok Bot. For running and optimizing ad campaigns, {{smartly-io.name}}, {{adroll.name}} and {{crush.name}} handle execution, bidding and budget. For social, {{hootsuite.name}}, {{sprout-social.name}} and {{feedhive.name}} handle scheduling, publishing and engagement, and {{predis-ai.name}} makes ad and post creative from your brand kit. For video, {{capsule.name}} and {{heygen.name}} make marketing video with AI. For design, {{canva-ai.name}} produces visual content, and for email and SMS, {{klaviyo-ai.name}} and {{attentive-ai.name}} run campaigns and automated journeys. {{semrush-ai.name}} also tracks AI visibility alongside SEO. The right starting point is the marketing function with the largest gap between what needs to happen and what your team can currently deliver.',
   },
   {
     q: 'How do AI agents help marketing teams specifically?',
@@ -221,7 +233,7 @@ export default async function BestAIAgentsForMarketingTeamsPage() {
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
     headline: 'Best AI Agents for Marketing Teams (2026)',
-    description: 'Jasper for content, Surfer for SEO and AI search, Persado for regulated messaging, FeedHive for social. Chosen by marketing workflow.',
+    description: 'Jasper for content, Surfer for SEO and AI search, Persado for regulated messaging, FeedHive for social, Capsule and HeyGen for video. Picked by workflow.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-marketing-teams',
     ...(published ? { datePublished: published } : {}),
     ...(audited ? { dateModified: audited } : {}),
@@ -288,7 +300,7 @@ export default async function BestAIAgentsForMarketingTeamsPage() {
       </p>
 
       <p style={{ fontSize: '1.0625rem', color: '#374151', lineHeight: 1.75, marginBottom: '1.25rem' }}>
-        Most of the tools in this guide are built for specific marketing workflows rather than being general-purpose AI assistants applied to marketing tasks: <A s="jasper" r={refs} />, <A s="copy-ai" r={refs} /> and <A s="persado" r={refs} /> for content, <A s="surfer-seo" r={refs} /> for SEO and AI visibility, <A s="superscale" r={refs} /> for ads, and <A s="hootsuite" r={refs} /> and <A s="feedhive" r={refs} /> for social. <A s="perplexity-ai" r={refs} /> is the exception, a general answer engine included for research.
+        Most of the tools in this guide are built for specific marketing workflows rather than being general-purpose AI assistants applied to marketing tasks: <A s="jasper" r={refs} />, <A s="copy-ai" r={refs} /> and <A s="persado" r={refs} /> for content, <A s="surfer-seo" r={refs} /> for SEO and AI visibility, <A s="superscale" r={refs} /> for ads, <A s="hootsuite" r={refs} /> and <A s="feedhive" r={refs} /> for social, and <A s="capsule" r={refs} /> and <A s="heygen" r={refs} /> for video. <A s="perplexity-ai" r={refs} /> is the exception, a general answer engine included for research.
       </p>
 
       <p style={{ fontSize: '1.0625rem', color: '#374151', lineHeight: 1.75, marginBottom: '1.25rem' }}>
@@ -296,7 +308,7 @@ export default async function BestAIAgentsForMarketingTeamsPage() {
       </p>
 
       <p style={{ fontSize: '1.0625rem', color: '#374151', lineHeight: 1.75, marginBottom: '2rem' }}>
-        This guide covers {listed.length} AI agents across content, design, SEO and AI visibility, ads, social, email and SMS, and research. The sections below go deeper on content creation, SEO and research, paid media, social media, design, and email and SMS.
+        This guide covers {listed.length} AI agents across content, design, SEO and AI visibility, ads, social, video, email and SMS, and research. The sections below go deeper on content creation, SEO and research, paid media, social media, design, video, and email and SMS.
       </p>
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '3rem' }}>
@@ -345,13 +357,15 @@ export default async function BestAIAgentsForMarketingTeamsPage() {
           {[
             { condition: 'your primary need is content generation: blog posts, ads, email copy', recommendation: <><A s="jasper" r={refs} /> or <A s="copy-ai" r={refs} /></> },
             { condition: 'you need to improve search rankings and visibility in AI search', recommendation: <><A s="surfer-seo" r={refs} /> or <A s="semrush-ai" r={refs} /></> },
-            { condition: 'you need real-time research and competitive intelligence', recommendation: <><A s="perplexity-ai" r={refs} /> on Enterprise</> },
+            { condition: 'you need real-time research and competitive intelligence', recommendation: <><A s="perplexity-ai" r={refs} /> (Enterprise for business use until January 1, 2027)</> },
             { condition: 'you want competitor ad research and static and video ads made inside Claude, ChatGPT or Grok Bot', recommendation: <A s="superscale" r={refs} /> },
             { condition: 'you market regulated financial products and need content checked against your rules before launch', recommendation: <A s="persado" r={refs} /> },
             { condition: 'you need consistent social media management without dedicated resource', recommendation: <A s="feedhive" r={refs} /> },
             { condition: 'you run social across a larger team', recommendation: <><A s="hootsuite" r={refs} /> or <A s="sprout-social" r={refs} /></> },
             { condition: 'you want campaigns launched and bids and budgets optimized across ad platforms', recommendation: <><A s="smartly-io" r={refs} /> for enterprise teams, <A s="adroll" r={refs} /> for retargeting or <A s="crush" r={refs} /> for Meta ads</> },
             { condition: 'you need on-brand visual content and resized designs for every channel', recommendation: <A s="canva-ai" r={refs} /> },
+            { condition: 'you want social posts and ad creative made from your brand kit and posted for you', recommendation: <A s="predis-ai" r={refs} /> },
+            { condition: 'you need marketing video without a production team', recommendation: <><A s="capsule" r={refs} /> or <A s="heygen" r={refs} />, and see our <Link href="/resources/guides/best-ai-video-marketing-agents" style={AGENT_LINK_STYLE}>guide to AI video agents</Link></> },
             { condition: 'you run email and SMS campaigns and automated customer journeys', recommendation: <><A s="klaviyo-ai" r={refs} /> or <A s="attentive-ai" r={refs} /></> },
           ].map((row, i) => (
             <div key={i} style={{ display: 'flex', gap: '1rem', padding: '0.875rem 1rem', backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.5rem', alignItems: 'flex-start', flexWrap: 'wrap' as const }}>
