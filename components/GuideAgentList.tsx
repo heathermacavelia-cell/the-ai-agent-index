@@ -7,10 +7,11 @@ import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
  * The agent cards on a guide, grouped under the guide's own headings, in the order the
  * guide picked. Same card design guides used before, without the #1-#3 badges: the order
  * is editorial, not a score (Heather, 2026-10-29). A group with no active agents is not shown.
+ * No Featured label on guide cards (Heather, 2026-12-08): a card is an editorial pick, nobody
+ * pays for a place on a guide, and the card links to the listing, which carries any disclosure.
  */
 export default async function GuideAgentList({ groups }: { groups: GuideGroup[] }) {
   const resolved = await getGuideGroups(groups)
-  const anyFeatured = resolved.some((g) => g.agents.some((a) => a.is_featured))
   return (
     <div style={{ marginBottom: '3rem' }}>
       {resolved.filter((g) => g.agents.length > 0).map((g) => (
@@ -24,7 +25,7 @@ export default async function GuideAgentList({ groups }: { groups: GuideGroup[] 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
             {g.agents.map((agent) => (
               <Link key={agent.slug} href={'/agents/' + agent.slug}
-                style={{ backgroundColor: 'white', borderRadius: '0.875rem', border: agent.is_featured ? '1px solid #BFDBFE' : '1px solid #E5E7EB', padding: '1.25rem', textDecoration: 'none', display: 'block', position: 'relative' }}>
+                style={{ backgroundColor: 'white', borderRadius: '0.875rem', border: '1px solid #E5E7EB', padding: '1.25rem', textDecoration: 'none', display: 'block', position: 'relative' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                   <div style={{ flexShrink: 0, marginRight: '0.625rem' }}>
                     <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} size="sm" />
@@ -32,7 +33,6 @@ export default async function GuideAgentList({ groups }: { groups: GuideGroup[] 
                   <div style={{ flex: 1, minWidth: 0, paddingRight: '0.75rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' as const, marginBottom: '0.2rem' }}>
                       <span style={{ fontWeight: 600, fontSize: '0.9375rem', color: '#111827' }}>{agent.name}</span>
-                      {agent.is_featured && <span style={{ fontSize: '0.625rem', fontWeight: 700, backgroundColor: '#DBEAFE', color: '#1D4ED8', padding: '0.1rem 0.4rem', borderRadius: '9999px', textTransform: 'uppercase' as const }}>Featured</span>}
                     </div>
                     <span style={{ fontSize: '0.75rem', color: '#6B7280' }}>by {agent.developer}</span>
                   </div>
@@ -65,11 +65,6 @@ export default async function GuideAgentList({ groups }: { groups: GuideGroup[] 
           </div>
         </section>
       ))}
-      {anyFeatured && (
-        <p style={{ fontSize: '0.75rem', color: '#6B7280', lineHeight: 1.6, marginTop: '-0.75rem' }}>
-          Featured marks a paid or affiliate placement, and we may earn a commission or fee from that vendor. It never affects a rating or score.
-        </p>
-      )}
     </div>
   )
 }
