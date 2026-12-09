@@ -22,9 +22,9 @@ function Cell({ value, yes, no }: { value: boolean | string; yes: string; no: st
 
 function ActionButton({ action, style }: { action: CompareAction; style: CSSProperties }) {
   if (action.href) {
-    return <a href={action.href} style={style} {...(action.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{action.label}</a>
+    return <a href={action.href} className="tc-btn" style={style} {...(action.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{action.label}</a>
   }
-  return <button type="button" onClick={action.onClick} style={{ ...style, cursor: 'pointer', fontFamily: 'inherit' }}>{action.label}</button>
+  return <button type="button" className="tc-btn" onClick={action.onClick} style={{ ...style, cursor: 'pointer', fontFamily: 'inherit' }}>{action.label}</button>
 }
 
 export default function TierCompare({ rows, free, paid, title = 'Choose your listing', note = 'The button under each column opens its form.', badge = 'Recommended', accent = 'blue', theme = 'light' }: {
@@ -45,23 +45,26 @@ export default function TierCompare({ rows, free, paid, title = 'Choose your lis
   const paidBtn: CSSProperties = { ...btn, color: 'white', backgroundColor: c.strong }
   return (
     <div className="tier-compare" style={{ border: '1px solid ' + line, borderRadius: '0.875rem', backgroundColor: dark ? '#0F172A' : 'white', overflow: 'hidden' }}>
+      {/* Phone widths: tighter cells and full-width buttons, so nothing is cut off.
+          Scoped through .tier-compare; !important because the cells carry inline styles. */}
+      <style>{'@media (max-width: 560px){.tier-compare th,.tier-compare td{padding:0.5rem 0.375rem !important;font-size:0.75rem !important;overflow-wrap:anywhere}.tier-compare thead th:first-child,.tier-compare tbody th{width:38% !important;padding-left:0.625rem !important}.tier-compare .tc-btn{display:block !important;width:100% !important;box-sizing:border-box;padding:0.5rem 0.25rem !important;font-size:0.75rem !important}.tier-compare .tc-price{font-size:1.125rem !important}.tier-compare .tc-title{font-size:0.9375rem !important}}'}</style>
       <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed' }}>
         <thead>
           <tr>
             {/* The first header cell carries the heading, so it is never an empty box (Heather 2026-12-09). */}
             <th scope="col" style={{ ...th, width: '42%', textAlign: 'left', padding: '0.875rem 0.75rem 0.875rem 1rem' }}>
-              <span style={{ display: 'block', fontSize: '1.125rem', fontWeight: 800, color: head, letterSpacing: '-0.01em' }}>{title}</span>
+              <span className="tc-title" style={{ display: 'block', fontSize: '1.125rem', fontWeight: 800, color: head, letterSpacing: '-0.01em' }}>{title}</span>
               {note && <span style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 400, color: muted, lineHeight: 1.45, marginTop: '0.25rem' }}>{note}</span>}
             </th>
             <th scope="col" style={th}>
               <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 700, color: head }}>{free.name}</span>
-              <span style={{ display: 'block', fontSize: '1.375rem', fontWeight: 800, color: head, letterSpacing: '-0.02em' }}>{free.price}</span>
+              <span className="tc-price" style={{ display: 'block', fontSize: '1.375rem', fontWeight: 800, color: head, letterSpacing: '-0.02em' }}>{free.price}</span>
               {free.priceNote && <span style={{ display: 'block', fontSize: '0.6875rem', fontWeight: 400, color: muted }}>{free.priceNote}</span>}
             </th>
             <th scope="col" style={{ ...th, backgroundColor: paidBg, borderLeft: paidEdge, borderRight: paidEdge, borderTop: paidEdge }}>
               {badge && <span style={{ display: 'inline-block', fontSize: '0.625rem', fontWeight: 700, color: 'white', backgroundColor: c.strong, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0.15rem 0.4rem', borderRadius: '0.25rem', marginBottom: '0.25rem' }}>{badge}</span>}
               <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 700, color: head }}>{paid.name}</span>
-              <span style={{ display: 'block', fontSize: '1.375rem', fontWeight: 800, color: dark ? '#93C5FD' : c.dark, letterSpacing: '-0.02em' }}>{paid.price}</span>
+              <span className="tc-price" style={{ display: 'block', fontSize: '1.375rem', fontWeight: 800, color: dark ? '#93C5FD' : c.dark, letterSpacing: '-0.02em' }}>{paid.price}</span>
               {paid.priceNote && <span style={{ display: 'block', fontSize: '0.6875rem', fontWeight: 400, color: muted, lineHeight: 1.3 }}>{paid.priceNote}</span>}
             </th>
           </tr>

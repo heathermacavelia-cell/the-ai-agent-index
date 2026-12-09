@@ -228,8 +228,8 @@ export default function SubmitForm({ aiReadsByCategory = {} }: { aiReadsByCatego
     <div>
       <TierCompare
         rows={AGENT_COMPARE_ROWS}
-        free={{ name: 'Free listing', price: 'Free', action: { label: isFree ? 'Free listing chosen' : 'Start a free listing', onClick: () => choose('self') }, selected: isFree }}
-        paid={{ name: getTier('review').name, price: getTier('review').price, priceNote: 'once', action: { label: selectedTier === 'review' ? 'Editorial Review chosen' : 'Get the Editorial Review', onClick: () => choose('review') }, selected: selectedTier === 'review' }}
+        free={{ name: 'Free listing', price: 'Free', action: { label: isFree ? 'Free chosen' : 'Start free', onClick: () => choose('self') }, selected: isFree }}
+        paid={{ name: getTier('review').name, price: getTier('review').price, priceNote: 'once', action: { label: selectedTier === 'review' ? 'Review chosen' : 'Get the review', onClick: () => choose('review') }, selected: selectedTier === 'review' }}
       />
       <div ref={formRef} style={{ scrollMarginTop: '5rem' }} />
       {selectedTier && (

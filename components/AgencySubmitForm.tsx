@@ -247,7 +247,7 @@ export default function AgencySubmitForm() {
       <TierCompare
         accent="green"
         rows={AGENCY_COMPARE_ROWS}
-        free={{ name: 'Free listing', price: 'Free', action: { label: isFree ? 'Free listing chosen' : 'Start a free listing', onClick: () => choose('self') }, selected: isFree }}
+        free={{ name: 'Free listing', price: 'Free', action: { label: isFree ? 'Free chosen' : 'Start free', onClick: () => choose('self') }, selected: isFree }}
         paid={{ name: 'Verified Agency', price: VERIFIED_AGENCY_MONTHLY + '/month', priceNote: 'billed annually, ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD, action: { label: isPaid ? 'Verified chosen' : 'Get verified', onClick: () => choose('review') }, selected: isPaid }}
       />
       <div ref={formRef} style={{ scrollMarginTop: '5rem' }} />
