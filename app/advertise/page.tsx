@@ -4,7 +4,7 @@ import AdvertiseSwitch from '@/components/AdvertiseSwitch'
 import AiCrawlerStats from '@/components/AiCrawlerStats'
 import { getAiReadsSummary } from '@/lib/aiReads'
 import { readAuditNumbers, auditNumbersSentence } from '@/lib/auditNumbers'
-import { TIERS, PLACEMENTS, FEATURED_ANNUAL_PAYMENT_LINK, FEATURED_ANNUAL_PRICE, FEATURED_FOUNDING_NOTE, AGENT_TEST, CATEGORY_SPONSORS, PRICING_TERMS, TRAFFIC_SOURCE_NOTE, TRAFFIC_PERIOD, COMPARISON_SITE_VISITS, ALTERNATIVES_SITE_VISITS } from '@/lib/vendorPlans'
+import { EDITORIAL_REVIEW_PAYMENT_LINK, TIERS, PLACEMENTS, FEATURED_ANNUAL_PAYMENT_LINK, FEATURED_ANNUAL_PRICE, FEATURED_FOUNDING_NOTE, AGENT_TEST, CATEGORY_SPONSORS, PRICING_TERMS, TRAFFIC_SOURCE_NOTE, TRAFFIC_PERIOD, COMPARISON_SITE_VISITS, ALTERNATIVES_SITE_VISITS } from '@/lib/vendorPlans'
 
 export const metadata: Metadata = {
   title: 'Advertise | The AI Agent Index',
@@ -79,6 +79,47 @@ export default async function AdvertisePage() {
         </div>
         <p style={{ fontSize: '0.875rem', color: '#9CA3AF', marginTop: '1.5rem', marginBottom: 0 }}>
           Run an AI automation agency? Agency advertising is priced separately. <a href="/advertise/agencies" style={{ color: '#34D399', textDecoration: 'none', fontWeight: 600 }}>See Agency Spotlight &rarr;</a>
+        </p>
+      </section>
+
+      {/* Upgrade path for an agent already listed for free (Heather 2026-12-09, same shape as
+          the agency page). Card text is TIERS from lib/vendorPlans, the same as /submit. */}
+      <section id="editorial-review" style={{ maxWidth: '860px', margin: '0 auto', padding: '0 1.5rem 3.5rem' }}>
+        <p style={{ ...eyebrow, marginBottom: '0.75rem' }}>Already listed for free?</p>
+        <h2 style={{ ...h2, marginBottom: '0.75rem' }}>Upgrade to the Editorial Review</h2>
+        <p style={{ color: '#9CA3AF', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '1.25rem', maxWidth: '660px' }}>
+          A free listing gets a lighter check and says so. The Editorial Review is a full audit of your listing against your own site, done within {review.timeline} of payment. When Stripe asks for your agent name or listing URL, paste the address of your listing so we can match the payment.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.875rem' }}>
+          {TIERS.filter(t => t.id === 'self' || t.id === 'review').map(t => {
+            const paid = t.id === 'review'
+            return (
+              <div key={t.id} style={{ ...card, padding: '1.25rem', display: 'flex', flexDirection: 'column', borderColor: paid ? 'rgba(96,165,250,0.5)' : '#1F2937' }}>
+                <p style={{ fontWeight: 700, fontSize: '0.9375rem', margin: '0 0 0.25rem' }}>{t.name === 'Self-managed' ? 'Free listing' : t.name}</p>
+                <p style={{ margin: '0 0 0.75rem', display: 'flex', alignItems: 'baseline', gap: '0.375rem' }}>
+                  <span style={{ fontSize: '1.5rem', fontWeight: 800, color: paid ? '#60A5FA' : 'white' }}>{t.price}</span>
+                  {t.cadence && <span style={{ fontSize: '0.8125rem', color: '#9CA3AF' }}>{t.cadence}</span>}
+                </p>
+                <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', listStyle: 'none', padding: 0, margin: 0, flexGrow: 1 }}>
+                  {t.points.map(p => (
+                    <li key={p} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', color: '#D1D5DB', fontSize: '0.8125rem', lineHeight: 1.5 }}>{paid ? <Check /> : <span style={{ color: '#6B7280', flexShrink: 0 }}>&#8226;</span>}{p}</li>
+                  ))}
+                </ul>
+                {paid ? (
+                  <a href={EDITORIAL_REVIEW_PAYMENT_LINK} target="_blank" rel="noopener noreferrer" style={{ display: 'block', textAlign: 'center', marginTop: '1rem', backgroundColor: '#2563EB', color: 'white', padding: '0.75rem 1rem', borderRadius: '0.5rem', fontWeight: 700, fontSize: '0.9375rem', textDecoration: 'none' }}>
+                    Get the Editorial Review: {t.price}
+                  </a>
+                ) : (
+                  <a href="/submit" style={{ display: 'block', textAlign: 'center', marginTop: '1rem', border: '1px solid #374151', color: '#D1D5DB', padding: '0.75rem 1rem', borderRadius: '0.5rem', fontWeight: 600, fontSize: '0.9375rem', textDecoration: 'none' }}>
+                    Not listed yet? Submit your agent
+                  </a>
+                )}
+              </div>
+            )
+          })}
+        </div>
+        <p style={{ color: '#6B7280', fontSize: '0.8125rem', marginTop: '1rem', lineHeight: 1.6 }}>
+          Want it kept accurate with a re-audit every 14 days and a banner on your listing? The <a href="#placements" style={{ color: '#60A5FA', textDecoration: 'none' }}>Upgraded Listing</a> below includes the Editorial Review.
         </p>
       </section>
 
