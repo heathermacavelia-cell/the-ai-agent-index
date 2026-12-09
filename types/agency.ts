@@ -40,11 +40,15 @@ export interface Agency {
     // un-stripped - see lib/agencyTier.ts toPublicAgency (2026-09-21c leak).
     contact_email: string | null
     submission_notes: string | null
-    // 'free' | 'reviewed' (paid $39 review delivered) | 'legacy' (live before
-    // the paid tier existed, grandfathered). Ruled 2026-09-21b.
-    listing_tier: 'free' | 'reviewed' | 'legacy'
-    // What the submit form captured. Never drives the badge.
+    // See lib/agencyTier.ts for what each tier shows (rebuilt 2026-12-09).
+    listing_tier: 'basic' | 'free' | 'legacy' | 'reviewed' | 'verified'
+    // What the submit form captured ('review' = chose Verified Agency since
+    // 2026-12-09, the $39 review before). Never drives the badge.
     submitted_tier?: 'self' | 'review' | null
+    // The service the agency ranks under; the first one it picked on the form.
+    primary_service?: string | null
+    // End of the paid Verified Agency year. Set by SQL with listing_tier 'verified'.
+    verified_until?: string | null
     created_at: string
     updated_at: string
     last_verified_at: string | null

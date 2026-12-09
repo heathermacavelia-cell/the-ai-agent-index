@@ -71,7 +71,7 @@ export default async function AgencySpotlight({ categorySlug, agentSlugs = [] }:
   const slugs = Array.from(new Set(spots.map(s => s.agency_slug as string)))
   const { data: rows } = await supabase
     .from('agencies')
-    .select('name, slug, website_url, favicon_domain, logo_url, listing_tier, headquarters, short_description, tool_specializations')
+    .select('name, slug, website_url, favicon_domain, logo_url, listing_tier, verified_until, headquarters, short_description, tool_specializations')
     .in('slug', slugs)
     .eq('is_active', true)
   if (!rows || rows.length === 0) return null

@@ -3,7 +3,7 @@ import { useState, useMemo } from 'react'
 import type { Agency } from '@/types/agency'
 import AgentLogo from '@/components/AgentLogo'
 import Link from 'next/link'
-import { isIndependentlyReviewed, paidAgencyLogo } from '@/lib/agencyTier'
+import { hasAgencyBadge, badgeName, paidAgencyLogo, tierRank, isThinListing, primaryService } from '@/lib/agencyTier'
 import { normalizeTools, toolLabel } from '@/lib/agencyTools'
 
 const SERVICE_LABELS: Record<string, string> = {
@@ -24,8 +24,8 @@ const SERVICE_LABELS: Record<string, string> = {
   'rpa': 'RPA',
 }
 
-// THE HUB ORDER, ruled 2026-09-21b, tiers split by Heather 2026-10-08:
-// Featured > paid review ('reviewed') > editorial ('legacy') > free,
+// THE HUB ORDER, ruled 2026-09-21b, tiers split 2026-10-08, rebuilt 2026-12-09:
+// Featured > Verified Agency (paid) > grandfathered badge ('legacy') > grandfathered free > basic,
 // then inside each tier: site rating (then review count) >
 // Clutch rating > Claimed > alphabetical.
 // A comparator rather than a weighted score, so no later bucket can ever
@@ -34,12 +34,7 @@ function hasSiteRating(a: Agency): boolean {
   return a.rating_avg > 0 && a.rating_count > 0
 }
 
-// Paid review first, then the grandfathered editorial rows, then free.
-function tierRank(a: Agency): number {
-  if (a.listing_tier === 'reviewed') return 2
-  if (a.listing_tier === 'legacy') return 1
-  return 0
-}
+// tierRank lives in lib/agencyTier (rebuilt 2026-12-09): paid > legacy > free > basic.
 
 function compareAgencies(a: Agency, b: Agency): number {
   const featured = Number(!!b.is_featured) - Number(!!a.is_featured)
@@ -66,7 +61,8 @@ function Fact({ d }: { d: string }) {
 
 export default function AgencyListClient({ agencies: rawAgencies }: { agencies: Agency[] }) {
   // Tools normalised once, so the filter, the search and the cards all agree (2026-10-08).
-  const agencies = useMemo(() => rawAgencies.map(a => ({ ...a, tool_specializations: normalizeTools(a.tool_specializations) })), [rawAgencies])
+  // A basic (free) listing shows, filters and searches on its main service only (ruled 2026-12-09).
+  const agencies = useMemo(() => rawAgencies.map(a => ({ ...a, tool_specializations: normalizeTools(a.tool_specializations), service_tags: isThinListing(a) ? [primaryService(a)].filter((t): t is string => !!t) : a.service_tags })), [rawAgencies])
   const [search, setSearch] = useState('')
   const [activeService, setActiveService] = useState<string | null>(null)
   const [activeTool, setActiveTool] = useState<string | null>(null)
@@ -197,7 +193,7 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
               <div className="hp-min0 hp-grow">
                 <div className="ag-title">
                   <h2 className="ag-name">{agency.name}</h2>
-                  {isIndependentlyReviewed(agency) && <span className="ag-reviewed">Independently Reviewed</span>}
+                  {hasAgencyBadge(agency) && <span className="ag-reviewed">{badgeName(agency)}</span>}
                   {agency.is_featured && <span className="ag-tag">Featured</span>}
                   {agency.vendor_claimed && <span className="ag-tag">Claimed</span>}
                 </div>

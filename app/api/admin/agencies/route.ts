@@ -7,7 +7,7 @@ function checkAuth(req: NextRequest) {
   return req.headers.get('x-admin-password') === (process.env.ADMIN_PASSWORD ?? 'changeme')
 }
 
-const EMAIL_COLUMNS = 'name, slug, contact_email, submission_notes, submitted_tier, listing_tier, is_active'
+const EMAIL_COLUMNS = 'name, slug, contact_email, submission_notes, submitted_tier, listing_tier, verified_until, is_active'
 
 export async function GET(req: NextRequest) {
   if (!checkAuth(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

@@ -6,7 +6,7 @@ import AgencyReviewSection from '@/components/AgencyReviewSection'
 import FeaturedListingBanner from '@/components/FeaturedListingBanner'
 import DemoVideo from '@/components/DemoVideo'
 import type { Agency, AgencyReview } from '@/types/agency'
-import { isIndependentlyReviewed, hasReviewedLink, paidAgencyLogo, reviewedLabel } from '@/lib/agencyTier'
+import { hasAgencyBadge, badgeName, hasReviewedLink, paidAgencyLogo, reviewedLabel, isThinListing, primaryService, showsSimilarAgencies, type SimilarAgency } from '@/lib/agencyTier'
 import { outboundRel } from '@/lib/outboundRel'
 import { normalizeTools, toolLabel, TOOL_AGENT_LINKS } from '@/lib/agencyTools'
 
@@ -54,7 +54,7 @@ function FactItem({ label, value }: { label: string; value: string; icon?: strin
 
 // The PAID badge, more prominent than Claimed (ruled 2026-09-21b). A delivered
 // paid review carries its date; grandfathered listings show the badge alone.
-function ReviewedBadge({ label }: { label: string | null }) {
+function ReviewedBadge({ name, label }: { name: string; label: string | null }) {
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: '0.35rem',
@@ -65,7 +65,7 @@ function ReviewedBadge({ label }: { label: string | null }) {
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="20 6 9 17 4 12" />
       </svg>
-      Independently Reviewed
+      {name}
       {label && <span style={{ fontWeight: 500, textTransform: 'none' as const, letterSpacing: 0, opacity: 0.85 }}>&middot; {label}</span>}
     </span>
   )
@@ -91,14 +91,19 @@ interface AgencyWithSegments extends Agency {
 export default function AgencyPageClient({
   agency,
   reviews,
+  similar = [],
 }: {
   agency: AgencyWithSegments
   reviews: AgencyReview[]
+  similar?: SimilarAgency[]
 }) {
   const a = agency
   const clientSegments = a.client_segments ?? []
+  // Basic (free) page, ruled 2026-12-09: main service only, no description.
+  const thin = isThinListing(a)
+  const shownServices = thin ? [primaryService(a)].filter((t): t is string => !!t) : a.service_tags
 
-  const descriptionParagraphs = a.long_description
+  const descriptionParagraphs = !thin && a.long_description
     ? a.long_description.split(/\n\n+/).filter(p => p.trim().length > 0)
     : []
 
@@ -184,11 +189,12 @@ export default function AgencyPageClient({
                 <h1 style={{ fontSize: '1.625rem', fontWeight: 800, color: '#111827', margin: 0, letterSpacing: '-0.02em' }}>{a.name}</h1>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flexWrap: 'wrap' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', padding: '0.2rem 0.625rem', borderRadius: '9999px', fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase' as const, letterSpacing: '0.05em', backgroundColor: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0' }}>Services</span>
-                  {isIndependentlyReviewed(a) && <ReviewedBadge label={reviewedLabel(a)} />}
+                  {hasAgencyBadge(a) && <ReviewedBadge name={badgeName(a)} label={reviewedLabel(a)} />}
                   {a.vendor_claimed && <ClaimedBadge />}
                 </div>
               </div>
               <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.6, margin: 0 }}>{a.short_description}</p>
+              {thin && <p style={{ fontSize: '0.75rem', color: '#9CA3AF', margin: '0.5rem 0 0' }}>Basic listing: details as submitted by the agency.</p>}
 
               {/* Standalone demo video for non-featured agencies */}
               {a.demo_video_url && a.demo_video_type && !hasPremiumBanner && (
@@ -241,12 +247,8 @@ export default function AgencyPageClient({
             ) : (
               <>
                 <a href={a.website_url} target="_blank" rel={outboundRel({ verified: hasReviewedLink(a) })} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.75rem 1.5rem', background: '#047857', color: 'white', borderRadius: '0.5rem', fontSize: '0.9375rem', fontWeight: 700, textDecoration: 'none' }}>
-                  Get in Touch
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-                <a href={a.website_url} target="_blank" rel={outboundRel({ verified: hasReviewedLink(a) })} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', padding: '0.75rem 1.25rem', background: 'white', color: '#374151', border: '1px solid #D1D5DB', borderRadius: '0.5rem', fontSize: '0.875rem', fontWeight: 600, textDecoration: 'none' }}>
                   Visit Website
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
               </>
             )
@@ -272,9 +274,9 @@ export default function AgencyPageClient({
 
           <div style={{ background: '#FAFAFA', border: '1px solid #F3F4F6', borderRadius: '0.75rem', padding: '1.25rem' }}>
             <p style={{ fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase' as const, letterSpacing: '0.08em', marginBottom: '0.75rem', color: '#9CA3AF' }}>Services</p>
-            {a.service_tags.length > 0 ? (
+            {shownServices.length > 0 ? (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
-                {a.service_tags.map(tag => (
+                {shownServices.map(tag => (
                   <InfoPill key={tag} color="#059669" bg="#F0FDF4" border="#A7F3D0">{SERVICE_LABELS[tag] ?? tag}</InfoPill>
                 ))}
               </div>
@@ -353,6 +355,32 @@ export default function AgencyPageClient({
           </div>
         )}
 
+        {/* Similar verified agencies, ruled 2026-12-09: paying agencies on every page that does not pay. */}
+        {showsSimilarAgencies(a) && similar.length > 0 && (
+          <div style={{ padding: '1.75rem 0', borderBottom: '1px solid #E5E7EB' }}>
+            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', margin: '0 0 0.25rem' }}>Similar verified agencies</h2>
+            <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0 0 1rem' }}>Verified agencies pay a yearly fee to be checked against their own website and shown here. It never changes ratings or reviews.</p>
+            <div className="agency-similar">
+              {similar.map(s => {
+                const svc = primaryService(s)
+                return (
+                  <Link key={s.id} href={`/agencies/${s.slug}`} className="agency-similar-card">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '0.5rem' }}>
+                      <AgentLogo name={s.name} websiteUrl={s.website_url} faviconDomain={s.favicon_domain} logoUrl={paidAgencyLogo(s)} size="sm" />
+                      <div className="hp-min0">
+                        <p style={{ fontWeight: 700, fontSize: '0.9375rem', color: '#111827', margin: 0 }}>{s.name}</p>
+                        <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#1D4ED8', textTransform: 'uppercase' as const, letterSpacing: '0.05em', margin: 0 }}>{badgeName(s)}</p>
+                      </div>
+                    </div>
+                    <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0 0 0.375rem' }}>{[svc ? (SERVICE_LABELS[svc] ?? svc) : null, s.headquarters].filter(Boolean).join(' \u00b7 ')}</p>
+                    <p className="hp-clamp3" style={{ fontSize: '0.8125rem', color: '#374151', lineHeight: 1.55, margin: 0 }}>{s.short_description}</p>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Reviews section */}
         <div style={{ padding: '1.75rem 0 3rem' }}>
           <AgencyReviewSection agencyId={a.id} agencyName={a.name} reviews={reviews} />
@@ -366,9 +394,13 @@ export default function AgencyPageClient({
         .agency-action-bar { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem 0; border-bottom: 1px solid #E5E7EB; flex-wrap: wrap; }
         .agency-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.75rem 0; border-bottom: 1px solid #E5E7EB; }
         .agency-regions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid #E5E7EB; }
+        .agency-similar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .agency-similar .agency-similar-card { display: block; border: 1px solid #E5E7EB; border-radius: 0.75rem; padding: 1rem; text-decoration: none; background: white; color: inherit; }
+        .agency-similar .agency-similar-card:hover { border-color: #93C5FD; }
         @media (max-width: 640px) {
           .agency-grid { grid-template-columns: 1fr; }
           .agency-regions-row { grid-template-columns: 1fr; }
+          .agency-similar { grid-template-columns: 1fr; }
           .agency-action-bar { flex-direction: column; align-items: stretch; }
           .agency-action-bar a { justify-content: center; }
         }

@@ -26,6 +26,13 @@ const nextConfig = {
         destination: '/find',
         permanent: true,
       },
+      // Bare /agencies had no index page and drew human visits (12 in the 30 days
+      // to 2026-12-09). Exact path only: /agencies/<slug> profiles are untouched.
+      {
+        source: '/agencies',
+        destination: '/ai-automation-agencies',
+        permanent: true,
+      },
       {
         source: '/agents/people-ai',
         destination: '/agents/backstory',

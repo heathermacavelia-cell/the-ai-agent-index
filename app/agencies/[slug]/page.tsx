@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import type { Agency, AgencyReview } from '@/types/agency'
 import AgencyPageClient from '@/components/AgencyPageClient'
-import { toPublicAgency } from '@/lib/agencyTier'
+import { toPublicAgency, showsSimilarAgencies, pickSimilarAgencies, SIMILAR_AGENCY_COLUMNS, type SimilarAgency } from '@/lib/agencyTier'
 
 interface Props {
   params: { slug: string }
@@ -13,14 +13,21 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient()
-  const { data } = await supabase.from('agencies').select('name, meta_title, meta_description, slug').eq('slug', params.slug).eq('is_active', true).maybeSingle()
+  const { data } = await supabase.from('agencies').select('name, meta_title, meta_description, slug, short_description').eq('slug', params.slug).eq('is_active', true).maybeSingle()
   if (!data) return {}
   const url = 'https://theaiagentindex.com/agencies/' + data.slug
+  // Basic listings (2026-12-09) are published without hand-written metadata: fall back
+  // to the name and the submitted one-liner, cut at a word under the 160-character limit.
+  const fallbackTitle = data.name.length <= 34 ? data.name + ' | AI Automation Agency' : data.name
+  const sd: string = data.short_description ?? ''
+  const fallbackDesc = sd.length <= 160 ? sd : sd.slice(0, 157).replace(/\s+\S*$/, '') + '...'
+  const title = data.meta_title ?? fallbackTitle
+  const description = data.meta_description ?? fallbackDesc
   return {
-    title: { absolute: data.meta_title ?? data.name },
-    description: data.meta_description ?? '',
-    openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],  title: data.meta_title ?? data.name, description: data.meta_description ?? '', url, type: 'website', siteName: 'The AI Agent Index' },
-    twitter: { images: ['https://theaiagentindex.com/og-image-2026-11.png'],  card: 'summary', title: data.meta_title ?? data.name, description: data.meta_description ?? '' },
+    title: { absolute: title },
+    description: description,
+    openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],  title: title, description: description, url, type: 'website', siteName: 'The AI Agent Index' },
+    twitter: { images: ['https://theaiagentindex.com/og-image-2026-11.png'],  card: 'summary', title: title, description: description },
     alternates: { canonical: url },
   }
 }
@@ -42,6 +49,17 @@ export default async function AgencyPage({ params }: Props) {
     .eq('agency_id', agency.id)
     .eq('is_approved', true)
     .order('created_at', { ascending: false })
+
+  // Paying agencies shown on every page that does not pay (ruled 2026-12-09).
+  let similar: SimilarAgency[] = []
+  if (showsSimilarAgencies(agency as Agency)) {
+    const { data: paid } = await supabase
+      .from('agencies')
+      .select(SIMILAR_AGENCY_COLUMNS)
+      .eq('is_active', true)
+      .in('listing_tier', ['verified', 'reviewed'])
+    similar = pickSimilarAgencies(agency as Agency, (paid ?? []) as unknown as SimilarAgency[])
+  }
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -68,6 +86,7 @@ export default async function AgencyPage({ params }: Props) {
       <AgencyPageClient
         agency={toPublicAgency(agency as Agency)}
         reviews={(reviews ?? []) as AgencyReview[]}
+        similar={similar}
       />
     </>
   )

@@ -9,6 +9,7 @@ import { ratingPayload } from '@/lib/rating'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { CATEGORIES, CATEGORY_SLUGS_SENTENCE, AGENT_TYPE_EXAMPLES_SENTENCE } from '@/lib/categories'
 import { logMcpCall } from '@/lib/mcpLog'
+import { publicServices, publicLongDescription } from '@/lib/agencyTier'
 
 // ============================================================
 // Template resolution
@@ -338,9 +339,10 @@ const handler = createMcpHandler(
         const supabase = createClient()
         let q = supabase
           .from('agencies')
-          .select('name, slug, short_description, headquarters, team_size, service_tags, industry_tags, tool_specializations, pricing_model, hourly_rate_range, minimum_project_budget, regions_served, rating_avg, rating_count, website_url')
+          .select('name, slug, short_description, headquarters, team_size, service_tags, industry_tags, tool_specializations, pricing_model, hourly_rate_range, minimum_project_budget, regions_served, rating_avg, rating_count, website_url, listing_tier, verified_until, primary_service')
           .eq('is_active', true)
-          .limit(Math.min(limit ?? 10, 20))
+          // Read more than asked: basic listings are dropped below unless the service is their main one.
+          .limit(service ? 200 : Math.min(limit ?? 10, 20))
 
         if (service) q = q.contains('service_tags', [service])
         if (industry) q = q.contains('industry_tags', [industry])
@@ -355,10 +357,13 @@ const handler = createMcpHandler(
           return { content: [{ type: 'text' as const, text: `Error: ${error.message}` }], isError: true }
         }
 
-        const agencies = (data ?? []).map(a => ({
+        const agencies = (data ?? [])
+          .filter(a => !service || publicServices(a).includes(service))
+          .slice(0, Math.min(limit ?? 10, 20))
+          .map(a => ({
           name: a.name, slug: a.slug, description: a.short_description,
           headquarters: a.headquarters, team_size: a.team_size,
-          services: a.service_tags ?? [], industries: a.industry_tags ?? [],
+          services: publicServices(a), industries: a.industry_tags ?? [],
           tools: a.tool_specializations ?? [], pricing_model: a.pricing_model,
           hourly_rate: a.hourly_rate_range, min_budget: a.minimum_project_budget,
           regions: a.regions_served ?? [], rating: a.rating_avg, review_count: a.rating_count,
@@ -404,9 +409,9 @@ const handler = createMcpHandler(
 
         const result = {
           name: data.name, slug: data.slug, description: data.short_description,
-          long_description: data.long_description, headquarters: data.headquarters,
+          long_description: publicLongDescription(data), headquarters: data.headquarters,
           team_size: data.team_size, company_type: data.company_type,
-          services: data.service_tags ?? [], industries: data.industry_tags ?? [],
+          services: publicServices(data), industries: data.industry_tags ?? [],
           tools: data.tool_specializations ?? [], pricing_model: data.pricing_model,
           hourly_rate: data.hourly_rate_range, min_budget: data.minimum_project_budget,
           regions: data.regions_served ?? [], clients: data.client_segments ?? [],

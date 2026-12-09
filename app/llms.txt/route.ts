@@ -2,6 +2,7 @@ import { CATEGORY_SLUGS } from '@/lib/taxonomy'
 import { CATEGORIES as REGISTRY } from '@/lib/categories'
 import { createClient } from '@/lib/supabase'
 import { isOnOurRadar, displayRating } from '@/lib/rating'
+import { publicServices } from '@/lib/agencyTier'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +19,7 @@ export async function GET() {
 
   const { data: agencies } = await supabase
     .from('agencies')
-    .select('name, slug, headquarters, team_size, service_tags, short_description')
+    .select('name, slug, headquarters, team_size, service_tags, short_description, listing_tier, verified_until, primary_service')
     .eq('is_active', true)
     .order('name', { ascending: true })
 
@@ -58,7 +59,7 @@ export async function GET() {
   }).join('\n')
 
   const agencyLines = allAgencies.map(a => {
-    const services = (a.service_tags || []).join(', ')
+    const services = publicServices(a).join(', ')
     return `- ${a.name} (${a.headquarters ?? 'Remote'}${a.team_size ? ', ' + a.team_size + ' people' : ''}) — ${services} — https://theaiagentindex.com/agencies/${a.slug}`
   }).join('\n')
 

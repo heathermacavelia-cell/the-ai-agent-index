@@ -148,7 +148,7 @@ export default async function AboutPage() {
             <li style={li}><strong>Editorial Review ({getTier('review').price} once).</strong> The full audit described above within 3 business days, a followed link to your site, an editorial rating once the evidence supports one, comparison pages with other audited listings, and eligibility for our guides and alternatives pages.</li>
             <li style={li}><strong>Upgraded Listing ({getPlacement('featured-listing').price} a month).</strong> Your listing is re-checked every 14 days and carries your own banner and demo video, and you get a stats dashboard with an email every two weeks.</li>
             <li style={li}><strong>Comparison Placement and Own the Category.</strong> Each includes everything in the Upgraded Listing, plus placement where buyers compare you with competitors, up to the top of your category. See <Link href="/advertise" style={a}>Advertise</Link>.</li>
-            <li style={li}><strong>For agencies:</strong> a paid review with the &quot;Independently Reviewed&quot; badge, and Agency Spotlight placement next to the tools you work with. See <Link href="/advertise/agencies" style={a}>agency advertising</Link>.</li>
+            <li style={li}><strong>For agencies:</strong> Verified Agency, a yearly paid check with its own badge and full profile page, and Agency Spotlight placement next to the tools you work with. See <Link href="/advertise/agencies" style={a}>agency advertising</Link>.</li>
           </ul>
           <p style={p}>
             Sponsored placements and affiliate links are always labeled, and paying never changes a rating or what an audit finds. That independence is what makes a placement worth having: buyers believe what sits next to it.

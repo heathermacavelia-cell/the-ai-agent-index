@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { AGENCY_REVIEW_PAYMENT_LINK, AGENCY_REVIEW_PRICE, AGENCY_REVIEW_TIMELINE, SPOTLIGHT_CATEGORIES } from '@/lib/vendorPlans'
+import { VERIFIED_AGENCY_PAYMENT_LINK, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, VERIFIED_AGENCY_TIMELINE, SPOTLIGHT_CATEGORIES } from '@/lib/vendorPlans'
 
 type AgencyTier = 'self' | 'review'
 
@@ -188,20 +188,20 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
       <div ref={doneRef} style={{ scrollMarginTop: '6rem', backgroundColor: 'white', border: '2px solid #2563EB', borderRadius: '0.875rem', padding: '2rem' }}>
         <p style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 0.5rem' }}>Step 2 of 2: Payment</p>
         <h2 style={{ fontWeight: 800, fontSize: '1.5rem', color: '#111827', margin: '0 0 0.5rem', letterSpacing: '-0.01em' }}>
-          Pay {AGENCY_REVIEW_PRICE} to start your Independent Review
+          Pay {VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD} to become a Verified Agency
         </h2>
         <p style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.6, margin: '0 0 1.25rem' }}>
-          Your details for <strong>{name.trim()}</strong> are saved. Your listing goes live within {AGENCY_REVIEW_TIMELINE} of payment clearing.
+          Your details for <strong>{name.trim()}</strong> are saved. Your listing goes live as a Verified Agency within {VERIFIED_AGENCY_TIMELINE} of payment clearing.
         </p>
-        <a href={AGENCY_REVIEW_PAYMENT_LINK} target="_blank" rel="noopener noreferrer"
+        <a href={VERIFIED_AGENCY_PAYMENT_LINK} target="_blank" rel="noopener noreferrer"
           style={{ display: 'block', textAlign: 'center', fontSize: '1.0625rem', color: 'white', backgroundColor: '#2563EB', fontWeight: 700, textDecoration: 'none', padding: '1rem 1.25rem', borderRadius: '0.625rem' }}>
-          Pay {AGENCY_REVIEW_PRICE} securely with Stripe &rarr;
+          Pay {VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD} securely with Stripe &rarr;
         </a>
         <p style={{ fontSize: '0.8125rem', color: '#4B5563', lineHeight: 1.6, margin: '0.75rem 0 0' }}>
           Stripe&apos;s secure checkout opens in a new tab. When it asks for your agency name or website, enter <strong>{name.trim()}</strong> so we can match your payment to this submission.
         </p>
         <p style={{ fontSize: '0.75rem', color: '#64748B', lineHeight: 1.5, margin: '1rem 0 0', paddingTop: '1rem', borderTop: '1px solid #E5E7EB' }}>
-          Paid up front and refunded in full if your agency does not qualify for the directory. Once your listing is live the payment is final. We will reach out if we need any additional details.
+          Paid up front and refunded in full if your agency does not qualify for the directory. Once your listing is live the payment for that year is final. It renews each year, and you can cancel any time before your renewal date. We will reach out if we need any additional details.
         </p>
         {interestedInAds && (
           <p style={{ fontSize: '0.8125rem', color: '#065F46', margin: '0.75rem 0 0' }}>
@@ -306,6 +306,7 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div>
             <label style={labelStyle}>Services offered <span style={{ color: '#EF4444' }}>*</span></label>
+            <p style={{ fontSize: '0.75rem', color: '#6B7280', margin: '0 0 0.5rem' }}>Pick your main service first. A free listing shows only that one.</p>
             <ServiceCheckboxGroup selected={services} onChange={setServices} />
           </div>
           <div>
@@ -385,8 +386,8 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
         <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1rem' }}>Listing Type</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           {([
-            { id: 'self' as AgencyTier, title: 'Free listing', text: 'Listed in the directory after we check the basics. We publish free listings every week, oldest first. The link to your site is marked as unreviewed (rel="ugc").' },
-            { id: 'review' as AgencyTier, title: 'Independently Reviewed: ' + AGENCY_REVIEW_PRICE + ' one-time', text: 'A full editorial review of your agency against your live site, the Independently Reviewed badge, placement above free listings, and your own logo on your card and listing page. Live within ' + AGENCY_REVIEW_TIMELINE + ' of payment.' },
+            { id: 'self' as AgencyTier, title: 'Free listing', text: 'A basic listing in the directory: your name, your main service, your location and a link to your site, marked as unreviewed (rel="ugc"). We publish free listings every week after a short check.' },
+            { id: 'review' as AgencyTier, title: 'Verified Agency: ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD, text: 'We check your agency against your live site within ' + VERIFIED_AGENCY_TIMELINE + ' and again every year. You get your full profile page with all your services and your description, the Verified Agency badge with the date we checked, your own logo, a plain link to your site, placement above free listings, and a place in the "Similar verified agencies" box on other agencies\' pages. Renews yearly; cancel any time.' },
           ]).map(opt => {
             const active = selectedTier === opt.id
             return (
@@ -456,7 +457,7 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
 
       <p style={{ fontSize: '0.75rem', color: '#9CA3AF', textAlign: 'center' }}>
         {selectedTier === 'review'
-          ? 'You are not charged yet. Submit, then pay ' + AGENCY_REVIEW_PRICE + ' on Stripe\'s secure checkout on the next screen.'
+          ? 'You are not charged yet. Submit, then pay ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ' on Stripe\'s secure checkout on the next screen.'
           : 'Submissions are reviewed before publishing. We may reach out for additional details.'}
       </p>
     </div>

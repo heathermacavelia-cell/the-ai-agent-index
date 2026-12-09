@@ -189,6 +189,24 @@ export const AGENCY_REVIEW_PAYMENT_LINK =
   'https://buy.stripe.com/eVq6oHewS5A9cCnd9vdjO03'
 export const AGENCY_REVIEW_PRICE = '$39'
 export const AGENCY_REVIEW_TIMELINE = '3 business days'
+// RETIRED 2026-12-09: the $39 review is no longer sold. Nothing on the site
+// reads the three constants above any more; they stay until the $39 Stripe
+// link is deactivated, so an old email link can still be traced.
+
+// --- VERIFIED AGENCY, ruled 2026-12-09 (Heather) -----------------------------
+// $99 a year, a founding price, renewing yearly in Stripe (product
+// prod_VmOV1VYvrWdc8d, link plink_1UkpjxGwsm1FxLxCTBdYN9vZ, USD, required field
+// "Agency name or website"). Replaces the $39 Independent Review for new buyers.
+// What it buys is exactly what lib/agencyTier.ts does for an active 'verified'
+// row: the full profile page, the Verified Agency badge with its date, a
+// self-hosted logo, a plain website link, a place above free listings, a place
+// in "Similar verified agencies" on other agencies' pages, and a yearly re-check.
+// Delivered by SQL: listing_tier 'verified', last_verified_at, verified_until.
+export const VERIFIED_AGENCY_PAYMENT_LINK =
+  'https://buy.stripe.com/5kQaEXewS2nX31N1qNdjO0w'
+export const VERIFIED_AGENCY_PRICE = '$99'
+export const VERIFIED_AGENCY_PERIOD = 'a year'
+export const VERIFIED_AGENCY_TIMELINE = '3 business days'
 
 // 'managed' is no longer offered on the submit form. Since 2026-09-27 a row with
 // submitted_tier = 'managed' is a PAYING Upgraded Listing holder: the homepage

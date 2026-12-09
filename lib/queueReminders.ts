@@ -1,5 +1,5 @@
 import { createHmac } from 'crypto'
-import { AGENCY_REVIEW_PAYMENT_LINK, EDITORIAL_REVIEW_PAYMENT_LINK } from '@/lib/vendorPlans'
+import { VERIFIED_AGENCY_PAYMENT_LINK, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, VERIFIED_AGENCY_TIMELINE, EDITORIAL_REVIEW_PAYMENT_LINK } from '@/lib/vendorPlans'
 
 // THE DAY-3 AND DAY-14 QUEUE REMINDERS, agreed with Heather 2026-11-04.
 // Submissions before this date had the one-off free-queue email instead, so
@@ -62,8 +62,11 @@ export function buildReminder(args: {
   const n = esc(args.name)
   const plural = (args.count ?? 1) > 1
   const agent = kind === 'agent'
-  const pay = agent ? EDITORIAL_REVIEW_PAYMENT_LINK : AGENCY_REVIEW_PAYMENT_LINK
-  const review = agent ? 'Editorial Review' : 'Independent Review'
+  const pay = agent ? EDITORIAL_REVIEW_PAYMENT_LINK : VERIFIED_AGENCY_PAYMENT_LINK
+  // Agencies: Verified Agency since 2026-12-09, read from lib/vendorPlans (the $39
+  // wording here was typed by hand and would have outlived the $39 review).
+  const offer = agent ? 'the $39 Editorial Review' : 'Verified Agency (' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ')'
+  const payLabel = agent ? 'Pay $39' : 'Pay ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD
 
   if (type === 'unpaid') {
     return {
@@ -72,8 +75,8 @@ export function buildReminder(args: {
       subject: args.name + ' is saved',
       html: shell(
         para('Hi,') +
-        para('Thanks for submitting ' + n + ". It's saved. If you'd like the $39 " + review + ', you can finish checkout here and be live within 3 business days:') +
-        button(pay, 'Pay $39') +
+        para('Thanks for submitting ' + n + ". It's saved. If you'd like " + offer + ', you can finish checkout here and be live within ' + (agent ? '3 business days' : VERIFIED_AGENCY_TIMELINE) + ':') +
+        button(pay, payLabel) +
         para("If you've already paid, thank you, and please ignore this. If you'd rather list for free, there's nothing to do. It moves to the free queue in a week and I'll email you the day it goes live."),
         unsub
       ),
@@ -88,8 +91,8 @@ export function buildReminder(args: {
       para("We publish free listings every week, oldest first. I'll email you the day " + (plural ? 'each one goes' : 'yours goes') + ' live.') +
       para(agent
         ? "If you'd rather not wait, the $39 Editorial Review gets you live within 3 business days. We check your pricing, features and MCP status against your own site and rate the listing."
-        : "If you'd rather not wait, the $39 Independent Review gets you live within 3 business days. We check your listing against your own site and add the Independently Reviewed badge.") +
-      button(pay, 'Get the review: $39') +
+        : "If you'd rather not wait, Verified Agency (" + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ') gets you live within ' + VERIFIED_AGENCY_TIMELINE + ' with your full profile page. We check your listing against your own site and add the Verified Agency badge.') +
+      button(pay, agent ? 'Get the review: $39' : 'Get Verified: ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD) +
       para('<span style="font-size:13px;color:#64748B">Use the same name at checkout so we can match it to your submission.</span>') +
       para('One question while you wait: is there anything about ' + n + " you'd want buyers to know that isn't on your homepage? Just reply."),
       unsub

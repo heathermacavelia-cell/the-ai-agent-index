@@ -7,7 +7,7 @@ import type { Agency } from '@/types/agency'
 import AgencyListClient from '@/components/AgencyListClient'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { toPublicAgency } from '@/lib/agencyTier'
-import { AGENCY_REVIEW_PRICE } from '@/lib/vendorPlans'
+import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 
 const META_TITLE = `Best AI Automation Agencies (${new Date().getFullYear()})`
 const META_DESC = 'Compare AI automation agencies: vetted firms that build AI agents, workflows, and chatbots for your business. Independent directory. Not affiliated.'
@@ -154,7 +154,7 @@ export default async function AgencyCategoryPage() {
             <aside>
               <div className="cp-rail-guides">
                 <h2 className="hp-h3-lg">Are you an AI automation agency?</h2>
-              <p className="hp-body">Get listed in the directory for free. For {AGENCY_REVIEW_PRICE} one-time, an Independently Reviewed listing adds a full editorial review of your agency, the Independently Reviewed badge, placement above free listings, and your own logo on your card and page.</p>
+              <p className="hp-body">Get listed in the directory for free. Verified Agency, {VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD}, adds a check of your agency against your live site, your full profile page, the Verified Agency badge, placement above free listings, your own logo, and a place on other agencies&apos; pages.</p>
               <a href="/submit-agency" className="ag-green hp-strong">Apply to be listed</a>
               </div>
               <div className="cp-rail-sticky"><NewsletterSignup sourcePage="/ai-automation-agencies" sourceType="other" /></div>

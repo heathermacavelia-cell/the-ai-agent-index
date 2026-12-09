@@ -2,18 +2,21 @@
 // approving an agency sent nothing, so a vendor never learned their listing was
 // up. Same upsell logic as the agent approval email in
 // app/api/admin/approve-agent/route.ts, on the agency ladder:
-//   free (submitted_tier 'self')      -> the $39 Independent Review, then Agency Spotlight
-//   chose the review ('review')        -> what the review adds and when, then Agency Spotlight
-//   already reviewed / legacy          -> Agency Spotlight only
+//   free (submitted_tier 'self')      -> Verified Agency ($99 a year since 2026-12-09), then Agency Spotlight
+//   chose Verified ('review')          -> what Verified adds and when, then Agency Spotlight
+//   already paid / legacy badge        -> Agency Spotlight only
 // (Featured Listing was replaced by Agency Spotlight for agencies 2026-10-08.)
 // Every price and link comes from lib/vendorPlans. Never hardcode one here.
 import { Resend } from 'resend'
 import {
-  AGENCY_REVIEW_PAYMENT_LINK,
-  AGENCY_REVIEW_PRICE,
-  AGENCY_REVIEW_TIMELINE,
+  VERIFIED_AGENCY_PAYMENT_LINK,
+  VERIFIED_AGENCY_PRICE,
+  VERIFIED_AGENCY_PERIOD,
+  VERIFIED_AGENCY_TIMELINE,
   SPOTLIGHT_CATEGORIES,
 } from '@/lib/vendorPlans'
+import { hasAgencyBadge, isThinListing } from '@/lib/agencyTier'
+import type { Agency } from '@/types/agency'
 
 export interface AgencyEmailRow {
   name: string
@@ -22,6 +25,7 @@ export interface AgencyEmailRow {
   submission_notes: string | null
   submitted_tier: string | null
   listing_tier: string | null
+  verified_until?: string | null
 }
 
 function esc(s: string): string {
@@ -41,34 +45,42 @@ export async function sendAgencyLiveEmail(agency: AgencyEmailRow): Promise<boole
 
   // Approve sets Claimed only on a self-submitted row (app/api/admin/agencies).
   const claimed = (agency.submission_notes ?? '').startsWith('Vendor submission')
-  const reviewed = agency.listing_tier === 'reviewed' || agency.listing_tier === 'legacy'
+  // Read through lib/agencyTier so the email can never promise what the page does not show.
+  const tierRow = { listing_tier: (agency.listing_tier ?? 'basic') as Agency['listing_tier'], verified_until: agency.verified_until ?? null }
+  const reviewed = hasAgencyBadge(tierRow)
+  const basic = isThinListing(tierRow)
   const choseReview = !reviewed && agency.submitted_tier === 'review'
 
   const claimedText = claimed
     ? 'It shows as Claimed, because you submitted it yourself. '
     : ''
 
-  // FREE. Every claim below is what the code does for listing_tier 'reviewed':
-  // the badge and its date (lib/agencyTier reviewedLabel), the place above free
-  // listings (compareAgencies), the self-hosted logo (paidAgencyLogo) and the
-  // plain website link instead of rel="ugc" (hasReviewedLink).
+  // FREE. Every claim below is what lib/agencyTier does for an active 'verified'
+  // row: full profile page (isThinListing false), badge with its date
+  // (reviewedLabel), place above free listings (tierRank), self-hosted logo
+  // (paidAgencyLogo), plain website link (hasReviewedLink) and the Similar
+  // verified agencies box on other pages (pickSimilarAgencies).
+  const basicLine = basic
+    ? 'Your free listing shows your name, main service, location and a link to your site. '
+    : ''
+  const verifiedWhat = 'we check your agency against your live site within ' + VERIFIED_AGENCY_TIMELINE + ', and your listing ' + (basic ? 'becomes a full profile page with all your services and your description, ' : 'gets ') + 'the Verified Agency badge with the date we checked, your own logo, a plain link to your site, a place above free listings, and a place in the "Similar verified agencies" box on other agencies\' pages. It renews yearly and you can cancel any time.'
   const reviewOfferText =
-`Free listings stay free. An Independent Review is ${AGENCY_REVIEW_PRICE} once, and we complete it within ${AGENCY_REVIEW_TIMELINE} of payment. We check your listing against your live site, and it adds the Independently Reviewed badge with the date we checked it, a place above free listings in the directory, your own logo on your card and listing page, and a plain link to your website (until then the link is marked rel="ugc", as it is on every listing we have not reviewed):
-${AGENCY_REVIEW_PAYMENT_LINK}`
+`${basicLine}Verified Agency is ${VERIFIED_AGENCY_PRICE} ${VERIFIED_AGENCY_PERIOD}: ${verifiedWhat}
+${VERIFIED_AGENCY_PAYMENT_LINK}`
 
   const reviewOfferHtml =
-`<p>Free listings stay free. <strong>An Independent Review is ${AGENCY_REVIEW_PRICE} once</strong>, and we complete it within ${AGENCY_REVIEW_TIMELINE} of payment. We check your listing against your live site, and it adds the Independently Reviewed badge with the date we checked it, a place above free listings in the directory, your own logo on your card and listing page, and a plain link to your website (until then the link is marked rel="ugc", as it is on every listing we have not reviewed).<br/>
-<a href="${AGENCY_REVIEW_PAYMENT_LINK}" style="color:#2563EB">Get an Independent Review</a></p>`
+`<p>${basicLine}<strong>Verified Agency is ${VERIFIED_AGENCY_PRICE} ${VERIFIED_AGENCY_PERIOD}</strong>: ${esc(verifiedWhat)}<br/>
+<a href="${VERIFIED_AGENCY_PAYMENT_LINK}" style="color:#2563EB">Become a Verified Agency</a></p>`
 
-  // CHOSE THE REVIEW ON THE FORM. Choosing it is not paying for it, and paying
-  // is not the review being done, so this says what happens next, not that it has.
+  // CHOSE VERIFIED ON THE FORM. Choosing it is not paying for it, and paying
+  // is not the check being done, so this says what happens next, not that it has.
   const reviewPendingText =
-`You chose the ${AGENCY_REVIEW_PRICE} Independent Review. Once your payment is confirmed we complete it within ${AGENCY_REVIEW_TIMELINE}, and the Independently Reviewed badge, the review date and your own logo appear on your listing then. If you have not paid yet, this is the link:
-${AGENCY_REVIEW_PAYMENT_LINK}`
+`You chose Verified Agency (${VERIFIED_AGENCY_PRICE} ${VERIFIED_AGENCY_PERIOD}). Once your payment is confirmed we check your agency against your live site within ${VERIFIED_AGENCY_TIMELINE}, and your full profile, the Verified Agency badge with its date and your own logo appear then. If you have not paid yet, this is the link:
+${VERIFIED_AGENCY_PAYMENT_LINK}`
 
   const reviewPendingHtml =
-`<p>You chose the <strong>${AGENCY_REVIEW_PRICE} Independent Review</strong>. Once your payment is confirmed we complete it within ${AGENCY_REVIEW_TIMELINE}, and the Independently Reviewed badge, the review date and your own logo appear on your listing then. If you have not paid yet, this is the link:<br/>
-<a href="${AGENCY_REVIEW_PAYMENT_LINK}" style="color:#2563EB">Pay for the Independent Review</a></p>`
+`<p>You chose <strong>Verified Agency (${VERIFIED_AGENCY_PRICE} ${VERIFIED_AGENCY_PERIOD})</strong>. Once your payment is confirmed we check your agency against your live site within ${VERIFIED_AGENCY_TIMELINE}, and your full profile, the Verified Agency badge with its date and your own logo appear then. If you have not paid yet, this is the link:<br/>
+<a href="${VERIFIED_AGENCY_PAYMENT_LINK}" style="color:#2563EB">Pay for Verified Agency</a></p>`
 
   // SPONSORED. Agency Spotlight (ruled 2026-10-08): the agency on the listing,
   // comparison and alternatives pages of one agent category, up to 3 per category,

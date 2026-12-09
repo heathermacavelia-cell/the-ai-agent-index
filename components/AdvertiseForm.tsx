@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { PLACEMENTS, AGENT_TEST } from '@/lib/vendorPlans'
+import { PLACEMENTS, AGENT_TEST, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { CATEGORIES } from '@/lib/categories'
 
 const inputStyle: React.CSSProperties = {
@@ -24,7 +24,8 @@ const labelStyle: React.CSSProperties = {
   marginBottom: '0.5rem',
 }
 
-export default function AdvertiseForm() {
+// mode 'agency' (2026-12-09): /advertise/agencies used to offer the AGENT placements.
+export default function AdvertiseForm({ mode = 'agent' }: { mode?: 'agent' | 'agency' }) {
   const [form, setForm] = useState({ name: '', company: '', email: '', tier: '', category: '', message: '' })
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
 
@@ -81,10 +82,19 @@ export default function AdvertiseForm() {
         <label style={labelStyle}>Which placement interests you? *</label>
         <select name="tier" value={form.tier} onChange={handleChange} style={inputStyle}>
           <option value="">Select a tier</option>
-          {PLACEMENTS.map(p => (
-            <option key={p.id} value={p.name + ', ' + p.price + ' ' + p.period}>{p.name}, {p.price} {p.period}</option>
-          ))}
-          <option value={AGENT_TEST.name + ', ' + AGENT_TEST.price + ' ' + AGENT_TEST.period}>{AGENT_TEST.name}, {AGENT_TEST.price} {AGENT_TEST.period}</option>
+          {mode === 'agency' ? (
+            <>
+              <option value="Agency Spotlight">Agency Spotlight</option>
+              <option value={'Verified Agency, ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD}>Verified Agency, {VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD}</option>
+            </>
+          ) : (
+            <>
+              {PLACEMENTS.map(p => (
+                <option key={p.id} value={p.name + ', ' + p.price + ' ' + p.period}>{p.name}, {p.price} {p.period}</option>
+              ))}
+              <option value={AGENT_TEST.name + ', ' + AGENT_TEST.price + ' ' + AGENT_TEST.period}>{AGENT_TEST.name}, {AGENT_TEST.price} {AGENT_TEST.period}</option>
+            </>
+          )}
           <option value="Not sure yet">Not sure yet — tell me more</option>
         </select>
       </div>

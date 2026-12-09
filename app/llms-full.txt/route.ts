@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase'
 import { resolveRating, parseSubScores } from '@/lib/rating'
 import { money, currencyPrefix, subscriptionUnit, isOneTime } from '@/lib/price'
 import { CATEGORY_NAMES } from '@/lib/categories'
+import { publicServices } from '@/lib/agencyTier'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +28,7 @@ export async function GET() {
 
   const { data: agencies, error: agenciesError } = await supabase
     .from('agencies')
-    .select('name, slug, headquarters, team_size, company_type, service_tags, industry_tags, tool_specializations, pricing_model, hourly_rate_range, minimum_project_budget, regions_served, client_segments, short_description, clutch_rating, rating_avg, rating_count')
+    .select('name, slug, headquarters, team_size, company_type, service_tags, industry_tags, tool_specializations, pricing_model, hourly_rate_range, minimum_project_budget, regions_served, client_segments, short_description, clutch_rating, rating_avg, rating_count, listing_tier, verified_until, primary_service')
     .eq('is_active', true)
     .order('name', { ascending: true })
 
@@ -83,7 +84,7 @@ export async function GET() {
   }).join('\n\n---\n\n')
 
   const agencySection = allAgencies.length > 0 ? allAgencies.map(a => {
-    const services = (a.service_tags || []).map((s: string) => SERVICE_LABELS[s] ?? s).join(', ')
+    const services = publicServices(a).map((s: string) => SERVICE_LABELS[s] ?? s).join(', ')
     const industries = (a.industry_tags || []).join(', ')
     const tools = (a.tool_specializations || []).join(', ')
     const regions = (a.regions_served || []).join(', ')

@@ -4,7 +4,7 @@ import AdvertiseForm from '@/components/AdvertiseForm'
 import { createClient } from '@/lib/supabase'
 import {
   SPOTLIGHT_CATEGORIES, SPOTLIGHT_TERMS, AGENCY_SPOTLIGHT_SLOTS, spotlightCheckout,
-  TRAFFIC_SOURCE_NOTE, PRICE_CHANGE_NOTE, AGENCY_REVIEW_PRICE, AGENCY_REVIEW_TIMELINE,
+  TRAFFIC_SOURCE_NOTE, PRICE_CHANGE_NOTE, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, VERIFIED_AGENCY_TIMELINE,
 } from '@/lib/vendorPlans'
 import { pageOpenGraph } from '@/lib/og'
 
@@ -152,9 +152,9 @@ export default async function AdvertiseAgenciesPage() {
           ))}
         </ul>
         <div style={{ ...card, padding: '1.5rem' }}>
-          <h3 style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.5rem' }}>Not listed yet, or want the Independently Reviewed badge?</h3>
+          <h3 style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.5rem' }}>Not listed yet, or want to be a Verified Agency?</h3>
           <p style={{ color: '#9CA3AF', fontSize: '0.875rem', lineHeight: 1.65, margin: 0 }}>
-            A listing in our agency directory is free. An Independent Review is {AGENCY_REVIEW_PRICE} once, done within {AGENCY_REVIEW_TIMELINE} of payment: we check your listing against your live site, and it adds the Independently Reviewed badge with its date, a place above free listings in the directory, and your own logo. <Link href="/submit-agency" style={{ color: '#60A5FA', textDecoration: 'none' }}>List your agency</Link>
+            A listing in our agency directory is free. Verified Agency is {VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD}: within {VERIFIED_AGENCY_TIMELINE} of payment we check your listing against your live site, and it adds your full profile page, the Verified Agency badge with its date, a place above free listings, your own logo, and a place in the &quot;Similar verified agencies&quot; box on other agencies&apos; pages. It renews yearly; cancel any time. <Link href="/submit-agency" style={{ color: '#60A5FA', textDecoration: 'none' }}>List your agency</Link>
           </p>
         </div>
       </section>
@@ -166,7 +166,7 @@ export default async function AdvertiseAgenciesPage() {
           <p style={{ color: '#9CA3AF', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '2rem' }}>
             Tell us your agency and the category you have in mind. We reply within one business day.
           </p>
-          <AdvertiseForm />
+          <AdvertiseForm mode="agency" />
         </div>
       </section>
     </div>
