@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { VERIFIED_AGENCY_PAYMENT_LINK, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, VERIFIED_AGENCY_TIMELINE, SPOTLIGHT_CATEGORIES, AGENCY_TIERS } from '@/lib/vendorPlans'
+import { VERIFIED_AGENCY_PAYMENT_LINK, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, VERIFIED_AGENCY_TIMELINE, VERIFIED_AGENCY_MONTHLY, SPOTLIGHT_CATEGORIES, AGENCY_COMPARE_ROWS } from '@/lib/vendorPlans'
+import TierCompare from '@/components/TierCompare'
 
 type AgencyTier = 'self' | 'review'
 
@@ -94,12 +95,10 @@ function ServiceCheckboxGroup({ selected, onChange }: { selected: string[]; onCh
   )
 }
 
-// Mirrors waitLabel in lib/freeQueue.ts (that file is server-only).
-function waitText(weeks: number) {
-  return weeks === 1 ? 'about 1 week' : 'about ' + weeks + ' weeks'
-}
-
-export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWeeks?: number | null }) {
+// THE TIER IS CHOSEN FIRST (Heather 2026-12-09). The table opens the form: a
+// SHORT one for a free listing (name, website, description, location, main
+// service, email - all a basic page shows), the full one for Verified Agency.
+export default function AgencySubmitForm() {
   const [name, setName] = useState('')
   const [websiteUrl, setWebsiteUrl] = useState('')
   const [contactEmail, setContactEmail] = useState('')
@@ -119,7 +118,17 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
   const [logoUrl, setLogoUrl] = useState('')
   const [clutchUrl, setClutchUrl] = useState('')
   const [interestedInAds, setInterestedInAds] = useState(false)
-  const [selectedTier, setSelectedTier] = useState<AgencyTier>('review')
+  const [selectedTier, setSelectedTier] = useState<AgencyTier | null>(null)
+  const formRef = useRef<HTMLDivElement>(null)
+  const isFree = selectedTier === 'self'
+  const isPaid = selectedTier === 'review'
+  function choose(t: AgencyTier) {
+    setSelectedTier(t)
+    setError('')
+    // A free listing has one main service.
+    if (t === 'self') setServices(prev => prev.slice(0, 1))
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
 
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -133,13 +142,14 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
   const charCount = shortDescription.length
 
   async function handleSubmit() {
+    if (!selectedTier) { setError('Choose a free listing or Verified Agency first'); return }
     if (!name.trim()) { setError('Agency name is required'); return }
     if (!websiteUrl.trim()) { setError('Website URL is required'); return }
     if (!contactEmail.trim() || !contactEmail.includes('@')) { setError('Valid contact email is required'); return }
     if (!shortDescription.trim() || shortDescription.length < 120 || shortDescription.length > 220) { setError('Short description must be 120-220 characters'); return }
     if (!headquarters.trim()) { setError('Headquarters location is required'); return }
-    if (!teamSize) { setError('Team size is required'); return }
-    if (services.length === 0) { setError('Select at least one service'); return }
+    if (isPaid && !teamSize) { setError('Team size is required'); return }
+    if (services.length === 0) { setError(isFree ? 'Select your main service' : 'Select at least one service'); return }
 
     setSubmitting(true)
     setError('')
@@ -152,20 +162,20 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
           website_url: websiteUrl.trim(),
           contact_email: contactEmail.trim().toLowerCase(),
           short_description: shortDescription.trim(),
-          long_description: longDescription.trim() || null,
+          long_description: isFree ? null : longDescription.trim() || null,
           headquarters: headquarters.trim(),
-          team_size: teamSize,
-          service_tags: services,
-          industry_tags: industries.map(i => i.toLowerCase().replace(/\s+/g, '-')),
-          tool_specializations: tools.split(',').map(t => t.trim().toLowerCase().replace(/\s+/g, '-')).filter(Boolean),
-          regions_served: regions,
-          client_segments: clientSegments,
-          pricing_model: pricingModel || null,
-          hourly_rate_range: hourlyRange || null,
-          minimum_project_budget: minBudget || null,
-          linkedin_url: linkedinUrl.trim() || null,
-          logo_url: logoUrl.trim() || null,
-          clutch_url: clutchUrl.trim() || null,
+          team_size: isFree ? null : teamSize,
+          service_tags: isFree ? services.slice(0, 1) : services,
+          industry_tags: isFree ? [] : industries.map(i => i.toLowerCase().replace(/\s+/g, '-')),
+          tool_specializations: isFree ? [] : tools.split(',').map(t => t.trim().toLowerCase().replace(/\s+/g, '-')).filter(Boolean),
+          regions_served: isFree ? [] : regions,
+          client_segments: isFree ? [] : clientSegments,
+          pricing_model: isFree ? null : pricingModel || null,
+          hourly_rate_range: isFree ? null : hourlyRange || null,
+          minimum_project_budget: isFree ? null : minBudget || null,
+          linkedin_url: isFree ? null : linkedinUrl.trim() || null,
+          logo_url: isFree ? null : logoUrl.trim() || null,
+          clutch_url: isFree ? null : clutchUrl.trim() || null,
           interested_in_ads: interestedInAds,
           selected_tier: selectedTier,
         }),
@@ -218,7 +228,7 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
         <p style={{ fontSize: '1.5rem', fontWeight: 800, color: '#059669', marginBottom: '0.5rem' }}>Submission received!</p>
         <p style={{ fontSize: '1rem', color: '#065F46', lineHeight: 1.6, marginBottom: '1rem' }}>
           {/* 2026-12-01 (Heather): no week count, same as the agent form. */}
-          Your free listing is saved. We publish free agency listings every week, oldest first, and will reach out if we need any additional details.
+          Your free listing is saved. We publish free agency listings after a short check, and will reach out if we need any additional details.
         </p>
         {interestedInAds && (
           <p style={{ fontSize: '0.875rem', color: '#065F46' }}>
@@ -233,7 +243,25 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div>
+      <TierCompare
+        accent="green"
+        rows={AGENCY_COMPARE_ROWS}
+        free={{ name: 'Free listing', price: 'Free', action: { label: isFree ? 'Free listing chosen' : 'Start a free listing', onClick: () => choose('self') }, selected: isFree }}
+        paid={{ name: 'Verified Agency', price: VERIFIED_AGENCY_MONTHLY + '/month', priceNote: 'billed annually, ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD, action: { label: isPaid ? 'Verified Agency chosen' : 'Become a Verified Agency', onClick: () => choose('review') }, selected: isPaid }}
+      />
+      <div ref={formRef} style={{ scrollMarginTop: '5rem' }} />
+      {selectedTier && (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '1.75rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.5rem' }}>
+        <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#111827', margin: 0 }}>
+          {isFree ? 'Free listing: the short form' : 'Verified Agency: ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD}
+        </h2>
+        <button type="button" onClick={() => choose(isFree ? 'review' : 'self')}
+          style={{ background: 'none', border: 'none', padding: 0, fontSize: '0.8125rem', fontWeight: 600, color: '#059669', cursor: 'pointer', fontFamily: 'inherit' }}>
+          {isFree ? 'Switch to Verified Agency' : 'Switch to a free listing'}
+        </button>
+      </div>
 
       {/* Section: Company basics */}
       <div style={{ borderBottom: '1px solid #F3F4F6', paddingBottom: '1.5rem' }}>
@@ -260,6 +288,7 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
               <input value={headquarters} onChange={e => setHeadquarters(e.target.value)} placeholder="e.g. Vancouver, BC, Canada" style={inputStyle} />
             </div>
           </div>
+          {isPaid && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
               <label style={labelStyle}>Team size <span style={{ color: '#EF4444' }}>*</span></label>
@@ -274,6 +303,7 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
               <p style={hintStyle}>Direct link. PNG or SVG, square preferred.</p>
             </div>
           </div>
+          )}
         </div>
       </div>
 
@@ -290,6 +320,7 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
               {charCount}/220 characters (minimum 120)
             </p>
           </div>
+          {isPaid && (
           <div>
             <label style={labelStyle}>Detailed description</label>
             <textarea value={longDescription} onChange={e => setLongDescription(e.target.value)} rows={5}
@@ -297,16 +328,29 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
               style={{ ...inputStyle, resize: 'vertical' }} />
             <p style={hintStyle}>Include specific deployment examples and measurable outcomes where possible.</p>
           </div>
+          )}
         </div>
       </div>
 
+      {isFree && (
+      <div style={{ borderBottom: '1px solid #F3F4F6', paddingBottom: '1.5rem' }}>
+        <label style={labelStyle}>Main service <span style={{ color: '#EF4444' }}>*</span></label>
+        <select value={services[0] ?? ''} onChange={e => setServices(e.target.value ? [e.target.value] : [])} style={inputStyle}>
+          <option value="">Select...</option>
+          {SERVICE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+        <p style={hintStyle}>A free listing shows one service. Verified Agency shows every service you offer.</p>
+      </div>
+      )}
+
+      {isPaid && (<>
       {/* Section: Services & expertise */}
       <div style={{ borderBottom: '1px solid #F3F4F6', paddingBottom: '1.5rem' }}>
         <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1rem' }}>Services &amp; Expertise</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div>
             <label style={labelStyle}>Services offered <span style={{ color: '#EF4444' }}>*</span></label>
-            <p style={{ fontSize: '0.75rem', color: '#6B7280', margin: '0 0 0.5rem' }}>Pick your main service first. A free listing shows only that one.</p>
+            <p style={{ fontSize: '0.75rem', color: '#6B7280', margin: '0 0 0.5rem' }}>Pick your main service first.</p>
             <ServiceCheckboxGroup selected={services} onChange={setServices} />
           </div>
           <div>
@@ -381,34 +425,7 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
         </div>
       </div>
 
-      {/* Listing tier, ruled 2026-09-21b. Last choice before submitting. */}
-      <div style={{ borderBottom: '1px solid #F3F4F6', paddingBottom: '1.5rem' }}>
-        <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1rem' }}>Listing Type</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          {([
-            // Same wording as the cards above the form (lib/vendorPlans AGENCY_TIERS).
-            ...AGENCY_TIERS.map(t => ({ id: t.id as AgencyTier, title: t.name + (t.cadence ? ': ' + t.price + ' ' + t.cadence : ''), text: t.summary + (t.id === 'review' ? ' Live within ' + VERIFIED_AGENCY_TIMELINE + '. Renews yearly; cancel any time.' : ' Published in our weekly batches.') })),
-          ]).map(opt => {
-            const active = selectedTier === opt.id
-            return (
-              <label key={opt.id} style={{
-                display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer',
-                padding: '0.875rem 1rem', borderRadius: '0.625rem',
-                border: active ? '2px solid #2563EB' : '1px solid #D1D5DB',
-                backgroundColor: active ? '#EFF6FF' : 'white',
-              }}>
-                <input type="radio" name="agency-listing-tier" value={opt.id} checked={active}
-                  onChange={() => setSelectedTier(opt.id)}
-                  style={{ marginTop: '0.2rem', accentColor: '#2563EB' }} />
-                <div>
-                  <p style={{ fontWeight: 700, fontSize: '0.9375rem', color: '#111827', margin: '0 0 0.25rem' }}>{opt.title}</p>
-                  <p style={{ fontSize: '0.8125rem', color: '#4B5563', lineHeight: 1.5, margin: 0 }}>{opt.text}</p>
-                </div>
-              </label>
-            )
-          })}
-        </div>
-      </div>
+      </>)}
 
       {/* Vendor Managed upgrade */}
       <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '0.75rem', padding: '1.25rem' }}>
@@ -452,14 +469,16 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
           cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1,
           transition: 'background 0.15s',
         }}>
-        {submitting ? 'Submitting...' : (selectedTier === 'review' ? 'Submit agency and continue to payment →' : 'Submit Agency for Review →')}
+        {submitting ? 'Submitting...' : (isPaid ? 'Submit agency and continue to payment →' : 'Submit free listing →')}
       </button>
 
       <p style={{ fontSize: '0.75rem', color: '#9CA3AF', textAlign: 'center' }}>
         {selectedTier === 'review'
           ? 'You are not charged yet. Submit, then pay ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ' on Stripe\'s secure checkout on the next screen.'
-          : 'Submissions are reviewed before publishing. We may reach out for additional details.'}
+          : 'Free listings are never charged. Submissions are checked before publishing.'}
       </p>
+    </div>
+      )}
     </div>
   )
 }

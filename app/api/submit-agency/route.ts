@@ -41,7 +41,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (!headquarters?.trim()) return NextResponse.json({ error: 'Headquarters is required' }, { status: 400 })
-    if (!team_size) return NextResponse.json({ error: 'Team size is required' }, { status: 400 })
+    // The free short form (2026-12-09) asks for name, website, description,
+    // location, main service and email only. Team size is asked on the Verified form.
+    if (isPaid && !team_size) return NextResponse.json({ error: 'Team size is required' }, { status: 400 })
     if (!service_tags || service_tags.length === 0) return NextResponse.json({ error: 'Select at least one service' }, { status: 400 })
 
     const slug = name.trim().toLowerCase()
@@ -78,7 +80,7 @@ export async function POST(req: NextRequest) {
       short_description: short_description.trim(),
       long_description: long_description || null,
       headquarters: headquarters.trim(),
-      team_size,
+      team_size: team_size || null,
       company_type: 'agency',
       service_tags: service_tags || [],
       // The first service picked is the main one (ruled 2026-12-09).
@@ -142,7 +144,7 @@ export async function POST(req: NextRequest) {
 
             <div style="background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:20px;margin:16px 0">
               <h2 style="margin:0 0 4px;font-size:18px;color:#111827">${name.trim()}</h2>
-              <p style="margin:0 0 12px;font-size:13px;color:#6B7280">${domain} · ${headquarters.trim()} · ${team_size} people</p>
+              <p style="margin:0 0 12px;font-size:13px;color:#6B7280">${domain} · ${headquarters.trim()}${team_size ? ' · ' + team_size + ' people' : ''}</p>
 
               <table style="border-collapse:collapse;width:100%;font-size:14px">
                 <tr style="border-bottom:1px solid #D1FAE5">

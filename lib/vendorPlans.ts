@@ -672,3 +672,48 @@ export function spotlightCheckout(category: string, term: SpotlightTerm): string
 export function isSpotlightCategory(category: string | null | undefined): boolean {
   return !!category && SPOTLIGHT_CATEGORIES.some(c => c.slug === category)
 }
+
+// --- FREE VS PAID TABLES, ruled 2026-12-09 (Heather: the tier is chosen FIRST) --
+// The rows of components/TierCompare on /submit and /submit-agency. true = a
+// tick, false = a dash, text = shown as written. EVERY ROW IS WHAT THE CODE DOES
+// FOR THAT TIER - change the code and the row together.
+export interface CompareRow { label: string; free: boolean | string; paid: boolean | string }
+export const AGENT_COMPARE_ROWS: CompareRow[] = [
+  { label: 'A page in your category that AI assistants can read', free: true, paid: true },
+  { label: 'Link to your site', free: 'Marked unreviewed', paid: 'Plain link' },
+  { label: 'Written by our editors and checked line by line against your own site', free: false, paid: true },
+  { label: 'Editorial scores for autonomy, integrations, pricing, evidence and setup', free: false, paid: true },
+  { label: 'Audited badge with the date we checked, and the pages we checked listed', free: false, paid: true },
+  { label: 'Comparison pages against other audited agents', free: false, paid: true },
+  { label: 'Eligible for our guides and alternatives pages', free: false, paid: true },
+  { label: 'Marked "Editorially audited" in Find an Agent and placed first when the fit is equal', free: false, paid: true },
+  { label: 'Goes live', free: 'After a short check', paid: 'Within 3 business days' },
+]
+// $99 a year shown by the month (Heather 2026-12-09). 99 / 12 = 8.25 exactly.
+export const VERIFIED_AGENCY_MONTHLY = '$8.25'
+export const AGENCY_COMPARE_ROWS: CompareRow[] = [
+  { label: 'A page AI assistants can read', free: 'Basic page', paid: 'Full profile' },
+  { label: 'Services shown', free: 'Main service only', paid: 'Every service you offer' },
+  { label: 'Your own description of your agency', free: false, paid: true },
+  { label: 'Verified Agency badge with the date we checked', free: false, paid: true },
+  { label: 'Your own logo', free: false, paid: true },
+  { label: 'Link to your site', free: 'Marked unreviewed', paid: 'Plain link' },
+  { label: 'Placed above free listings', free: false, paid: true },
+  { label: 'Shown on other agencies\' pages as a similar verified agency', free: false, paid: true },
+  { label: 'Other agencies shown on your page', free: 'Yes', paid: 'No' },
+  { label: 'Open to client reviews', free: true, paid: true },
+  { label: 'Goes live', free: 'After a short check', paid: 'Within ' + VERIFIED_AGENCY_TIMELINE },
+]
+export interface SubmitFaq { q: string; a: string }
+export const AGENT_SUBMIT_FAQ: SubmitFaq[] = [
+  { q: 'Can I start free and upgrade later?', a: 'Yes. Pay for the Editorial Review at any time. We collect the details from your own site and only email you if something cannot be found.' },
+  { q: 'Is the Editorial Review a subscription?', a: 'No. It is paid once.' },
+  { q: 'What if my agent does not qualify?', a: 'A paid review is refunded in full, automatically. Once your listing is live the payment is final.' },
+  { q: 'Does paying change my rating or ranking?', a: 'No. Paying buys the audit against your own site. Ratings and rankings are earned and never sold.' },
+]
+export const AGENCY_SUBMIT_FAQ: SubmitFaq[] = [
+  { q: 'Can I start free and upgrade later?', a: 'Yes. A free listing can become a Verified Agency at any time.' },
+  { q: 'How is Verified Agency billed?', a: VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ', paid up front. It renews each year and you can cancel any time before your renewal date.' },
+  { q: 'What if my agency does not qualify?', a: 'The payment is refunded in full. Once your listing is live the payment for that year is final.' },
+  { q: 'Does paying buy reviews or a rating?', a: 'No. Verified agencies are placed above free listings, and that is said on the page. Client reviews and ratings are earned and never sold.' },
+]

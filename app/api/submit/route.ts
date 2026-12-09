@@ -21,7 +21,15 @@ export async function POST(req: NextRequest) {
       notes ? 'Vendor notes: ' + notes : '',
     ].filter(Boolean).join(' ') || null
 
-    if (!name?.trim() || !developer?.trim() || !short_description?.trim() || !primary_category || !pricing_model || !customer_segment) {
+    // The free short form (2026-12-09) does not ask for the company name or the
+    // customer segment: a free listing is a basic page that shows neither. Both
+    // columns accept an empty value. The Editorial Review form still requires them.
+    const isFreeTier = selected_tier !== 'review' && selected_tier !== 'managed'
+    const dev: string = typeof developer === 'string' ? developer.trim() : ''
+    if (!name?.trim() || !short_description?.trim() || !primary_category || !pricing_model) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    }
+    if (!isFreeTier && (!dev || !customer_segment)) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
@@ -54,7 +62,7 @@ export async function POST(req: NextRequest) {
       try {
         await supabase.from('rejected_submissions').insert({
           name: name?.trim() || null,
-          developer: developer?.trim() || null,
+          developer: dev || null,
           website_url: website_url?.trim() || null,
           short_description: short_description?.trim() || null,
           long_description: long_description?.trim() || null,
@@ -78,7 +86,7 @@ export async function POST(req: NextRequest) {
       try {
         await supabase.from('rejected_submissions').insert({
           name: name?.trim() || null,
-          developer: developer?.trim() || null,
+          developer: dev || null,
           website_url: website_url?.trim() || null,
           short_description: short_description?.trim() || null,
           long_description: long_description?.trim() || null,
@@ -110,7 +118,7 @@ export async function POST(req: NextRequest) {
               </div>
               <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:16px;margin:12px 0;font-size:14px;color:#111827">
                 <p style="margin:0 0 8px"><strong>Why flagged:</strong> ${safe(screen.flags.join('; '))}</p>
-                <p style="margin:0 0 4px"><strong>Name:</strong> ${safe(name.trim())} · by ${safe(developer.trim())}</p>
+                <p style="margin:0 0 4px"><strong>Name:</strong> ${safe(name.trim())} · by ${safe(dev || 'company not given')}</p>
                 <p style="margin:0 0 4px"><strong>Website (not linked):</strong> ${website_url?.trim() ? safe(website_url.trim()) : 'Not provided'}</p>
                 <p style="margin:0 0 4px"><strong>Contact:</strong> ${safe(submitter_email)}</p>
                 <p style="margin:0"><strong>Short description:</strong> ${safe(short_description.trim())}</p>
@@ -131,7 +139,7 @@ export async function POST(req: NextRequest) {
     const { data: existing } = await supabase.from('agents').select('slug').eq('slug', slug).single()
     if (existing) slug = slug + '-' + Date.now().toString().slice(-4)
 
-      const searchText = [name, developer, short_description, long_description ?? ''].join(' ')
+      const searchText = [name, dev, short_description, long_description ?? ''].filter(Boolean).join(' ')
 
       // The tier arrives from the browser and lands in a CHECK-constrained column.
       // Anything unrecognized becomes 'self' so a malformed value can never throw
@@ -144,7 +152,7 @@ export async function POST(req: NextRequest) {
     const { error } = await supabase.from('agents').insert({
       name: name.trim(),
       slug,
-      developer: developer.trim(),
+      developer: dev || null,
       website_url: website_url.trim(),
       pricing_url: pricing_url?.trim() || null,
       logo_url: logo_url?.trim() || null,
@@ -156,7 +164,7 @@ export async function POST(req: NextRequest) {
       // A one-time price is not monthly (added 2026-11-22). billing_period is
       // otherwise left unset at submission and decided at the editorial check.
       ...(pricing_model === 'one-time' ? { billing_period: 'one-time' } : {}),
-      customer_segment,
+      customer_segment: customer_segment || null,
       submitter_email: submitter_email.trim().toLowerCase(),
       industry_tags: [],
       capability_tags: [],
@@ -207,7 +215,7 @@ export async function POST(req: NextRequest) {
 
             <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:20px;margin:16px 0">
               <h2 style="margin:0 0 4px;font-size:18px;color:#111827">${name.trim()}</h2>
-              <p style="margin:0 0 12px;font-size:13px;color:#6B7280">by ${developer.trim()}${domain ? ' · ' + domain : ''}</p>
+              <p style="margin:0 0 12px;font-size:13px;color:#6B7280">${dev ? 'by ' + dev : 'company not given (free short form)'}${domain ? ' · ' + domain : ''}</p>
 
               <table style="border-collapse:collapse;width:100%;font-size:14px">
                 <tr style="border-bottom:1px solid #F3F4F6">
@@ -220,7 +228,7 @@ export async function POST(req: NextRequest) {
                 </tr>
                 <tr style="border-bottom:1px solid #F3F4F6">
                   <td style="padding:8px 12px 8px 0;color:#9CA3AF">Segment</td>
-                  <td style="padding:8px 0;color:#111827">${customer_segment}</td>
+                  <td style="padding:8px 0;color:#111827">${customer_segment || 'Not asked (free short form)'}</td>
                 </tr>
                 <tr style="border-bottom:1px solid #F3F4F6">
                   <td style="padding:8px 12px 8px 0;color:#9CA3AF">Website</td>
@@ -299,8 +307,8 @@ export async function POST(req: NextRequest) {
       } else {
         // 2026-11-25 (Heather): no week count and no $129 pitch to a free submitter.
         nextSteps =
-          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Your free submission is saved. We publish free listings every week, oldest first, and we will email you the day yours goes live.</p>' +
-          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">If you would rather not wait, a one-time Editorial Review is $39 and gets you live within 3 business days. Use the same agent name at checkout so we can match it.</p>' +
+          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Your free submission is saved. A free listing is a basic page with the details you gave us. We publish free listings after a short check, and we will email you the day yours goes live.</p>' +
+          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">If you would rather have the audited listing, a one-time Editorial Review is $39 and gets you live within 3 business days. We collect the details from your own site. Use the same agent name at checkout so we can match it.</p>' +
           button(EDITORIAL_REVIEW_PAYMENT_LINK, 'Get the Editorial Review: $39') +
           '<p style="margin:0;font-size:13px;color:#6B7280;line-height:1.6">Refunded in full if your agent does not qualify. Your free submission stands either way.</p>'
       }
@@ -312,7 +320,7 @@ export async function POST(req: NextRequest) {
         html:
           '<div style="font-family:system-ui,sans-serif;max-width:600px;color:#111827">' +
             '<p style="font-size:15px;line-height:1.6">Thanks for submitting <strong>' + esc(name.trim()) + '</strong> to The AI Agent Index.</p>' +
-            '<p style="font-size:14px;color:#6B7280;line-height:1.6">Our editorial team researches and writes every listing independently. What you told us guides that research rather than being published as you wrote it.</p>' +
+            '<p style="font-size:14px;color:#6B7280;line-height:1.6">' + (isFreeTier ? 'A free listing shows the short description you wrote. Audited listings are researched and written by our editorial team.' : 'Our editorial team researches and writes every audited listing independently. What you told us guides that research rather than being published as you wrote it.') + '</p>' +
             '<div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:16px 20px;margin:20px 0">' +
               '<p style="margin:0 0 4px;font-size:12px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:0.05em">You chose</p>' +
               '<p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#111827">' + esc(tierLine) + '</p>' +
