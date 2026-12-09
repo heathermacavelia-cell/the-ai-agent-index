@@ -27,8 +27,8 @@ function ActionButton({ action, style }: { action: CompareAction; style: CSSProp
   return <button type="button" onClick={action.onClick} style={{ ...style, cursor: 'pointer', fontFamily: 'inherit' }}>{action.label}</button>
 }
 
-export default function TierCompare({ rows, free, paid, badge = 'Recommended', accent = 'blue', theme = 'light' }: {
-  rows: CompareRow[]; free: CompareColumn; paid: CompareColumn; badge?: string; accent?: 'blue' | 'green'; theme?: 'light' | 'dark'
+export default function TierCompare({ rows, free, paid, title = 'Choose your listing', note = 'The button under each column opens its form.', badge = 'Recommended', accent = 'blue', theme = 'light' }: {
+  rows: CompareRow[]; free: CompareColumn; paid: CompareColumn; title?: string; note?: string; badge?: string; accent?: 'blue' | 'green'; theme?: 'light' | 'dark'
 }) {
   const c = PALETTE[accent]
   const dark = theme === 'dark'
@@ -38,7 +38,7 @@ export default function TierCompare({ rows, free, paid, badge = 'Recommended', a
   const line = dark ? '#1F2937' : '#E5E7EB'
   const paidBg = dark ? '#111C33' : c.tint
   const paidEdge = '2px solid ' + c.strong
-  const th: CSSProperties = { padding: '1rem 0.75rem', textAlign: 'center', verticalAlign: 'bottom', width: '29%' }
+  const th: CSSProperties = { padding: '0.875rem 0.75rem', textAlign: 'center', verticalAlign: 'middle', width: '29%' }
   const td: CSSProperties = { padding: '0.625rem 0.75rem', textAlign: 'center', fontSize: '0.8125rem', color: text, borderTop: '1px solid ' + line, lineHeight: 1.4 }
   const btn: CSSProperties = { display: 'inline-block', fontSize: '0.8125rem', fontWeight: 700, textDecoration: 'none', padding: '0.5625rem 0.75rem', borderRadius: '0.5rem', border: 'none', lineHeight: 1.3 }
   const freeBtn: CSSProperties = { ...btn, color: head, backgroundColor: dark ? '#1F2937' : 'white', border: '1px solid ' + (free.selected ? head : dark ? '#374151' : '#D1D5DB') }
@@ -48,17 +48,21 @@ export default function TierCompare({ rows, free, paid, badge = 'Recommended', a
       <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed' }}>
         <thead>
           <tr>
-            <th style={{ ...th, width: '42%' }}><span style={{ position: 'absolute', left: '-9999px' }}>What you get</span></th>
+            {/* The first header cell carries the heading, so it is never an empty box (Heather 2026-12-09). */}
+            <th scope="col" style={{ ...th, width: '42%', textAlign: 'left', padding: '0.875rem 0.75rem 0.875rem 1rem' }}>
+              <span style={{ display: 'block', fontSize: '1.125rem', fontWeight: 800, color: head, letterSpacing: '-0.01em' }}>{title}</span>
+              {note && <span style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 400, color: muted, lineHeight: 1.45, marginTop: '0.25rem' }}>{note}</span>}
+            </th>
             <th scope="col" style={th}>
               <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 700, color: head }}>{free.name}</span>
               <span style={{ display: 'block', fontSize: '1.375rem', fontWeight: 800, color: head, letterSpacing: '-0.02em' }}>{free.price}</span>
               {free.priceNote && <span style={{ display: 'block', fontSize: '0.6875rem', fontWeight: 400, color: muted }}>{free.priceNote}</span>}
             </th>
             <th scope="col" style={{ ...th, backgroundColor: paidBg, borderLeft: paidEdge, borderRight: paidEdge, borderTop: paidEdge }}>
-              {badge && <span style={{ display: 'inline-block', fontSize: '0.625rem', fontWeight: 700, color: 'white', backgroundColor: c.strong, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0.15rem 0.4rem', borderRadius: '0.25rem', marginBottom: '0.375rem' }}>{badge}</span>}
+              {badge && <span style={{ display: 'inline-block', fontSize: '0.625rem', fontWeight: 700, color: 'white', backgroundColor: c.strong, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0.15rem 0.4rem', borderRadius: '0.25rem', marginBottom: '0.25rem' }}>{badge}</span>}
               <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 700, color: head }}>{paid.name}</span>
               <span style={{ display: 'block', fontSize: '1.375rem', fontWeight: 800, color: dark ? '#93C5FD' : c.dark, letterSpacing: '-0.02em' }}>{paid.price}</span>
-              {paid.priceNote && <span style={{ display: 'block', fontSize: '0.6875rem', fontWeight: 400, color: muted }}>{paid.priceNote}</span>}
+              {paid.priceNote && <span style={{ display: 'block', fontSize: '0.6875rem', fontWeight: 400, color: muted, lineHeight: 1.3 }}>{paid.priceNote}</span>}
             </th>
           </tr>
         </thead>
