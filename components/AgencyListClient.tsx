@@ -3,7 +3,8 @@ import { useState, useMemo } from 'react'
 import type { Agency } from '@/types/agency'
 import AgentLogo from '@/components/AgentLogo'
 import Link from 'next/link'
-import { hasAgencyBadge, badgeName, paidAgencyLogo, tierRank, isThinListing, primaryService } from '@/lib/agencyTier'
+import { hasAgencyBadge, badgeName, paidAgencyLogo, tierRank, isThinListing, primaryService, isPaidAgency } from '@/lib/agencyTier'
+import { outboundRel } from '@/lib/outboundRel'
 import { normalizeTools, toolLabel } from '@/lib/agencyTools'
 
 const SERVICE_LABELS: Record<string, string> = {
@@ -187,7 +188,10 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
         const hasSiteReviews = agency.rating_avg > 0 && agency.rating_count > 0
         const rate = agency.hourly_rate_range && agency.hourly_rate_range !== 'Not applicable' ? agency.hourly_rate_range : null
         return (
-          <Link key={agency.id} href={`/agencies/${agency.slug}`} className={'ag-card' + (agency.is_featured ? ' ag-card-featured' : '')}>
+          // A paid (Verified) agency also gets a Visit website link on its hub card, as Clutch Verified
+          // does (Heather 2026-12-09). It is a SIBLING of the card link: a link may not sit inside a link.
+          <div key={agency.id} className={'ag-card-wrap' + (isPaidAgency(agency) && agency.website_url ? ' ag-card-paid' : '')}>
+          <Link href={`/agencies/${agency.slug}`} className={'ag-card' + (agency.is_featured ? ' ag-card-featured' : '')}>
             <div className="ag-card-top">
               <AgentLogo name={agency.name} websiteUrl={agency.website_url} faviconDomain={agency.favicon_domain} logoUrl={paidAgencyLogo(agency)} size="md" />
               <div className="hp-min0 hp-grow">
@@ -224,6 +228,10 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
               </div>
             </div>
           </Link>
+          {isPaidAgency(agency) && agency.website_url && (
+            <a className="ag-visit" href={agency.website_url} target="_blank" rel={outboundRel({ verified: true })}>Visit website</a>
+          )}
+          </div>
         )
       })}
       </div>

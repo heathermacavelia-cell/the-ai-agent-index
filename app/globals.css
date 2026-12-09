@@ -1985,6 +1985,12 @@ body {
 .ag-ratings { display: flex; gap: 14px; font-size: 14px; margin-top: 2px !important; }
 .ag-clutch { color: #C2410C; font-weight: 600; }
 .ag-view { flex: none; padding: 9px 16px; border-radius: 6px; background: #047857; color: #FFFFFF; font-size: 14px; font-weight: 600; }
+/* Verified agencies: Visit website beside View profile on the hub card (2026-12-09). Sits over the card, outside its link. */
+.ag-card-wrap { position: relative; }
+.ag-card-paid .ag-card-top { align-items: flex-start; }
+.ag-card-paid .ag-view { margin-right: 138px; }
+.cp a.ag-visit { position: absolute; top: 21px; right: 25px; width: 128px; box-sizing: border-box; text-align: center; padding: 8px 0; border-radius: 6px; border: 1px solid #047857; background: #FFFFFF; color: #047857; font-size: 14px; font-weight: 600; }
+.cp a.ag-visit:hover { text-decoration: none; background: #ECFDF5; }
 .ag-card-body { display: grid; grid-template-columns: 220px 240px minmax(0, 1fr); gap: 28px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #EEF0F3; }
 .ag-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #374151; }
 .ag-facts li { display: flex; align-items: center; gap: 8px; }
@@ -2014,6 +2020,9 @@ body {
   .ag-finder { grid-template-columns: minmax(0, 1fr); }
   .ag-card-top { flex-wrap: wrap; }
   .ag-view { order: 3; width: 100%; text-align: center; box-sizing: border-box; }
+  .ag-card-paid .ag-view { margin-right: 0; }
+  .cp .ag-card-paid a.ag-card { padding-bottom: 72px; }
+  .cp a.ag-visit { top: auto; bottom: 21px; left: 25px; right: 25px; width: auto; }
   .ag-card-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
 
