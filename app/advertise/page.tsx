@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import AdvertiseForm from '@/components/AdvertiseForm'
+import AdvertiseSwitch from '@/components/AdvertiseSwitch'
 import AiCrawlerStats from '@/components/AiCrawlerStats'
 import { getAiReadsSummary } from '@/lib/aiReads'
 import { readAuditNumbers, auditNumbersSentence } from '@/lib/auditNumbers'
@@ -54,6 +55,7 @@ export default async function AdvertisePage() {
 
       {/* Hero */}
       <section style={{ maxWidth: '860px', margin: '0 auto', padding: '5rem 1.5rem 3rem' }}>
+        <div><AdvertiseSwitch active="agents" /></div>
         <div style={{ display: 'inline-block', backgroundColor: '#0F172A', border: '1px solid #1F2937', borderRadius: '2rem', padding: '0.25rem 0.875rem', marginBottom: '1.5rem' }}>
           <span style={{ color: '#60A5FA', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Advertising and sponsorship</span>
         </div>

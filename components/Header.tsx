@@ -1,19 +1,22 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 import McpMark from '@/components/McpMark'
-import { getTier } from '@/lib/vendorPlans'
+import { getTier, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { CATEGORIES } from '@/lib/categories'
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [submitOpen, setSubmitOpen] = useState(false)
+  const [advertiseOpen, setAdvertiseOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const submitRef = useRef<HTMLDivElement>(null)
+  const advertiseRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setDropdownOpen(false)
       if (submitRef.current && !submitRef.current.contains(e.target as Node)) setSubmitOpen(false)
+      if (advertiseRef.current && !advertiseRef.current.contains(e.target as Node)) setAdvertiseOpen(false)
     }
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
@@ -113,7 +116,7 @@ export default function Header() {
                       <span style={{ color: '#34D399', fontSize: '0.8125rem', fontWeight: 700 }}>Submit an Agency</span>
                       <span style={{ fontSize: '0.5rem', padding: '0.1rem 0.3rem', borderRadius: '9999px', backgroundColor: '#065F46', color: '#A7F3D0', fontWeight: 700, textTransform: 'uppercase' }}>Services</span>
                     </div>
-                    <div style={{ color: '#9CA3AF', fontSize: '0.6875rem', lineHeight: 1.4, marginTop: '0.25rem' }}>Consulting or services firm that builds AI solutions for clients. Free listing, Independently Reviewed badge available.</div>
+                    <div style={{ color: '#9CA3AF', fontSize: '0.6875rem', lineHeight: 1.4, marginTop: '0.25rem' }}>Consulting or services firm that builds AI solutions for clients. Free listing, or Verified Agency for {VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD}.</div>
                   </a>
                 </div>
               )}
@@ -122,7 +125,33 @@ export default function Header() {
             <a href="/alternatives" style={{ color: '#9CA3AF', fontSize: '0.8125rem', padding: '0.375rem 0.5rem', textDecoration: 'none', whiteSpace: 'nowrap' }} className="desktop-only">Alternatives</a>
             <a href="/resources/guides" style={{ color: '#9CA3AF', fontSize: '0.8125rem', padding: '0.375rem 0.5rem', textDecoration: 'none', whiteSpace: 'nowrap' }} className="desktop-only">Guides</a>
             <a href="/stacks" style={{ color: '#9CA3AF', fontSize: '0.8125rem', padding: '0.375rem 0.5rem', textDecoration: 'none', whiteSpace: 'nowrap' }} className="desktop-only">Stacks</a>
-            <a href="/advertise" style={{ color: '#FBBF24', fontSize: '0.8125rem', padding: '0.375rem 0.5rem', textDecoration: 'none', fontWeight: 600, whiteSpace: 'nowrap' }} className="desktop-only">Advertise</a>
+            {/* Advertise dropdown (2026-12-09): agents and agencies are sold apart. */}
+            <div ref={advertiseRef} style={{ position: 'relative' }} className="desktop-only">
+              <button onClick={() => setAdvertiseOpen(!advertiseOpen)} aria-expanded={advertiseOpen}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: '#FBBF24', fontSize: '0.8125rem', padding: '0.375rem 0.5rem', fontWeight: 600, whiteSpace: 'nowrap', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+                Advertise
+                <svg width='8' height='8' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='3' style={{ transform: advertiseOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}><path d='M6 9l6 6 6-6'/></svg>
+              </button>
+              {advertiseOpen && (
+                <div style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, backgroundColor: '#0F172A', border: '1px solid #1F2937', borderRadius: '0.75rem', padding: '0.5rem', minWidth: '280px', boxShadow: '0 20px 40px rgba(0,0,0,0.4)', zIndex: 100 }}>
+                  <a href='/advertise' onClick={() => setAdvertiseOpen(false)}
+                    style={{ display: 'block', padding: '0.75rem', borderRadius: '0.5rem', textDecoration: 'none' }}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor='#1F2937'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor='transparent'}>
+                    <div style={{ color: 'white', fontSize: '0.8125rem', fontWeight: 700, marginBottom: '0.25rem' }}>For AI agents</div>
+                    <div style={{ color: '#9CA3AF', fontSize: '0.6875rem', lineHeight: 1.4 }}>Upgraded Listing, category and comparison placements, and the hands-on agent test.</div>
+                  </a>
+                  <div style={{ borderTop: '1px solid #1F2937', margin: '0.25rem 0' }} />
+                  <a href='/advertise/agencies' onClick={() => setAdvertiseOpen(false)}
+                    style={{ display: 'block', padding: '0.75rem', borderRadius: '0.5rem', textDecoration: 'none' }}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor='#1F2937'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor='transparent'}>
+                    <div style={{ color: '#34D399', fontSize: '0.8125rem', fontWeight: 700, marginBottom: '0.25rem' }}>For agencies</div>
+                    <div style={{ color: '#9CA3AF', fontSize: '0.6875rem', lineHeight: 1.4 }}>Upgrade a free listing to Verified Agency ({VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD}), or Agency Spotlight on the tool pages.</div>
+                  </a>
+                </div>
+              )}
+            </div>
             <a href="/api/agents" target="_blank" rel="noopener noreferrer"
               style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: '#4B5563', fontSize: '0.6875rem', fontFamily: 'monospace', textDecoration: 'none' }} className="desktop-only">
               <span style={{ width: '0.375rem', height: '0.375rem', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}/>
@@ -170,7 +199,8 @@ export default function Header() {
             <a href="/alternatives" onClick={() => setMenuOpen(false)} style={{ color: '#D1D5DB', fontSize: '0.9375rem', padding: '0.625rem 0.5rem', textDecoration: 'none', borderBottom: '1px solid #1F2937' }}>Alternatives</a>
             <a href="/submit" onClick={() => setMenuOpen(false)} style={{ color: '#60A5FA', fontSize: '0.9375rem', padding: '0.625rem 0.5rem', textDecoration: 'none', fontWeight: 600, borderBottom: '1px solid #1F2937' }}>+ Submit an Agent</a>
             <a href="/submit-agency" onClick={() => setMenuOpen(false)} style={{ color: '#34D399', fontSize: '0.9375rem', padding: '0.625rem 0.5rem', textDecoration: 'none', fontWeight: 600, borderBottom: '1px solid #1F2937' }}>+ Submit an Agency</a>
-            <a href="/advertise" onClick={() => setMenuOpen(false)} style={{ color: '#FBBF24', fontSize: '0.9375rem', padding: '0.625rem 0.5rem', textDecoration: 'none', fontWeight: 600 }}>Advertise</a>
+            <a href="/advertise" onClick={() => setMenuOpen(false)} style={{ color: '#FBBF24', fontSize: '0.9375rem', padding: '0.625rem 0.5rem', textDecoration: 'none', fontWeight: 600, borderBottom: '1px solid #1F2937' }}>Advertise: AI agents</a>
+            <a href="/advertise/agencies" onClick={() => setMenuOpen(false)} style={{ color: '#FBBF24', fontSize: '0.9375rem', padding: '0.625rem 0.5rem', textDecoration: 'none', fontWeight: 600 }}>Advertise: agencies</a>
           </div>
         </div>
       )}

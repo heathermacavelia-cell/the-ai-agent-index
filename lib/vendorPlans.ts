@@ -208,6 +208,45 @@ export const VERIFIED_AGENCY_PRICE = '$99'
 export const VERIFIED_AGENCY_PERIOD = 'a year'
 export const VERIFIED_AGENCY_TIMELINE = '3 business days'
 
+// The two agency choices, as /submit-agency, the form and /advertise/agencies show
+// them (Heather 2026-12-09: "done more like the agent side"). Every point is what
+// lib/agencyTier does for that tier; change the code and this list together.
+export interface AgencyTierCard { id: 'self' | 'review'; name: string; price: string; cadence: string; tag: string; summary: string; points: string[] }
+export const AGENCY_TIERS: AgencyTierCard[] = [
+  {
+    id: 'self',
+    name: 'Free listing',
+    price: 'Free',
+    cadence: '',
+    tag: 'Published in weekly batches',
+    summary: 'A basic listing: your name, main service, location and a link to your site.',
+    points: [
+      'A basic page: your name, your main service, location, team size, budget, tools and a link to your site',
+      'Published in our weekly batches after a short check, and we email you the day it goes live',
+      'The link to your site is marked as unreviewed (rel="ugc")',
+      'Verified agencies are shown on your page',
+      'Open to client reviews',
+    ],
+  },
+  {
+    id: 'review',
+    name: 'Verified Agency',
+    price: VERIFIED_AGENCY_PRICE,
+    cadence: VERIFIED_AGENCY_PERIOD,
+    tag: 'Live in ' + VERIFIED_AGENCY_TIMELINE,
+    summary: 'Checked against your live site, with your full profile page and the Verified Agency badge.',
+    points: [
+      'Checked against your live site, with the Verified Agency badge and the date we checked',
+      'Your full profile page: every service you offer and your own description',
+      'Your own logo, and a plain link to your site',
+      'Placed above free listings, and shown on other agencies\' pages as a similar verified agency',
+      'No other agencies shown on your page',
+      'Re-checked every year. Renews yearly, cancel any time',
+      'Paid up front and refunded in full if your agency does not qualify',
+    ],
+  },
+]
+
 // 'managed' is no longer offered on the submit form. Since 2026-09-27 a row with
 // submitted_tier = 'managed' is a PAYING Upgraded Listing holder: the homepage
 // Featured table (app/page.tsx pickFeatured) always shows those rows first.

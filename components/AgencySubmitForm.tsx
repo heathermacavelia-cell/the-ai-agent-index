@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { VERIFIED_AGENCY_PAYMENT_LINK, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, VERIFIED_AGENCY_TIMELINE, SPOTLIGHT_CATEGORIES } from '@/lib/vendorPlans'
+import { VERIFIED_AGENCY_PAYMENT_LINK, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, VERIFIED_AGENCY_TIMELINE, SPOTLIGHT_CATEGORIES, AGENCY_TIERS } from '@/lib/vendorPlans'
 
 type AgencyTier = 'self' | 'review'
 
@@ -386,8 +386,8 @@ export default function AgencySubmitForm({ freeWaitWeeks = null }: { freeWaitWee
         <p style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1rem' }}>Listing Type</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           {([
-            { id: 'self' as AgencyTier, title: 'Free listing', text: 'A basic listing in the directory: your name, your main service, your location and a link to your site, marked as unreviewed (rel="ugc"). We publish free listings every week after a short check.' },
-            { id: 'review' as AgencyTier, title: 'Verified Agency: ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD, text: 'We check your agency against your live site within ' + VERIFIED_AGENCY_TIMELINE + ' and again every year. You get your full profile page with all your services and your description, the Verified Agency badge with the date we checked, your own logo, a plain link to your site, placement above free listings, and a place in the "Similar verified agencies" box on other agencies\' pages. Renews yearly; cancel any time.' },
+            // Same wording as the cards above the form (lib/vendorPlans AGENCY_TIERS).
+            ...AGENCY_TIERS.map(t => ({ id: t.id as AgencyTier, title: t.name + (t.cadence ? ': ' + t.price + ' ' + t.cadence : ''), text: t.summary + (t.id === 'review' ? ' Live within ' + VERIFIED_AGENCY_TIMELINE + '. Renews yearly; cancel any time.' : ' Published in our weekly batches.') })),
           ]).map(opt => {
             const active = selectedTier === opt.id
             return (
