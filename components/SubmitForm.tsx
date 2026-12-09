@@ -197,7 +197,7 @@ export default function SubmitForm({ aiReadsByCategory = {} }: { aiReadsByCatego
               Thanks, {form.name.trim()} is saved.
             </p>
             <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>
-              We publish free listings after a short check, and we will email you the day yours goes live.
+              We publish free listings in weekly batches, and we will email you the day yours goes live.
             </p>
           </div>
           <div style={{ backgroundColor: '#0B1220', borderRadius: '0.75rem', padding: '1.25rem', marginTop: '0.875rem', color: 'white' }}>

@@ -307,7 +307,7 @@ export async function POST(req: NextRequest) {
       } else {
         // 2026-11-25 (Heather): no week count and no $129 pitch to a free submitter.
         nextSteps =
-          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Your free submission is saved. A free listing is a basic page with the details you gave us. We publish free listings after a short check, and we will email you the day yours goes live.</p>' +
+          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Your free submission is saved. A free listing is a basic page with the details you gave us. We publish free listings in weekly batches, and we will email you the day yours goes live.</p>' +
           '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">If you would rather have the audited listing, a one-time Editorial Review is $39 and gets you live within 3 business days. We collect the details from your own site. Use the same agent name at checkout so we can match it.</p>' +
           button(EDITORIAL_REVIEW_PAYMENT_LINK, 'Get the Editorial Review: $39') +
           '<p style="margin:0;font-size:13px;color:#6B7280;line-height:1.6">Refunded in full if your agent does not qualify. Your free submission stands either way.</p>'

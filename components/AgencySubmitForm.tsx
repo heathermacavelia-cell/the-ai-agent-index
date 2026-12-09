@@ -228,7 +228,7 @@ export default function AgencySubmitForm() {
         <p style={{ fontSize: '1.5rem', fontWeight: 800, color: '#059669', marginBottom: '0.5rem' }}>Submission received!</p>
         <p style={{ fontSize: '1rem', color: '#065F46', lineHeight: 1.6, marginBottom: '1rem' }}>
           {/* 2026-12-01 (Heather): no week count, same as the agent form. */}
-          Your free listing is saved. We publish free agency listings after a short check, and will reach out if we need any additional details.
+          Your free listing is saved. We publish free agency listings in weekly batches, and will reach out if we need any additional details.
         </p>
         {interestedInAds && (
           <p style={{ fontSize: '0.875rem', color: '#065F46' }}>
@@ -248,7 +248,7 @@ export default function AgencySubmitForm() {
         accent="green"
         rows={AGENCY_COMPARE_ROWS}
         free={{ name: 'Free listing', price: 'Free', action: { label: isFree ? 'Free listing chosen' : 'Start a free listing', onClick: () => choose('self') }, selected: isFree }}
-        paid={{ name: 'Verified Agency', price: VERIFIED_AGENCY_MONTHLY + '/month', priceNote: 'billed annually, ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD, action: { label: isPaid ? 'Verified Agency chosen' : 'Become a Verified Agency', onClick: () => choose('review') }, selected: isPaid }}
+        paid={{ name: 'Verified Agency', price: VERIFIED_AGENCY_MONTHLY + '/month', priceNote: 'billed annually, ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD, action: { label: isPaid ? 'Verified chosen' : 'Get verified', onClick: () => choose('review') }, selected: isPaid }}
       />
       <div ref={formRef} style={{ scrollMarginTop: '5rem' }} />
       {selectedTier && (

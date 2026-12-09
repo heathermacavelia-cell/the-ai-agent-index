@@ -687,7 +687,7 @@ export const AGENT_COMPARE_ROWS: CompareRow[] = [
   { label: 'Comparison pages against other audited agents', free: false, paid: true },
   { label: 'Eligible for our guides and alternatives pages', free: false, paid: true },
   { label: 'Marked "Editorially audited" in Find an Agent and placed first when the fit is equal', free: false, paid: true },
-  { label: 'Goes live', free: 'After a short check', paid: 'Within 3 business days' },
+  { label: 'Goes live', free: 'In weekly batches', paid: 'Within 3 business days' },
 ]
 // $99 a year shown by the month (Heather 2026-12-09). 99 / 12 = 8.25 exactly.
 export const VERIFIED_AGENCY_MONTHLY = '$8.25'
@@ -702,7 +702,7 @@ export const AGENCY_COMPARE_ROWS: CompareRow[] = [
   { label: 'Shown on other agencies\' pages as a similar verified agency', free: false, paid: true },
   { label: 'Other agencies shown on your page', free: 'Yes', paid: 'No' },
   { label: 'Open to client reviews', free: true, paid: true },
-  { label: 'Goes live', free: 'After a short check', paid: 'Within ' + VERIFIED_AGENCY_TIMELINE },
+  { label: 'Goes live', free: 'In weekly batches', paid: 'Within ' + VERIFIED_AGENCY_TIMELINE },
 ]
 export interface SubmitFaq { q: string; a: string }
 export const AGENT_SUBMIT_FAQ: SubmitFaq[] = [
