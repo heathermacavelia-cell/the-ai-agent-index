@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { ratingPayload } from '@/lib/rating'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
-import { isVendorSupplied, vendorClaims } from '@/lib/vendorSupplied'
+import { isVendorSupplied, vendorClaims, vendorFields } from '@/lib/vendorSupplied'
 
 export const dynamic = 'force-dynamic'
 
@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
   const shaped = resolved.map(shapeRating).map((row: any) => {
     const { vendor_sources, last_verified_at, ...rest } = row
     const supplied = isVendorSupplied(row)
-    return { ...rest, audited: !!last_verified_at, vendor_supplied: supplied, ...(supplied ? { vendor_claims: vendorClaims(row) } : {}) }
+    return { ...rest, audited: !!last_verified_at, vendor_supplied: supplied, vendor_fields: vendorFields(row), ...(supplied ? { vendor_claims: vendorClaims(row) } : {}) }
   })
 
   return NextResponse.json(shaped, {

@@ -5,7 +5,8 @@ import { agentEmails, agentIdsByPrivateEmail } from '@/lib/privateContacts'
 
 export const dynamic = 'force-dynamic'
 
-// Stops the badge/link outreach for every listing at the same vendor address.
+// Stops our listing emails (the badge outreach and the 'complete your listing'
+// invitation) for every listing at the same vendor address.
 // It changes nothing on the listing itself.
 async function optOut(req: NextRequest): Promise<boolean> {
   const params = new URL(req.url).searchParams
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
   }
   const action = '/api/outreach-unsubscribe?s=' + encodeURIComponent(slug) + '&t=' + encodeURIComponent(params.get('t') ?? '')
   return page(
-    'Stop emails about the listing badge?</p>' +
+    'Stop emails from us about your listing?</p>' +
     '<form method="post" action="' + action + '" style="margin-top:1.25rem">' +
     '<button type="submit" style="font:inherit;font-size:15px;padding:0.6rem 1.25rem;border-radius:6px;border:1px solid #334155;background:#334155;color:#fff;cursor:pointer">Yes, stop these emails</button>' +
     '</form><p style="font-size:13px;color:#64748B;margin-top:1rem">Your listing is not affected either way.'
@@ -60,6 +61,6 @@ export async function POST(req: NextRequest) {
   const body = type.includes('application/x-www-form-urlencoded') ? await req.text() : ''
   if (body.includes('List-Unsubscribe=One-Click')) return NextResponse.json({ success: ok })
   return ok
-    ? page("Done. We won't email you about badges again. Your listing is not affected.")
+    ? page("Done. We won't email you about your listing again. Your listing is not affected.")
     : page('This link is not valid. Reply to our email and we will remove you by hand.')
 }

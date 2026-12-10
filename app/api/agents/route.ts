@@ -1,4 +1,4 @@
-import { isVendorSupplied } from "@/lib/vendorSupplied";
+import { isVendorSupplied, vendorFields } from "@/lib/vendorSupplied";
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { VERTICAL_SLUG_SET, SEGMENT_SLUG_SET, customerSegmentFilterValues } from "@/lib/taxonomy";
@@ -273,7 +273,9 @@ export async function GET(request: Request) {
 
   // vendor_supplied is true only while the details are the vendor's own and we have
   // not audited them (lib/vendorSupplied). Machine consumers get the same flag the page shows.
-  rows = rows.map((row) => ({ ...row, vendor_supplied: isVendorSupplied(row) }));
+  // vendor_fields names the single facts a vendor filled in on an older free listing
+  // ('complete your listing'). Only on the full record, which carries vendor_sources.
+  rows = rows.map((row) => ({ ...row, vendor_supplied: isVendorSupplied(row), ...('vendor_sources' in row ? { vendor_fields: vendorFields(row) } : {}) }));
 
   return NextResponse.json(rows, {
     status: 200,

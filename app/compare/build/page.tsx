@@ -1,5 +1,5 @@
 'use client'
-import { mcpClaimText, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
+import { mcpClaimText, VENDOR_FIELD_LABELS, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
 import { useCompare } from '@/components/CompareProvider'
 import AgentLogo from '@/components/AgentLogo'
 import { categoryShort } from '@/lib/categories'
@@ -51,6 +51,7 @@ interface AgentDetail {
   capability_tags: string[] | null
   audited?: boolean
   vendor_supplied?: boolean
+  vendor_fields?: string[]
   vendor_claims?: { mcp_status: string | null; integrations: string[] } | null
 }
 
@@ -610,7 +611,7 @@ function CompareBuildContent() {
                           {agent.name}
                         </Link>
                         {agent.audited === false && (
-                          <span style={{ fontSize: '0.6875rem', fontWeight: 500, color: '#6B7280', lineHeight: 1.35 }}>{agent.vendor_supplied ? VENDOR_SUPPLIED_LABEL : 'Not yet audited'}</span>
+                          <span style={{ fontSize: '0.6875rem', fontWeight: 500, color: '#6B7280', lineHeight: 1.35 }}>{agent.vendor_supplied ? VENDOR_SUPPLIED_LABEL : agent.vendor_fields && agent.vendor_fields.length > 0 ? 'Not yet audited. Per the vendor: ' + agent.vendor_fields.map(f => VENDOR_FIELD_LABELS[f]).filter(Boolean).join(', ') : 'Not yet audited'}</span>
                         )}
                         <button
                           onClick={() => removeAgent(agent.slug)}

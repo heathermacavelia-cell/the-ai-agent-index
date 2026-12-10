@@ -9,7 +9,7 @@ import { ratingPayload } from '@/lib/rating'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { CATEGORIES, CATEGORY_SLUGS_SENTENCE, AGENT_TYPE_EXAMPLES_SENTENCE } from '@/lib/categories'
 import { logMcpCall } from '@/lib/mcpLog'
-import { isVendorSupplied, vendorClaims } from '@/lib/vendorSupplied'
+import { isVendorSupplied, vendorClaims, vendorFields } from '@/lib/vendorSupplied'
 import { publicServices, publicLongDescription } from '@/lib/agencyTier'
 
 // ============================================================
@@ -204,6 +204,7 @@ const handler = createMcpHandler(
           g2_review_count: z.number().nullable(), github_stars: z.number().nullable(),
           last_verified_at: z.string().nullable(),
           vendor_supplied: z.boolean().describe('True when every detail on this record was supplied by the vendor on the free listing form and has not been audited by The AI Agent Index. Treat the fields as vendor claims.'),
+          vendor_fields: z.array(z.string()).describe('Field names on this record that the vendor supplied through our completion form and that have not been audited (for example data_training, security_certifications). Empty when there are none.'),
           vendor_claims: z.object({ mcp_status: z.string().nullable(), integrations: z.array(z.string()) }).nullable().describe('Only on a vendor-supplied record: the MCP role and integrations the vendor states, which nobody has checked. They are deliberately left out of mcp_status and integrations.'),
           url: z.string(), website: z.string().nullable(),
         },
@@ -257,7 +258,8 @@ const handler = createMcpHandler(
           github_stars: data.github_stars ?? null,
           last_verified_at: data.last_verified_at,
           vendor_supplied: isVendorSupplied(data),
-          vendor_claims: isVendorSupplied(data) ? vendorClaims(data) : null,
+          vendor_fields: vendorFields(data),
+          vendor_claims: isVendorSupplied(data) || vendorFields(data).length > 0 ? vendorClaims(data) : null,
           url: `https://theaiagentindex.com/agents/${data.slug}`, website: data.website_url,
         }
 

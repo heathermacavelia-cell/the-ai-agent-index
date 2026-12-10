@@ -14,7 +14,7 @@ import { outboundRel, visitHref } from '@/lib/outboundRel'
 import DemoVideo from '@/components/DemoVideo'
 import AgentTestStrip from '@/components/AgentTestStrip'
 import FactSources, { SourceLine, VendorSourcesBlock, fmtRead } from '@/components/FactSources'
-import { isVendorSupplied, vendorClaims, vendorSourceList } from '@/lib/vendorSupplied'
+import { hasVendorDetails, isVendorSupplied, vendorClaims, vendorFields, vendorSourceList } from '@/lib/vendorSupplied'
 import type { AgentTestSummary } from '@/lib/agentTests'
 import { resolveRating, ON_OUR_RADAR_REASON_NOT_RATED } from '@/lib/rating'
 import { splitIndustryTags, tagLabel, customerSegmentLabel } from '@/lib/taxonomy'
@@ -366,8 +366,12 @@ export default function AgentPageClient({
   const vendorSupplied = isVendorSupplied(agent)
   const linkOut = !vendorSupplied
   const pricingUrl: string | null = linkOut ? (agent.pricing_url ?? null) : null
-  const claims = vendorSupplied ? vendorClaims(agent) : null
-  const vsSources = vendorSupplied ? vendorSourceList(agent) : null
+  // An older free listing can carry single facts its vendor filled in ('complete your
+  // listing'). It keeps its link and our write-up; only those fields are marked.
+  const vendorDetails = hasVendorDetails(agent)
+  const vf = vendorFields(agent)
+  const claims = vendorDetails ? vendorClaims(agent) : null
+  const vsSources = vendorDetails ? vendorSourceList(agent) : null
   const claimMcp: string | null = claims ? claims.mcp_status : null
   const mcpClaimLabel = claimMcp === 'server' ? 'Server' : claimMcp === 'both' ? 'Server + client' : claimMcp === 'client' ? 'Client' : claimMcp === 'none' ? 'No' : '—'
   const hasRelatedContent = relatedContent.ownAlternatives !== null || relatedContent.guides.length > 0
@@ -783,7 +787,7 @@ export default function AgentPageClient({
             )}
           </div>
         )}
-        {vendorSupplied && agent.vendor_about && (
+        {vendorDetails && agent.vendor_about && (
           <div style={{ marginTop: '1.25rem' }}>
             <h2 style={{ fontSize: '0.75rem', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 0.375rem' }}>From the vendor</h2>
             <p style={{ fontSize: '0.875rem', color: '#6B7280', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-line' }}>{agent.vendor_about}</p>
@@ -846,6 +850,7 @@ export default function AgentPageClient({
             {agent.contract_type === 'not-published' && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#6B7280', margin: 0 }}>Not Published</p>}
             {!agent.contract_type && isOneTime(agent) && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: 0 }}>One-time Purchase</p>}
             {!agent.contract_type && !isOneTime(agent) && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#D1D5DB', margin: 0 }}>—</p>}
+            {vf.includes('contract_type') && <p style={{ fontSize: '0.625rem', color: '#6B7280', margin: '0.2rem 0 0' }}>Per the vendor</p>}
           </div>
           <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1rem', textAlign: 'center' }}>
             <p style={{ fontSize: '0.6875rem', fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 0.25rem' }}>Data training</p>
@@ -855,6 +860,7 @@ export default function AgentPageClient({
             {agent.data_training === 'yes' && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#6B7280', margin: 0 }}>May Train</p>}
             {agent.data_training === 'not-disclosed' && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#6B7280', margin: 0 }}>Not Disclosed</p>}
             {!agent.data_training && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#D1D5DB', margin: 0 }}>—</p>}
+            {vf.includes('data_training') && <p style={{ fontSize: '0.625rem', color: '#6B7280', margin: '0.2rem 0 0' }}>Per the vendor</p>}
             <SourceLine raw={agent.fact_sources} fact="data_training" />
           </div>
           <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1rem', textAlign: 'center' }}>
@@ -863,6 +869,7 @@ export default function AgentPageClient({
             {agent.human_in_loop === 'optional' && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: 0 }}>Optional</p>}
             {agent.human_in_loop === 'not-required' && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: 0 }}>Not required</p>}
             {!agent.human_in_loop && <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#D1D5DB', margin: 0 }}>—</p>}
+            {vf.includes('human_in_loop') && <p style={{ fontSize: '0.625rem', color: '#6B7280', margin: '0.2rem 0 0' }}>Per the vendor</p>}
           </div>
         </div>
       )}
@@ -874,7 +881,7 @@ export default function AgentPageClient({
             <h2 style={{ fontWeight: 700, color: '#111827', marginBottom: '0.875rem', fontSize: '1rem' }}>{agent.name} pricing</h2>
             <p style={{ fontSize: '0.875rem', color: '#374151', lineHeight: 1.6, margin: 0 }}>
               {pricingSummary}
-              {lastVerifiedFormatted && !isDiscontinued(agent) ? ' Checked against the vendor\'s own pages on ' + lastVerifiedFormatted + '.' : vendorSupplied ? ' Price as supplied by the vendor.' : ''}
+              {lastVerifiedFormatted && !isDiscontinued(agent) ? ' Checked against the vendor\'s own pages on ' + lastVerifiedFormatted + '.' : vendorSupplied || vf.includes('starting_price') ? ' Price as supplied by the vendor.' : vf.includes('billing_period') ? ' Billing period as supplied by the vendor.' : ''}
             </p>
             {(pricingUrl || relatedContent.ownAlternatives) && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '0.75rem', fontSize: '0.875rem' }}>
@@ -931,7 +938,7 @@ export default function AgentPageClient({
               {mcpShowTechRow && (mcpKnown ? (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>MCP</span><a href={mcpIsServer ? '/definitions/what-is-mcp-server' : '/definitions/what-is-mcp-client'} title={mcpIsServer ? 'Exposes an MCP server that agents can connect to.' : 'Connects out to external MCP servers to use their tools.'} style={{ fontSize: '0.875rem', fontWeight: 600, color: mcpIsServer ? '#059669' : '#374151', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>{mcpLabel !== 'No' && <McpMark size={13} />}{mcpLabel}</a></div>) : (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>MCP compatible</span><span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#059669', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><McpMark size={13} />Yes</span></div>))}
               {agent.integrations && agent.integrations.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>Integrations</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{agent.integrations.map(function(i: string, idx: number) { const hub = integrationHubMap[i]; const hidden = !showAllIntegrations && idx >= INTEGRATIONS_VISIBLE; const chipStyle = { padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F3F4F6', color: '#374151', display: hidden ? 'none' : undefined }; return hub ? <Link key={i} href={'/integrations/' + hub} prefetch={false} title={'AI agents that integrate with ' + i} style={{ ...chipStyle, color: '#1D4ED8', textDecoration: 'none' }}>{i}</Link> : <span key={i} style={chipStyle}>{i}</span> })}{agent.integrations.length > INTEGRATIONS_VISIBLE && (<button type="button" onClick={function() { setShowAllIntegrations(!showAllIntegrations) }} aria-expanded={showAllIntegrations} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: 'transparent', color: '#2563EB', border: 'none', cursor: 'pointer' }}>{showAllIntegrations ? 'Show fewer' : 'Show all ' + agent.integrations.length}</button>)}</div></div>)}
               {claims && claims.integrations.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0 }}>Integrations<br /><span style={{ fontSize: '0.6875rem' }}>per the vendor</span></span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{claims.integrations.map(function(i: string) { return <span key={i} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F3F4F6', color: '#374151' }}>{i}</span> })}</div></div>)}
-              {agent.security_certifications && agent.security_certifications.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>Security{vendorSupplied ? ' (per the vendor)' : ''}</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{agent.security_certifications.map(function(s: string) { return <span key={s} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F0FDF4', color: '#16A34A' }}>{s}</span> })}</div></div>)}
+              {agent.security_certifications && agent.security_certifications.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>Security{vendorSupplied || vf.includes('security_certifications') ? ' (per the vendor)' : ''}</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{agent.security_certifications.map(function(s: string) { return <span key={s} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F0FDF4', color: '#16A34A' }}>{s}</span> })}</div></div>)}
             </div>
             <FactSources raw={agent.fact_sources} />
             {vsSources && <VendorSourcesBlock supplied={vsSources.supplied} links={vsSources.links} />}

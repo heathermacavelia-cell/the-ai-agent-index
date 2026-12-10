@@ -55,6 +55,45 @@ export function vendorClaims(a: Row | null | undefined): VendorClaims {
   return { mcp_status: mcp, integrations }
 }
 
+// ---- 'Complete your listing' (2026-12-10) -----------------------------------
+// An OLDER free listing (our write-up, link kept) can have single facts filled in
+// by its vendor through lib/completeForm. Those rows are NOT vendor_supplied:
+// only the named fields are the vendor's, and each surface marks just those.
+// Like everything here, it stops applying at the first audit stamp.
+
+/** The fields a vendor filled in on an older free listing. Empty once audited. */
+export function vendorFields(a: Row | null | undefined): string[] {
+  if (!a || a.last_verified_at) return []
+  const f = obj(a.vendor_sources)?.fields
+  return Array.isArray(f) ? f.filter((x): x is string => typeof x === 'string') : []
+}
+
+/** True when this one field is the vendor's own, unaudited answer. */
+export function perVendor(a: Row | null | undefined, field: string): boolean {
+  return isVendorSupplied(a) || vendorFields(a).includes(field)
+}
+
+/** True when the listing carries any unaudited vendor answer (whole listing or single fields). */
+export function hasVendorDetails(a: Row | null | undefined): boolean {
+  return isVendorSupplied(a) || vendorFields(a).length > 0
+}
+
+export const VENDOR_FIELD_LABELS: Record<string, string> = {
+  integrations: 'integrations',
+  security_certifications: 'security certifications',
+  data_training: 'data training',
+  human_in_loop: 'human approval',
+  starting_price: 'starting price',
+  billing_period: 'billing period',
+  contract_type: 'contract terms',
+  vendor_about: 'the "From the vendor" paragraph',
+}
+
+/** "integrations, data training" - the vendor's fields in words. Empty string when there are none. */
+export function vendorFieldsText(a: Row | null | undefined): string {
+  return vendorFields(a).map((f) => VENDOR_FIELD_LABELS[f]).filter(Boolean).join(', ')
+}
+
 export const VENDOR_SOURCE_LABELS: [string, string][] = [
   ['pricing', 'Pricing'],
   ['integrations', 'Integrations'],

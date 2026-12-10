@@ -24,7 +24,7 @@ import { displayRating } from '@/lib/rating'
 import { money, currencyPrefix, isPercentOfSpend, isOneTime, subscriptionUnitWord } from '@/lib/price'
 import { SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { getAgentTestSummary } from '@/lib/agentTests'
-import { isVendorSupplied, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
+import { isVendorSupplied, vendorFieldsText, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
 
 interface Props {
   params: { slug: string }
@@ -308,6 +308,9 @@ export default async function AgentPage({ params }: Props) {
   }
   if (isVendorSupplied(agent)) {
     additionalProperties.push({ '@type': 'PropertyValue', name: 'dataSource', value: VENDOR_SUPPLIED_LABEL })
+  }
+  if (vendorFieldsText(agent)) {
+    additionalProperties.push({ '@type': 'PropertyValue', name: 'suppliedByVendorNotAudited', value: vendorFieldsText(agent) })
   }
   if (agent.pricing_model) {
     additionalProperties.push({ '@type': 'PropertyValue', name: 'pricingModel', value: agent.pricing_model })

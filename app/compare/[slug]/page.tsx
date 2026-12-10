@@ -15,7 +15,7 @@ import { resolveRating } from '@/lib/rating'
 import { customerSegmentLabel, dataTrainingLabel, SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime } from '@/lib/price'
 import { ANY_VAR_REGEX, buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
-import { auditStateLabel, hasVendorLink, isVendorSupplied, mcpClaimText, vendorClaims } from '@/lib/vendorSupplied'
+import { auditStateLabel, hasVendorLink, isVendorSupplied, mcpClaimText, perVendor, vendorClaims, vendorFields, vendorFieldsText } from '@/lib/vendorSupplied'
 
 export const dynamic = 'force-dynamic'
 
@@ -394,7 +394,7 @@ export default async function ComparePage({ params }: Props) {
   })()
   const resolvedBestFors = bestFors.map((bf, i) => (bf ? resolve(bf, agents[i] ?? a) : bf))
 
-  const priceFaqText = agents.map(ag => priceSentence(ag) + (isVendorSupplied(ag) ? ' This price was supplied by the vendor and has not been audited.' : '')).join(' ')
+  const priceFaqText = agents.map(ag => priceSentence(ag) + (perVendor(ag, 'starting_price') ? ' This price was supplied by the vendor and has not been audited.' : '')).join(' ')
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -480,7 +480,9 @@ export default async function ComparePage({ params }: Props) {
     { label: 'GitHub stars', vals: agents.map(ag => ag.github_stars ? formatStars(ag.github_stars) : 'N/A'), format: 'text' },
     { label: 'Data training', vals: agents.map(ag => ag.data_training ?? '—'), format: 'badge-training' },
     { label: 'Human in loop', vals: agents.map(ag => ag.human_in_loop ?? '—'), format: 'badge-gray' },
-    { label: 'Security certs', vals: agents.map(ag => (ag.security_certifications && ag.security_certifications.length > 0) ? ag.security_certifications.join(', ') + (isVendorSupplied(ag) ? ' (per the vendor)' : '') : 'None confirmed'), format: 'text' },
+    { label: 'Security certs', vals: agents.map(ag => (ag.security_certifications && ag.security_certifications.length > 0) ? ag.security_certifications.join(', ') + (perVendor(ag, 'security_certifications') ? ' (per the vendor)' : '') : 'None confirmed'), format: 'text' },
+    // Older free listings whose vendor filled in single facts: name those facts, so no cell reads as audited.
+    ...(agents.some(ag => vendorFields(ag).length > 0) ? [{ label: 'Supplied by the vendor, not audited', vals: agents.map(ag => vendorFieldsText(ag) || '—'), format: 'text' }] : []),
   ]
 
   function renderFieldValue(val: string, format: string, colIndex: number) {
