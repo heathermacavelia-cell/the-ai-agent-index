@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import AdvertiseForm from '@/components/AdvertiseForm'
 import AdvertiseSwitch from '@/components/AdvertiseSwitch'
+import TierCompare from '@/components/TierCompare'
+import { agencyReadsSentence } from '@/lib/agencyReads'
 import { createClient } from '@/lib/supabase'
 import {
   SPOTLIGHT_CATEGORIES, SPOTLIGHT_TERMS, AGENCY_SPOTLIGHT_SLOTS, spotlightCheckout,
   TRAFFIC_SOURCE_NOTE, PRICE_CHANGE_NOTE, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, VERIFIED_AGENCY_TIMELINE,
-  VERIFIED_AGENCY_PAYMENT_LINK, AGENCY_TIERS,
+  VERIFIED_AGENCY_PAYMENT_LINK, VERIFIED_AGENCY_MONTHLY, AGENCY_COMPARE_ROWS,
 } from '@/lib/vendorPlans'
 import { pageOpenGraph } from '@/lib/og'
 
@@ -57,6 +59,8 @@ export default async function AdvertiseAgenciesPage() {
     .gte('end_date', today)
   const taken = new Map<string, number>()
   for (const r of active ?? []) taken.set(r.category_slug as string, (taken.get(r.category_slug as string) ?? 0) + 1)
+  // Verified vs free, measured (same sentence as /submit-agency). Null when it cannot be trusted; then no number is printed.
+  const measured = await agencyReadsSentence()
 
   return (
     <div style={{ backgroundColor: '#030712', minHeight: '100vh', color: 'white' }}>
@@ -87,34 +91,18 @@ export default async function AdvertiseAgenciesPage() {
         <p style={{ color: '#9CA3AF', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '1.25rem', maxWidth: '660px' }}>
           A free listing is a basic page. Verified Agency turns it into your full profile, checked against your own site. When Stripe asks for your agency name or website, enter the name on your listing so we can match the payment.
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.875rem' }}>
-          {AGENCY_TIERS.map(t => {
-            const paid = t.id === 'review'
-            return (
-              <div key={t.id} style={{ ...card, padding: '1.25rem', display: 'flex', flexDirection: 'column', borderColor: paid ? 'rgba(52,211,153,0.45)' : '#1F2937' }}>
-                <p style={{ fontWeight: 700, fontSize: '0.9375rem', margin: '0 0 0.25rem' }}>{t.name}</p>
-                <p style={{ margin: '0 0 0.75rem', display: 'flex', alignItems: 'baseline', gap: '0.375rem' }}>
-                  <span style={{ fontSize: '1.5rem', fontWeight: 800, color: paid ? '#34D399' : 'white' }}>{t.price}</span>
-                  {t.cadence && <span style={{ fontSize: '0.8125rem', color: '#9CA3AF' }}>{t.cadence}</span>}
-                </p>
-                <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', listStyle: 'none', padding: 0, margin: 0, flexGrow: 1 }}>
-                  {t.points.map(p => (
-                    <li key={p} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', color: '#D1D5DB', fontSize: '0.8125rem', lineHeight: 1.5 }}>{paid ? <Check /> : <span style={{ color: '#6B7280', flexShrink: 0 }}>&#8226;</span>}{p}</li>
-                  ))}
-                </ul>
-                {paid ? (
-                  <a href={VERIFIED_AGENCY_PAYMENT_LINK} target="_blank" rel="noopener noreferrer" style={{ display: 'block', textAlign: 'center', marginTop: '1rem', backgroundColor: '#059669', color: 'white', padding: '0.75rem 1rem', borderRadius: '0.5rem', fontWeight: 700, fontSize: '0.9375rem', textDecoration: 'none' }}>
-                    Become a Verified Agency: {VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD}
-                  </a>
-                ) : (
-                  <Link href="/submit-agency" style={{ display: 'block', textAlign: 'center', marginTop: '1rem', border: '1px solid #374151', color: '#D1D5DB', padding: '0.75rem 1rem', borderRadius: '0.5rem', fontWeight: 600, fontSize: '0.9375rem', textDecoration: 'none' }}>
-                    Not listed yet? Submit your agency
-                  </Link>
-                )}
-              </div>
-            )
-          })}
-        </div>
+        {measured && (
+          <p style={{ color: 'white', fontSize: '1rem', fontWeight: 600, lineHeight: 1.55, margin: '0 0 1.25rem', maxWidth: '660px' }}>{measured}</p>
+        )}
+        <TierCompare
+          theme="dark"
+          accent="green"
+          title="Free listing or Verified Agency"
+          note="Already listed: Get verified goes straight to checkout. Not listed yet: start at the submit form."
+          rows={AGENCY_COMPARE_ROWS}
+          free={{ name: 'Free listing', price: 'Free', action: { label: 'Submit free', href: '/submit-agency' } }}
+          paid={{ name: 'Verified Agency', price: VERIFIED_AGENCY_MONTHLY + '/month', priceNote: 'billed annually, ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD, action: { label: 'Get verified', href: VERIFIED_AGENCY_PAYMENT_LINK, newTab: true } }}
+        />
       </section>
 
       <section style={{ maxWidth: '860px', margin: '0 auto', padding: '1rem 1.5rem 3rem' }}>

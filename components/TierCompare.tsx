@@ -10,8 +10,8 @@ export interface CompareAction { label: string; href?: string; onClick?: () => v
 export interface CompareColumn { name: string; price: string; priceNote?: string; action: CompareAction; selected?: boolean }
 
 const PALETTE = {
-  blue: { strong: '#2563EB', dark: '#1D4ED8', tint: '#EFF6FF', line: '#BFDBFE' },
-  green: { strong: '#059669', dark: '#047857', tint: '#ECFDF5', line: '#A7F3D0' },
+  blue: { strong: '#2563EB', dark: '#1D4ED8', tint: '#EFF6FF', line: '#BFDBFE', darkTint: '#111C33', darkPrice: '#93C5FD' },
+  green: { strong: '#059669', dark: '#047857', tint: '#ECFDF5', line: '#A7F3D0', darkTint: '#0B211C', darkPrice: '#6EE7B7' },
 }
 
 function Cell({ value, yes, no }: { value: boolean | string; yes: string; no: string }): ReactNode {
@@ -36,7 +36,7 @@ export default function TierCompare({ rows, free, paid, title = 'Choose your lis
   const head = dark ? '#FFFFFF' : '#111827'
   const muted = dark ? '#9CA3AF' : '#6B7280'
   const line = dark ? '#1F2937' : '#E5E7EB'
-  const paidBg = dark ? '#111C33' : c.tint
+  const paidBg = dark ? c.darkTint : c.tint
   const paidEdge = '2px solid ' + c.strong
   const th: CSSProperties = { padding: '0.875rem 0.75rem', textAlign: 'center', verticalAlign: 'middle', width: '29%' }
   const td: CSSProperties = { padding: '0.625rem 0.75rem', textAlign: 'center', fontSize: '0.8125rem', color: text, borderTop: '1px solid ' + line, lineHeight: 1.4 }
@@ -64,7 +64,7 @@ export default function TierCompare({ rows, free, paid, title = 'Choose your lis
             <th scope="col" style={{ ...th, backgroundColor: paidBg, borderLeft: paidEdge, borderRight: paidEdge, borderTop: paidEdge }}>
               {badge && <span style={{ display: 'inline-block', fontSize: '0.625rem', fontWeight: 700, color: 'white', backgroundColor: c.strong, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0.15rem 0.4rem', borderRadius: '0.25rem', marginBottom: '0.25rem' }}>{badge}</span>}
               <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 700, color: head }}>{paid.name}</span>
-              <span className="tc-price" style={{ display: 'block', fontSize: '1.375rem', fontWeight: 800, color: dark ? '#93C5FD' : c.dark, letterSpacing: '-0.02em' }}>{paid.price}</span>
+              <span className="tc-price" style={{ display: 'block', fontSize: '1.375rem', fontWeight: 800, color: dark ? c.darkPrice : c.dark, letterSpacing: '-0.02em' }}>{paid.price}</span>
               {paid.priceNote && <span style={{ display: 'block', fontSize: '0.6875rem', fontWeight: 400, color: muted, lineHeight: 1.3 }}>{paid.priceNote}</span>}
             </th>
           </tr>
