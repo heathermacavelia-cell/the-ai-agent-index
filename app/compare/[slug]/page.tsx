@@ -169,8 +169,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // AUTOMATIC COMPARISONS ARE BACK FOR EVERY PAIR (Heather 2026-12-10, reversing the
   // 2026-12-07 audited-only rule: "for user experience"). A pair that includes a
   // listing we have not audited, and has no editorial comparison of its own, shows
-  // the table with that listing's column labelled. It is still kept out of search
-  // indexes, and its description does not call the data verified.
+  // the table with that listing's column labelled. It is indexable like any other
+  // comparison (Heather 2026-12-10), and its description does not call the data verified.
   const cRow = (cMeta as { data: { name: string; last_verified_at: string | null } | null }).data
   const hasUnaudited = !comp && (!a.last_verified_at || !b.last_verified_at || !!(cRow && !cRow.last_verified_at))
   const year = new Date().getFullYear()
@@ -221,7 +221,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],  title, description, url: 'https://theaiagentindex.com/compare/' + params.slug, type: 'website', siteName: 'The AI Agent Index' },
     twitter: { images: ['https://theaiagentindex.com/og-image-2026-11.png'],  card: 'summary' },
     alternates: { canonical: 'https://theaiagentindex.com/compare/' + params.slug },
-    ...(hasUnaudited ? { robots: { index: false, follow: true } } : {}),
   }
 }
 
