@@ -110,14 +110,15 @@ export function auditRatioWord(n: AuditNumbers | null): string | null {
 }
 
 // The paragraph beside the free / $39 choice on /submit (wording approved by
-// Heather 2026-12-07, corrected by her the same day). Audited listings GET
-// comparison pages (auto-generated for every audited pair). They are
+// Heather 2026-12-07, corrected by her the same day). Comparison pages are
+// automatic for EVERY listing again from 2026-12-10, so they are not named
+// here as an audited-only benefit. Audited listings are
 // "eligible for" guides and alternatives pages, never "get".
 export function submitAuditLine(n: AuditNumbers | null, reviewPrice: string): string {
   const word = auditRatioWord(n)
   return 'A free listing is live and checked for the basics. '
     + (word
-      ? 'An audited listing is the one AI systems use more. Last month they read a typical audited listing ' + word + ' as often as a free one, and only audited listings get a rating and comparison pages, and are eligible for our guides and alternatives pages. '
-      : 'Only audited listings get a rating and comparison pages, and are eligible for our guides and alternatives pages. ')
+      ? 'An audited listing is the one AI systems use more. Last month they read a typical audited listing ' + word + ' as often as a free one, and only audited listings get a rating and are eligible for our guides and alternatives pages. '
+      : 'Only audited listings get a rating and are eligible for our guides and alternatives pages. ')
     + 'The review is ' + reviewPrice + ', once.'
 }

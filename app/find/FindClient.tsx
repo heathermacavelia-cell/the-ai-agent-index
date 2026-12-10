@@ -311,7 +311,7 @@ function FindClientInner() {
           >
             View {match.name} →
           </Link>
-          {(match.audit_label ?? '').startsWith('Editorially audited') && <CompareButton agent={{ slug: match.slug, name: match.name, websiteUrl: match.website_url ?? null, faviconDomain: match.favicon_domain ?? null }} />}
+          {<CompareButton agent={{ slug: match.slug, name: match.name, websiteUrl: match.website_url ?? null, faviconDomain: match.favicon_domain ?? null }} />}
         </div>
       </div>
     )

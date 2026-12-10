@@ -1,4 +1,5 @@
 'use client'
+import { mcpClaimText, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
 import { useCompare } from '@/components/CompareProvider'
 import AgentLogo from '@/components/AgentLogo'
 import { categoryShort } from '@/lib/categories'
@@ -47,6 +48,9 @@ interface AgentDetail {
   human_in_loop: string | null
   security_certifications: string[] | null
   capability_tags: string[] | null
+  audited?: boolean
+  vendor_supplied?: boolean
+  vendor_claims?: { mcp_status: string | null; integrations: string[] } | null
 }
 
 interface SearchResult {
@@ -79,8 +83,8 @@ function CompareBuildContent() {
   useEffect(() => {
     fetch('/api/agents')
       .then(r => r.json())
-      // Audited listings only: a listing we have not audited has no comparison (Heather 2026-12-07).
-      .then(data => setAllAgents(Array.isArray(data) ? data.filter((a: any) => !!a.last_verified_at) : []))
+      // Every listing can be compared again (Heather 2026-12-10).
+      .then(data => setAllAgents(Array.isArray(data) ? data : []))
       .catch(() => {})
   }, [])
 
@@ -132,9 +136,7 @@ function CompareBuildContent() {
         // Preserve board order
         const ordered = boardAgents
           .map(ba => safeData.find((d: AgentDetail) => d.slug === ba.slug))
-          .filter(Boolean)
-          // A free listing saved to the board before 2026-12-07 is left out of the table.
-          .filter((d: any) => allAgents.length === 0 || allAgents.some(a => a.slug === d.slug)) as AgentDetail[]
+          .filter(Boolean) as AgentDetail[]
         setAgentDetails(ordered)
 
         // Find similar agents
@@ -292,13 +294,14 @@ function CompareBuildContent() {
       case 'developer': return agent.developer
       case 'primary_category': return categoryShort(agent.primary_category)
       case 'editorial_rating': {
-        const total = agent.editorial_rating?.total
+        const total = agent.vendor_supplied ? null : agent.editorial_rating?.total
         if (total == null) return <span style={{ color: '#9CA3AF' }}>Not rated</span>
         // Suppressed agents come through as the string "On Our Radar" — render it as a pill.
         if (typeof total === 'string') return renderBadge(total, 'amber')
         return total + ' / 5'
       }
       case 'g2': {
+        if (agent.vendor_supplied) return <span style={{ color: '#9CA3AF' }}>—</span>
         if (!agent.g2_rating) return <span style={{ color: '#9CA3AF' }}>No G2 listing</span>
         return (
           <div>
@@ -350,6 +353,7 @@ function CompareBuildContent() {
       }
       case 'avg_setup_time': return agent.avg_setup_time || <span style={{ color: '#9CA3AF' }}>Not specified</span>
       case 'mcp_compatible': {
+        if (agent.vendor_supplied) return <span style={{ color: '#6B7280' }}>{mcpClaimText(agent.vendor_claims?.mcp_status)}</span>
         if (agent.mcp_compatible === true) return renderBadge('Yes', 'green')
         if (agent.mcp_compatible === false) return renderBadge('No', 'gray')
         return <span style={{ color: '#9CA3AF' }}>Unknown</span>
@@ -390,7 +394,7 @@ function CompareBuildContent() {
           </div>
         )
       }
-      case 'integrations': return agent.integrations?.slice(0, 6).join(', ') || <span style={{ color: '#9CA3AF' }}>Not specified</span>
+      case 'integrations': return (agent.vendor_supplied && agent.vendor_claims && agent.vendor_claims.integrations.length > 0 ? agent.vendor_claims.integrations.slice(0, 6).join(', ') + ' (per the vendor)' : agent.integrations?.slice(0, 6).join(', ')) || <span style={{ color: '#9CA3AF' }}>Not specified</span>
       case 'capability_tags': {
         const tags = agent.capability_tags
         if (!tags || tags.length === 0) return <span style={{ color: '#9CA3AF' }}>Not specified</span>
@@ -600,6 +604,9 @@ function CompareBuildContent() {
                         <Link href={'/agents/' + agent.slug} style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', textDecoration: 'none' }}>
                           {agent.name}
                         </Link>
+                        {agent.audited === false && (
+                          <span style={{ fontSize: '0.6875rem', fontWeight: 500, color: '#6B7280', lineHeight: 1.35 }}>{agent.vendor_supplied ? VENDOR_SUPPLIED_LABEL : 'Not yet audited'}</span>
+                        )}
                         <button
                           onClick={() => removeAgent(agent.slug)}
                           style={{ fontSize: '0.6875rem', color: '#9CA3AF', background: 'none', border: 'none', cursor: 'pointer' }}

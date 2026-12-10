@@ -208,12 +208,12 @@ export default async function AgentPage({ params }: Props) {
     ? await supabase.from('comparisons').select('slug').in('slug', pairSlugs).eq('is_active', true)
     : { data: [] as { slug: string }[] }
   const editorialSet = new Set((editorialPairs ?? []).map((r: { slug: string }) => r.slug))
-  // Only audited listings get a comparison page (Heather 2026-12-07), so the
-  // Compare links are offered only for a pair we would actually compare: both
-  // listings audited, or an editorial comparison exists for the pair.
+  // Automatic comparison pages exist for every pair again (Heather 2026-12-10,
+  // reversing the 2026-12-07 audited-only rule), so every similar agent gets a
+  // Compare link. Who may appear in the box at all is decided above.
   const similarWithCompare = similarAgents.map(({ audited, ...s }) => {
-    const compare_slug = canonicalPairSlug(agent.slug, s.slug, editorialSet)
-    return { ...s, compare_slug, can_compare: editorialSet.has(compare_slug) || (!!agent.last_verified_at && audited) }
+    void audited
+    return { ...s, compare_slug: canonicalPairSlug(agent.slug, s.slug, editorialSet), can_compare: true }
   })
 
   // ----- Agent name map for internal linking -----

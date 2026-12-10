@@ -31,10 +31,13 @@ export async function getAiReadsSummary(categorySlugs: string[]): Promise<AiRead
     if (error || !reads || !agents) return null
 
     const catOf = new Map<string, string>()
-    // Only audited listings get a comparison page (2026-12-07). A /compare/
-    // address that names a listing we have not audited shows a short notice,
-    // not a comparison, unless an editorial comparison exists for it - so a read
-    // of it is not counted as a comparison read.
+    // From 2026-12-07 to 2026-12-10 a /compare/ address that named a listing we
+    // had not audited showed a short notice, not a comparison. Comparisons are
+    // back for every pair (Heather 2026-12-10), but the 30-day window still holds
+    // reads of those notice pages, so pairs with an unaudited listing stay out of
+    // this count until the window has passed them (2027-01-10). After that date
+    // every pair counts. This number is shown to advertisers: under, never over.
+    const countEveryPair = Date.now() >= Date.parse('2027-01-10T00:00:00Z')
     const notAudited = new Set<string>()
     for (const a of agents as { slug: string; primary_category: string; last_verified_at: string | null }[]) {
       catOf.set(a.slug, a.primary_category)
@@ -42,7 +45,7 @@ export async function getAiReadsSummary(categorySlugs: string[]): Promise<AiRead
     }
     const editorialPairs = new Set(((editorial ?? []) as { slug: string }[]).map((r) => r.slug))
     const isComparisonPage = (pair: string): boolean =>
-      editorialPairs.has(pair) || !pair.split('-vs-').some((s) => notAudited.has(s))
+      countEveryPair || editorialPairs.has(pair) || !pair.split('-vs-').some((s) => notAudited.has(s))
     const altCat = new Map<string, string>()
     for (const r of (alts ?? []) as { slug: string; agent_slug: string }[]) {
       const c = catOf.get(r.agent_slug)

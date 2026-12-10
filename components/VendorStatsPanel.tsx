@@ -216,7 +216,7 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
           <ul>
             <li>It has no rating and no strengths and limitations</li>
             <li>Its pricing, security and data-training details have not been researched</li>
-            <li>Only audited listings get comparison pages and are eligible for our guides and alternatives pages</li>
+            <li>Only audited listings are eligible for our guides and alternatives pages</li>
             <li>The {getTier('review').price} Editorial Review adds all of this: we check your listing against your own site and rate it, live within {getTier('review').timeline}</li>
           </ul>
           <a className="vsp-cta" href={EDITORIAL_REVIEW_PAYMENT_LINK + '?client_reference_id=' + encodeURIComponent(slug)}>Get the Editorial Review: {getTier('review').price}</a>

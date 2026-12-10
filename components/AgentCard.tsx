@@ -62,8 +62,8 @@ export function AgentCard({ agent }: Props) {
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '0.25rem' }}>
-          {/* The compare builder is for audited listings only (Heather 2026-12-07). */}
-          {agent.last_verified_at && (
+          {/* The compare builder takes every listing again (Heather 2026-12-10). */}
+          {(
             <CompareCardButton
               slug={agent.slug}
               name={agent.name}

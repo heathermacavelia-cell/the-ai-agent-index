@@ -15,7 +15,7 @@ import { resolveRating } from '@/lib/rating'
 import { customerSegmentLabel, dataTrainingLabel, SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime } from '@/lib/price'
 import { ANY_VAR_REGEX, buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
-import { EDITORIAL_REVIEW_PAYMENT_LINK, getTier } from '@/lib/vendorPlans'
+import { auditStateLabel, hasVendorLink, isVendorSupplied, mcpClaimText, vendorClaims } from '@/lib/vendorSupplied'
 
 export const dynamic = 'force-dynamic'
 
@@ -166,20 +166,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : Promise.resolve({ data: null }),
   ])
   if (!a || !b) return {}
-  // ONLY AUDITED LISTINGS GET A COMPARISON PAGE (Heather 2026-12-07). A pair that
-  // includes a listing we have not audited, and has no editorial comparison of
-  // its own, shows a short notice instead of the table (see the page below). The
-  // address still answers normally, so an old link never lands on an error, and
-  // it is kept out of search indexes.
+  // AUTOMATIC COMPARISONS ARE BACK FOR EVERY PAIR (Heather 2026-12-10, reversing the
+  // 2026-12-07 audited-only rule: "for user experience"). A pair that includes a
+  // listing we have not audited, and has no editorial comparison of its own, shows
+  // the table with that listing's column labelled. It is still kept out of search
+  // indexes, and its description does not call the data verified.
   const cRow = (cMeta as { data: { name: string; last_verified_at: string | null } | null }).data
-  if (!comp && (!a.last_verified_at || !b.last_verified_at || (cRow && !cRow.last_verified_at))) {
-    const names = [a.name, b.name, ...(cRow ? [cRow.name] : [])].join(' vs ')
-    return {
-      title: { absolute: names + ': no comparison yet' },
-      description: 'We publish a comparison only when every listing in it has had our editorial audit. See each listing on The AI Agent Index.',
-      robots: { index: false, follow: true },
-    }
-  }
+  const hasUnaudited = !comp && (!a.last_verified_at || !b.last_verified_at || !!(cRow && !cRow.last_verified_at))
   const year = new Date().getFullYear()
   const twoWay = (suffix: string) => `${a.name} vs ${b.name}${suffix}`
   const threeWay = (suffix: string) => `${a.name} vs ${b.name} vs ${parsed.slugC}${suffix}`
@@ -217,7 +210,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const disclosure = ' Independently researched.'  // true whether or not either agent is an affiliate
   const defaultDescription = verdictOpener
     ? `${verdictOpener} Independent comparison: pricing, capabilities and editorial verdict.${disclosure}`
-    : `Independent side-by-side comparison of ${a.name} vs ${b.name}: pricing, capabilities, and verified listing data.${disclosure} Updated ${year}.`
+    : hasUnaudited
+      ? `Side-by-side comparison of ${a.name} vs ${b.name}: pricing, capabilities and deployment. Includes listing details that have not had our editorial audit.`
+      : `Independent side-by-side comparison of ${a.name} vs ${b.name}: pricing, capabilities, and verified listing data.${disclosure} Updated ${year}.`
   const title = comp?.meta_title ?? defaultTitle
   const description = trustLine(safe(comp?.meta_description ?? null)) ?? defaultDescription
   return {
@@ -226,6 +221,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],  title, description, url: 'https://theaiagentindex.com/compare/' + params.slug, type: 'website', siteName: 'The AI Agent Index' },
     twitter: { images: ['https://theaiagentindex.com/og-image-2026-11.png'],  card: 'summary' },
     alternates: { canonical: 'https://theaiagentindex.com/compare/' + params.slug },
+    ...(hasUnaudited ? { robots: { index: false, follow: true } } : {}),
   }
 }
 
@@ -276,43 +272,6 @@ function mcpLabel(ag: any): string {
   return ag.mcp_compatible === true ? 'Yes' : ag.mcp_compatible === false ? 'No' : '—'
 }
 
-// Shown in place of the comparison table when a listing in the pair has not had
-// our editorial audit. It answers 200 with noindex (set in generateMetadata) and
-// links to every listing in the pair, so a visitor from an old link still gets
-// somewhere useful. No comparison data and no structured data is printed.
-function NoComparisonYet({ agents, notAudited }: { agents: any[]; notAudited: any[] }) {
-  const names = agents.map((ag) => ag.name)
-  const title = names.join(' vs ')
-  const freeNames = notAudited.map((ag) => ag.name)
-  const freeList = freeNames.length === 1 ? freeNames[0] : freeNames.slice(0, -1).join(', ') + ' and ' + freeNames[freeNames.length - 1]
-  const review = getTier('review')
-  const card: React.CSSProperties = { display: 'block', backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1rem 1.25rem', textDecoration: 'none' }
-  return (
-    <div style={{ maxWidth: '760px', margin: '0 auto', padding: '3rem 1.5rem 5rem' }}>
-      <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.5rem' }}>Comparison</p>
-      <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#111827', letterSpacing: '-0.02em', marginBottom: '0.75rem' }}>{title}</h1>
-      <p style={{ color: '#374151', fontSize: '1rem', lineHeight: 1.65, marginBottom: '1.5rem' }}>
-        We publish a side-by-side comparison only when every listing in it has had our editorial audit, so that both sides are held to the same checks. {freeNames.length === 1 ? 'The listing for ' + freeList + ' has' : 'The listings for ' + freeList + ' have'} not been audited yet, so there is no comparison for this pair. You can still read each listing below.
-      </p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '2rem' }}>
-        {agents.map((ag) => (
-          <Link key={ag.slug} href={'/agents/' + ag.slug} style={card}>
-            <span style={{ display: 'block', fontWeight: 700, color: '#111827', fontSize: '1rem' }}>{ag.name}</span>
-            <span style={{ display: 'block', fontSize: '0.8125rem', color: ag.last_verified_at ? '#047857' : '#6B7280', margin: '0.125rem 0 0.375rem' }}>{ag.last_verified_at ? 'Editorially audited' : 'Not yet audited'}</span>
-            {ag.short_description && <span style={{ display: 'block', fontSize: '0.875rem', color: '#4B5563', lineHeight: 1.55 }}>{ag.short_description}</span>}
-          </Link>
-        ))}
-      </div>
-      <p style={{ color: '#374151', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '0.75rem' }}>
-        <Link href="/compare" style={{ color: '#2563EB', fontWeight: 600, textDecoration: 'none' }}>Browse our editorial comparisons &rarr;</Link>
-      </p>
-      <p style={{ color: '#6B7280', fontSize: '0.875rem', lineHeight: 1.65, margin: 0 }}>
-        Is {freeNames.length === 1 ? freeNames[0] : 'one of these'} your product? The Editorial Review is a full audit against your own site for {review.price}, once, and audited listings get comparison pages. <a href={EDITORIAL_REVIEW_PAYMENT_LINK} rel="nofollow" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>Get the Editorial Review</a>
-      </p>
-    </div>
-  )
-}
-
 export default async function ComparePage({ params }: Props) {
   const parsed = parseCompareSlug(params.slug)
   if (!parsed) notFound()
@@ -339,13 +298,13 @@ export default async function ComparePage({ params }: Props) {
   if (!a || !b) notFound()
   const c = cResult?.data ?? null
 
-  // Only audited listings get a comparison page (Heather 2026-12-07). An
-  // editorial comparison (a `comparisons` row) is always shown.
+  // Automatic comparisons are shown for every pair (Heather 2026-12-10). When a
+  // listing in an automatic pair has not been audited, every listing on the page
+  // carries its audit state, and a vendor-supplied column shows what its own
+  // listing page shows: no link out, no rating, MCP as the vendor's claim.
+  // A pair of audited listings renders exactly as before.
   const pairAgents = [a, b, ...(c ? [c] : [])]
-  const notAudited = pairAgents.filter((ag) => !ag.last_verified_at)
-  if (!comparison && notAudited.length > 0) {
-    return <NoComparisonYet agents={pairAgents} notAudited={notAudited} />
-  }
+  const anyUnaudited = !comparison && pairAgents.some((ag) => !ag.last_verified_at)
 
   const agentSlugs = [parsed.slugA, parsed.slugB, ...(parsed.slugC ? [parsed.slugC] : [])]
   const agentNames = [a.name, b.name, ...(c ? [c.name] : [])]
@@ -398,7 +357,12 @@ export default async function ComparePage({ params }: Props) {
     const fmtLong = (ts: string) => new Date(ts).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Toronto' })
     const provenance = comparison
       ? (modifiedSource ? ' Last updated ' + fmtLong(modifiedSource) + ' by Heather MacAvelia.' : '')
-      : " Built from The AI Agent Index's verified listing data." + [a, b, ...(c ? [c] : [])].map((ag) => ag.last_verified_at ? ' ' + ag.name + ' last verified ' + fmtLong(ag.last_verified_at) + '.' : '').join('')
+      : (anyUnaudited ? " Built from The AI Agent Index's listing data." : " Built from The AI Agent Index's verified listing data.")
+        + pairAgents.map((ag) => ag.last_verified_at
+          ? ' ' + ag.name + ' last verified ' + fmtLong(ag.last_verified_at) + '.'
+          : isVendorSupplied(ag)
+            ? ' The ' + ag.name + ' details were supplied by the vendor and have not been audited.'
+            : ' ' + ag.name + ' has not had our editorial audit yet.').join('')
 
   const agents = isThreeWay && c ? [a, b, c] : [a, b]
   const bestFors = [comparison?.best_for_a, comparison?.best_for_b, comparison?.best_for_c]
@@ -431,7 +395,7 @@ export default async function ComparePage({ params }: Props) {
   })()
   const resolvedBestFors = bestFors.map((bf, i) => (bf ? resolve(bf, agents[i] ?? a) : bf))
 
-  const priceFaqText = agents.map(ag => priceSentence(ag)).join(' ')
+  const priceFaqText = agents.map(ag => priceSentence(ag) + (isVendorSupplied(ag) ? ' This price was supplied by the vendor and has not been audited.' : '')).join(' ')
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -508,15 +472,16 @@ export default async function ComparePage({ params }: Props) {
     { label: 'Setup difficulty', vals: agents.map(ag => ag.deployment_difficulty ?? '—'), format: 'badge-difficulty' },
     { label: 'Avg setup time', vals: agents.map(ag => ag.avg_setup_time ?? '—'), format: 'text' },
     { label: 'Editorial rating', vals: agents.map(ag => {
+      if (isVendorSupplied(ag)) return 'Not rated'
       const r = resolveRating(ag)
       return r.suppressed ? 'On Our Radar' : (r.value != null ? r.value.toFixed(1) + ' / 5' : '—')
     }), format: 'rating' },
-    { label: 'G2 rating', vals: agents.map(ag => ag.g2_rating ? ag.g2_rating + '/5' + (ag.g2_review_count ? ' (' + ag.g2_review_count.toLocaleString() + ' reviews)' : '') : 'No G2 listing'), format: 'text' },
-    { label: 'MCP', vals: agents.map(ag => mcpLabel(ag)), format: 'badge-mcp' },
+    { label: 'G2 rating', vals: agents.map(ag => isVendorSupplied(ag) ? '—' : ag.g2_rating ? ag.g2_rating + '/5' + (ag.g2_review_count ? ' (' + ag.g2_review_count.toLocaleString() + ' reviews)' : '') : 'No G2 listing'), format: 'text' },
+    { label: 'MCP', vals: agents.map(ag => isVendorSupplied(ag) ? mcpClaimText(vendorClaims(ag).mcp_status) : mcpLabel(ag)), format: 'badge-mcp' },
     { label: 'GitHub stars', vals: agents.map(ag => ag.github_stars ? formatStars(ag.github_stars) : 'N/A'), format: 'text' },
     { label: 'Data training', vals: agents.map(ag => ag.data_training ?? '—'), format: 'badge-training' },
     { label: 'Human in loop', vals: agents.map(ag => ag.human_in_loop ?? '—'), format: 'badge-gray' },
-    { label: 'Security certs', vals: agents.map(ag => (ag.security_certifications && ag.security_certifications.length > 0) ? ag.security_certifications.join(', ') : 'None confirmed'), format: 'text' },
+    { label: 'Security certs', vals: agents.map(ag => (ag.security_certifications && ag.security_certifications.length > 0) ? ag.security_certifications.join(', ') + (isVendorSupplied(ag) ? ' (per the vendor)' : '') : 'None confirmed'), format: 'text' },
   ]
 
   function renderFieldValue(val: string, format: string, colIndex: number) {
@@ -538,7 +503,7 @@ export default async function ComparePage({ params }: Props) {
         </span>
       )
     }
-    if (val === '—' || val === 'N/A' || val === 'No G2 listing' || val === 'None confirmed') {
+    if (val === '—' || val === 'N/A' || val === 'No G2 listing' || val === 'None confirmed' || val === 'Not rated') {
       return <span style={{ color: '#9CA3AF' }}>{val}</span>
     }
     switch (format) {
@@ -618,7 +583,8 @@ export default async function ComparePage({ params }: Props) {
                 <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} size="md" />
                 <div>
                   <h2 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: '0.125rem' }}>{agent.name}</h2>
-                  <p style={{ fontSize: '0.75rem', color: '#6B7280' }}>by {agent.developer}</p>
+                  <p style={{ fontSize: '0.75rem', color: '#6B7280' }}>{agent.developer ? 'by ' + agent.developer : null}</p>
+                  {anyUnaudited && <p className="cmp-audit-state" style={{ fontSize: '0.6875rem', fontWeight: 600, color: agent.last_verified_at ? '#047857' : '#6B7280', margin: '0.125rem 0 0' }}>{auditStateLabel(agent)}</p>}
                 </div>
               </div>
               <p style={{ fontSize: '0.8125rem', color: '#4B5563', lineHeight: 1.6, marginBottom: '0.875rem' }}>{agent.short_description}</p>
@@ -632,7 +598,7 @@ export default async function ComparePage({ params }: Props) {
                 <span style={{ fontSize: '0.6875rem', padding: '0.2rem 0.5rem', borderRadius: '0.25rem', backgroundColor: '#EFF6FF', color: '#1D4ED8', fontWeight: 600 }}>{agent.pricing_model}</span>
                 <span style={{ fontSize: '0.6875rem', padding: '0.2rem 0.5rem', borderRadius: '0.25rem', backgroundColor: '#F3F4F6', color: '#374151', fontWeight: 600 }}>{customerSegmentLabel(agent.customer_segment)}</span>
               </div>
-              {agent.website_url && (
+              {agent.website_url && hasVendorLink(agent) && (
                 <a href={visitHref(agent)} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="compare"
                   style={{ display: 'block', textAlign: 'center', padding: '0.5rem', borderRadius: '0.5rem', backgroundColor: '#2563EB', color: 'white', textDecoration: 'none', fontSize: '0.8125rem', fontWeight: 600 }}>
                   Visit {agent.name} →
@@ -653,6 +619,7 @@ export default async function ComparePage({ params }: Props) {
             {agents.map(ag => (
               <div key={ag.slug} style={{ padding: '0.875rem 1rem', textAlign: 'center', fontSize: '0.8125rem', fontWeight: 700, color: '#111827' }}>
                 {ag.name}
+                {anyUnaudited && <span style={{ display: 'block', fontSize: '0.6875rem', fontWeight: 500, color: ag.last_verified_at ? '#047857' : '#6B7280', marginTop: '0.125rem' }}>{auditStateLabel(ag)}</span>}
               </div>
             ))}
           </div>
@@ -699,6 +666,9 @@ export default async function ComparePage({ params }: Props) {
             {agents.map((agent, i) => (
               <div key={agent.slug}>
                 <h3 style={{ fontWeight: 600, fontSize: '0.9375rem', color: '#111827', marginBottom: '1rem' }}>{agent.name}</h3>
+                {!agent.last_verified_at && resolvedPros[i].length === 0 && resolvedLimitations[i].length === 0 && (
+                  <p style={{ fontSize: '0.8125rem', color: '#9CA3AF', lineHeight: 1.5, margin: 0 }}>Not audited yet, so there is no editorial assessment.</p>
+                )}
                 {resolvedPros[i].length > 0 && (
                   <div style={{ marginBottom: '1rem' }}>
                     <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#16A34A', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>Pros</p>

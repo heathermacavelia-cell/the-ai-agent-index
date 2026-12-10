@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { ratingPayload } from '@/lib/rating'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
+import { isVendorSupplied, vendorClaims } from '@/lib/vendorSupplied'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,7 +51,7 @@ export async function GET(request: NextRequest) {
   const supabase = createClient()
   const { data: agents, error } = await supabase
     .from('agents')
-    .select('slug, name, developer, short_description, primary_category, pricing_model, starting_price, billing_period, price_unit, price_currency, editorial_rating, editorial_rating_notes, rating_avg, rating_count, best_for, pros, limitations, deployment_method, deployment_difficulty, avg_setup_time, integrations, website_url, favicon_domain, logo_url, customer_segment, g2_rating, g2_review_count, github_stars, mcp_compatible, mcp_status, pricing_transparency, contract_type, data_training, human_in_loop, security_certifications, capability_tags')
+    .select('slug, name, developer, short_description, primary_category, pricing_model, starting_price, billing_period, price_unit, price_currency, editorial_rating, editorial_rating_notes, rating_avg, rating_count, best_for, pros, limitations, deployment_method, deployment_difficulty, avg_setup_time, integrations, website_url, favicon_domain, logo_url, customer_segment, g2_rating, g2_review_count, github_stars, mcp_compatible, mcp_status, pricing_transparency, contract_type, data_training, human_in_loop, security_certifications, capability_tags, last_verified_at, vendor_supplied, vendor_sources')
     .in('slug', slugs)
     .eq('is_active', true)
 
@@ -84,7 +85,14 @@ export async function GET(request: NextRequest) {
 
   // Shape every row's rating: suppression-aware total, structured sub-scores, separate
   // community block. Same contract as /api/agents.
-  const shaped = resolved.map(shapeRating)
+  // Audit state for the compare builder (2026-12-10): `audited` says whether we have
+  // audited the listing, `vendor_supplied` is true only while the details are the
+  // vendor's own, and its MCP / integration answers come out as `vendor_claims`.
+  const shaped = resolved.map(shapeRating).map((row: any) => {
+    const { vendor_sources, last_verified_at, ...rest } = row
+    const supplied = isVendorSupplied(row)
+    return { ...rest, audited: !!last_verified_at, vendor_supplied: supplied, ...(supplied ? { vendor_claims: vendorClaims(row) } : {}) }
+  })
 
   return NextResponse.json(shaped, {
     status: 200,

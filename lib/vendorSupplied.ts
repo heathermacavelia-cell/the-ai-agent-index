@@ -27,6 +27,18 @@ export function hasVendorLink(a: Row | null | undefined): boolean {
   return !isVendorSupplied(a)
 }
 
+/** The one-line audit state shown beside a listing's name on comparison pages and the compare builder. */
+export function auditStateLabel(a: Row | null | undefined): string {
+  if (a && a.last_verified_at) return 'Editorially audited'
+  return isVendorSupplied(a) ? VENDOR_SUPPLIED_LABEL : 'Not yet audited'
+}
+
+/** A vendor's unchecked MCP answer in words. Never shown as a badge. */
+export function mcpClaimText(status: string | null | undefined): string {
+  const l = status === 'server' ? 'Server' : status === 'both' ? 'Server + client' : status === 'client' ? 'Client' : status === 'none' ? 'No' : null
+  return l ? l + ' (per the vendor)' : 'Not stated'
+}
+
 const MCP_VALUES = ['server', 'client', 'both', 'none']
 const obj = (v: unknown): Record<string, unknown> | null =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null
