@@ -77,7 +77,7 @@ export function buildReminder(args: {
         para('Hi,') +
         para('Thanks for submitting ' + n + ". It's saved. If you'd like " + offer + ', you can finish checkout here and be live within ' + (agent ? '3 business days' : VERIFIED_AGENCY_TIMELINE) + ':') +
         button(pay, payLabel) +
-        para("If you've already paid, thank you, and please ignore this. If you'd rather list for free, there's nothing to do. It moves to the free queue in a week and I'll email you the day it goes live."),
+        para("If you've already paid, thank you, and please ignore this. If you'd rather list for free, there's nothing to do. It moves to the free queue in a week, where a free listing is published as a basic page, and I'll email you the day it goes live."),
         unsub
       ),
     }
@@ -88,10 +88,12 @@ export function buildReminder(args: {
     html: shell(
       para('Hi,') +
       para('Thanks for submitting ' + n + '. ' + (plural ? "They're" : "It's") + " saved and you don't need to do anything else.") +
-      para("We publish free listings every week, oldest first. I'll email you the day " + (plural ? 'each one goes' : 'yours goes') + ' live.') +
+      // 2026-12-09 (Heather): a free listing is a basic page, published in weekly
+      // batches. The offer says what the paid listing adds, not that it is faster.
+      para('We publish free listings in weekly batches. A free listing is a basic page with the details you gave us. I\'ll email you the day ' + (plural ? 'each one goes' : 'yours goes') + ' live.') +
       para(agent
-        ? "If you'd rather not wait, the $39 Editorial Review gets you live within 3 business days. We check your pricing, features and MCP status against your own site and rate the listing."
-        : "If you'd rather not wait, Verified Agency (" + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ') gets you live within ' + VERIFIED_AGENCY_TIMELINE + ' with your full profile page. We check your listing against your own site and add the Verified Agency badge.') +
+        ? "If you'd rather have the audited listing, the $39 Editorial Review gets you live within 3 business days. We collect the details from your own site, check your pricing, features and MCP status against it, and rate the listing."
+        : "If you'd rather have the full profile, Verified Agency (" + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ') gets you live within ' + VERIFIED_AGENCY_TIMELINE + ' with every service you offer and your own description. We check your listing against your own site and add the Verified Agency badge.') +
       button(pay, agent ? 'Get the review: $39' : 'Get Verified: ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD) +
       para('<span style="font-size:13px;color:#64748B">Use the same name at checkout so we can match it to your submission.</span>') +
       para('One question while you wait: is there anything about ' + n + " you'd want buyers to know that isn't on your homepage? Just reply."),
