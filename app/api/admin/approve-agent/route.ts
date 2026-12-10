@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { randomBytes } from 'crypto'
 import { isCompanyDomainMatch } from '@/lib/vendorDomain'
+import { isVendorSupplied } from '@/lib/vendorSupplied'
 import { getPlacement, getTier, EDITORIAL_REVIEW_PAYMENT_LINK, FEATURED_PAYMENT_LINK, CATEGORY_SPONSORS, TRAFFIC_PERIOD } from '@/lib/vendorPlans'
 
 export async function POST(req: NextRequest) {
@@ -130,7 +131,16 @@ export async function POST(req: NextRequest) {
 
       // Option B, ruled 2026-09-24e: an unaudited listing's link to the vendor carries rel="ugc".
       // Say so, as a fact that applies to every listing the same way. It is never sold as "a dofollow link".
-      const linkLine = agent.last_verified_at
+      // A vendor-supplied listing (new free form, 2026-12-10) has NO link to the vendor's
+      // site, so the rel="ugc" sentence does not apply to it.
+      const vendorSupplied = isVendorSupplied(agent)
+      const freeLead = vendorSupplied
+        ? 'Your listing is live with the details you supplied on our form. The page says they were supplied by the vendor and not audited, and it has no rating and no link to your site. One way to make it more:'
+        : 'Your free listing is live. It has had a lighter check of the basics, not our full audit, and the page says so. One way to make it more:'
+      const reviewDoes = vendorSupplied
+        ? 'We check your pricing, features, integrations, security and MCP against your own site within 3 business days, add the link to your site and the structured data AI assistants read, and give the listing an editorial rating once the evidence supports one'
+        : 'We collect the details from your own site, check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read'
+      const linkLine = agent.last_verified_at || vendorSupplied
         ? ''
         : `The link to your site is marked as unreviewed (rel="ugc"), because your listing shows the details as you sent them. That applies to every listing we have not audited, free or paid. `
 
@@ -218,9 +228,9 @@ ${site}/advertise#placements`
 Upgraded Listing (${featuredP.price} a month) re-checks your listing every 14 days and gives you a stats dashboard with an email every two weeks: ${reportWhat}. It also adds your own banner on your listing and a homepage Featured spot. Use the name ${agent.name} at checkout so we can match it:
 ${FEATURED_PAYMENT_LINK}
 See what it includes: ${site}/advertise#placements`
-            : `Your listing is live as a basic page, with the details as you sent them to us. One way to make it more:
+            : `${freeLead}
 
-Editorial Review, ${reviewPrice} once. We collect the details from your own site, check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read:
+Editorial Review, ${reviewPrice} once. ${reviewDoes}:
 ${EDITORIAL_REVIEW_PAYMENT_LINK}${linkLine ? '\n\n' + linkLine.trim() : ''}`
 
       const btn = (href: string, label: string) => `<a href="${href}" style="display:inline-block;background:#2563EB;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px">${label}</a>`
@@ -236,8 +246,8 @@ ${EDITORIAL_REVIEW_PAYMENT_LINK}${linkLine ? '\n\n' + linkLine.trim() : ''}`
             <p style="margin:10px 0 0;font-size:13px;color:#6B7280"><a href="${site}/advertise#placements" style="color:#2563EB">See what it includes</a> &middot; Use the name ${agent.name} at checkout so we can match it.</p>
           </div>`
             : `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px 20px;margin:20px 0">
-            <p style="margin:0 0 10px">Your listing is live as a basic page, with the details as you sent them to us. One way to make it more:</p>
-            <p style="margin:0 0 10px"><strong>Editorial Review, ${reviewPrice} once.</strong> We collect the details from your own site, check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read.<br/>
+            <p style="margin:0 0 10px">${freeLead}</p>
+            <p style="margin:0 0 10px"><strong>Editorial Review, ${reviewPrice} once.</strong> ${reviewDoes}.<br/>
             ${btn(EDITORIAL_REVIEW_PAYMENT_LINK, 'Get the review: ' + reviewPrice)}</p>
             ${linkLine ? `<p style="margin:12px 0 0;font-size:12px;color:#6B7280">${linkLine.trim()}</p>` : ''}
           </div>`

@@ -61,7 +61,7 @@ export default function TermsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', paddingLeft: '1rem', borderLeft: '3px solid #E5E7EB', marginTop: '0.75rem' }}>
             <div>
               <p style={{ fontWeight: 600, color: '#111827', marginBottom: '0.25rem' }}>Self-managed (free)</p>
-              <p>We carry out a lighter check of the basics and your listing states that this is what happened. <strong>We do not promise any timeline for free listings.</strong> We work through them as capacity allows, and we may never get to a particular submission. If that matters to you, choose a paid tier.</p>
+              <p>Your listing shows the details you supply on our form, marked as supplied by the vendor and not audited, with no rating and no link to your site. We check only that the product belongs on the index. A free listing submitted before December 10, 2026 had a lighter check of the basics, says so, and keeps its link. <strong>We do not promise any timeline for free listings.</strong> We work through them as capacity allows, and we may never get to a particular submission. If that matters to you, choose a paid tier.</p>
             </div>
             <div>
               <p style={{ fontWeight: 600, color: '#111827', marginBottom: '0.25rem' }}>Editorial Review (39 USD, one-time)</p>

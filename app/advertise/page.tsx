@@ -89,7 +89,7 @@ export default async function AdvertisePage() {
         <p style={{ ...eyebrow, marginBottom: '0.75rem' }}>Already listed for free?</p>
         <h2 style={{ ...h2, marginBottom: '0.75rem' }}>Upgrade to the Editorial Review</h2>
         <p style={{ color: '#9CA3AF', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '1.25rem', maxWidth: '660px' }}>
-          A free listing gets a lighter check and says so. The Editorial Review is a full audit of your listing against your own site, done within {review.timeline} of payment. When Stripe asks for your agent name or listing URL, paste the address of your listing so we can match the payment.
+          A free listing shows the details you supply, marked as not audited. The Editorial Review is a full audit of your listing against your own site, done within {review.timeline} of payment. When Stripe asks for your agent name or listing URL, paste the address of your listing so we can match the payment.
         </p>
         {auditSentence && (
           <p style={{ color: 'white', fontSize: '1rem', fontWeight: 600, lineHeight: 1.55, margin: '0 0 1.25rem', maxWidth: '660px' }}>{auditSentence}</p>
