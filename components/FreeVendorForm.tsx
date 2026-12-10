@@ -128,10 +128,8 @@ export default function FreeVendorForm({ onSwitch, onSubmitted }: { onSwitch: ()
           {text('name', 'Product name', 'e.g. GitHub Copilot', { max: 80 })}
           {text('developer', 'Company', 'e.g. GitHub', { max: 80 })}
         </div>
-        <div className="fvf-two" style={two}>
-          {text('website_url', 'Website', 'https://...', { type: 'url', help: 'Your product homepage. Every source link below must be on this site.' })}
-          {text('logo_url', 'Logo address', 'https://yoursite.com/logo.png', { type: 'url', help: 'Direct link to a square PNG or SVG. We save one copy when the listing is published.' })}
-        </div>
+        {/* No logo field (Heather 2026-12-10): a free listing shows the site icon. */}
+        {text('website_url', 'Website', 'https://...', { type: 'url', help: 'Your product homepage. Every source link below must be on this site.' })}
         <div>
           <label style={labelStyle}>One-line description<Req /></label>
           <textarea value={f.short_description} onChange={e => set('short_description', e.target.value)} rows={3} maxLength={LIMITS.desc[1]}

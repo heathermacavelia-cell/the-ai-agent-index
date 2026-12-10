@@ -30,13 +30,13 @@ export async function POST(req: NextRequest) {
   }
 
   // TEMPORARY GUARD (2026-12-10): a real listing from the new free form must not go
-  // live until the submitter-email fix, the listing-live email wording and the logo
-  // copy are deployed. Test rows (slug starting "zz-test-") may be approved so the
-  // vendor-supplied page can be checked on the live site. Remove this block when
-  // those three ship.
+  // live until the submitter-email fix is deployed. (The listing-live email wording
+  // shipped 2026-12-10, and there is no logo copy: a free listing shows the site icon.)
+  // Test rows (slug starting "zz-test-") may be approved so the vendor-supplied page
+  // can be checked on the live site. Remove this block when the email fix ships.
   if (agent.vendor_supplied && !String(agent.slug).startsWith('zz-test-')) {
     return NextResponse.json(
-      { error: 'This is a new free-form listing. The last pieces it needs (email privacy fix, live email wording, logo copy) are not deployed yet, so it cannot be approved. Nothing was changed.' },
+      { error: 'This is a new free-form listing. The email privacy fix it needs is not deployed yet, so it cannot be approved. Nothing was changed.' },
       { status: 400 }
     )
   }

@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     }
     const c = free && free.ok ? free.clean : null
     const freeColumns = c ? {
-      developer: c.developer, website_url: c.website_url, pricing_url: c.pricing_url, logo_url: c.logo_url,
+      developer: c.developer, website_url: c.website_url, pricing_url: c.pricing_url, logo_url: c.logo_url || null,
       agent_type: c.agent_type, capability_tags: c.capability_tags, use_cases: c.use_cases,
       customer_segment: c.customer_segment, best_for: c.best_for,
       starting_price: c.starting_price, price_currency: c.price_currency, billing_period: c.billing_period,

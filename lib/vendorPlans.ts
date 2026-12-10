@@ -686,6 +686,7 @@ export const AGENT_COMPARE_ROWS: CompareRow[] = [
   { label: 'Editorial scores for autonomy, integrations, pricing, evidence and setup', free: false, paid: true },
   { label: 'Audited badge with the date we checked, and the pages we checked listed', free: false, paid: true },
   { label: 'Automatic comparison pages against other agents', free: true, paid: true },
+  { label: 'Your logo on the listing', free: 'Your site icon', paid: true },
   { label: 'Eligible for our guides and alternatives pages', free: false, paid: true },
   { label: 'Marked "Editorially audited" in Find an Agent and placed first when the fit is equal', free: false, paid: true },
   { label: 'Goes live', free: 'In weekly batches', paid: 'Within 3 business days' },

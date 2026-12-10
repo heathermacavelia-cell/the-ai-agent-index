@@ -215,8 +215,9 @@ export function validateFreeForm(b: Record<string, unknown>): FreeResult {
 
   const human_in_loop = str(b.human_in_loop)
   if (!HUMAN_IN_LOOP_OPTIONS.some(o => o.value === human_in_loop)) return fail('Please answer the human approval question.')
-  const logo_url = httpsUrl(b.logo_url)
-  if (!logo_url) return fail('A direct link to your logo is required (starting with https://).')
+  // No logo is asked for on the free form (Heather 2026-12-10). A free listing shows the
+  // vendor's site icon. The Editorial Review adds a logo we source and host ourselves.
+  const logo_url = ''
   const aboutRaw = str(b.vendor_about)
   if (aboutRaw.length > LIMITS.about) return fail('The about paragraph can be up to ' + LIMITS.about + ' characters.')
 
