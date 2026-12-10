@@ -42,6 +42,7 @@ interface AgentDetail {
   g2_review_count: number | null
   github_stars: number | null
   mcp_compatible: boolean | null
+  mcp_status?: string | null
   pricing_transparency: string | null
   contract_type: string | null
   data_training: string | null
@@ -115,7 +116,7 @@ function CompareBuildContent() {
       const slugStr = boardAgents.map(a => a.slug).join(',')
       const newUrl = '/compare/build?agents=' + slugStr
       window.history.replaceState(null, '', newUrl)
-    } else if (count === 0) {
+    } else if (count === 0 && (initialized.current || !searchParams.get('agents'))) {
       window.history.replaceState(null, '', '/compare/build')
     }
   }, [boardAgents, count])
@@ -354,6 +355,10 @@ function CompareBuildContent() {
       case 'avg_setup_time': return agent.avg_setup_time || <span style={{ color: '#9CA3AF' }}>Not specified</span>
       case 'mcp_compatible': {
         if (agent.vendor_supplied) return <span style={{ color: '#6B7280' }}>{mcpClaimText(agent.vendor_claims?.mcp_status)}</span>
+        if (agent.mcp_status === 'server') return renderBadge('Server', 'green')
+        if (agent.mcp_status === 'both') return renderBadge('Server + client', 'green')
+        if (agent.mcp_status === 'client') return renderBadge('Client', 'blue')
+        if (agent.mcp_status === 'none') return renderBadge('No', 'gray')
         if (agent.mcp_compatible === true) return renderBadge('Yes', 'green')
         if (agent.mcp_compatible === false) return renderBadge('No', 'gray')
         return <span style={{ color: '#9CA3AF' }}>Unknown</span>
