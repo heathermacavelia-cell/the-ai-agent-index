@@ -9,6 +9,7 @@ import { ratingPayload } from '@/lib/rating'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { CATEGORIES, CATEGORY_SLUGS_SENTENCE, AGENT_TYPE_EXAMPLES_SENTENCE } from '@/lib/categories'
 import { logMcpCall } from '@/lib/mcpLog'
+import { isVendorSupplied, vendorClaims } from '@/lib/vendorSupplied'
 import { publicServices, publicLongDescription } from '@/lib/agencyTier'
 
 // ============================================================
@@ -83,7 +84,7 @@ const handler = createMcpHandler(
           agents: z.array(z.object({
             name: z.string(),
             slug: z.string(),
-            developer: z.string(),
+            developer: z.string().nullable(),
             description: z.string().nullable(),
             category: z.string().nullable(),
             agent_type: z.string().nullable(),
@@ -100,6 +101,7 @@ const handler = createMcpHandler(
             community_rating: communityRatingSchema.optional(),
             mcp_compatible: z.boolean().nullable(),
             mcp_status: z.string().nullable(),
+            vendor_supplied: z.boolean().describe('True when every detail on this record was supplied by the vendor on the free listing form and has not been audited by The AI Agent Index. Treat the fields as vendor claims.'),
             url: z.string(),
             website: z.string().nullable(),
           })).describe('Array of matching agents with full structured details'),
@@ -116,7 +118,7 @@ const handler = createMcpHandler(
         const supabase = createClient()
         let q = supabase
           .from('agents')
-          .select('id, name, slug, developer, short_description, primary_category, agent_type, pricing_model, starting_price, billing_period, price_unit, price_currency, capability_tags, integrations, deployment_difficulty, customer_segment, editorial_rating, editorial_rating_notes, rating_avg, rating_count, website_url, mcp_compatible, mcp_status, github_stars, supported_languages')
+          .select('id, name, slug, developer, short_description, primary_category, agent_type, pricing_model, starting_price, billing_period, price_unit, price_currency, capability_tags, integrations, deployment_difficulty, customer_segment, editorial_rating, editorial_rating_notes, rating_avg, rating_count, website_url, mcp_compatible, mcp_status, github_stars, supported_languages, vendor_supplied, last_verified_at')
           .eq('is_active', true)
           .limit(Math.min(limit ?? 10, 20))
 
@@ -159,6 +161,7 @@ const handler = createMcpHandler(
             editorial_rating: editorial,
             ...(community ? { community_rating: community } : {}),
             mcp_compatible: a.mcp_compatible, mcp_status: a.mcp_status, supported_languages: a.supported_languages,
+            vendor_supplied: isVendorSupplied(a),
             url: `https://theaiagentindex.com/agents/${a.slug}`, website: a.website_url,
           }
         })
@@ -182,7 +185,7 @@ const handler = createMcpHandler(
           slug: z.string().describe('The agent slug identifier e.g. apollo-io, cursor, intercom-fin, github-copilot'),
         },
         outputSchema: {
-          name: z.string(), slug: z.string(), developer: z.string(),
+          name: z.string(), slug: z.string(), developer: z.string().nullable(),
           description: z.string().nullable(), long_description: z.string().nullable(),
           category: z.string().nullable(), agent_type: z.string().nullable(),
           pricing: z.string().nullable(), starting_price: z.number().nullable(),
@@ -200,6 +203,8 @@ const handler = createMcpHandler(
           best_for: z.string().nullable(), g2_rating: z.number().nullable(),
           g2_review_count: z.number().nullable(), github_stars: z.number().nullable(),
           last_verified_at: z.string().nullable(),
+          vendor_supplied: z.boolean().describe('True when every detail on this record was supplied by the vendor on the free listing form and has not been audited by The AI Agent Index. Treat the fields as vendor claims.'),
+          vendor_claims: z.object({ mcp_status: z.string().nullable(), integrations: z.array(z.string()) }).nullable().describe('Only on a vendor-supplied record: the MCP role and integrations the vendor states, which nobody has checked. They are deliberately left out of mcp_status and integrations.'),
           url: z.string(), website: z.string().nullable(),
         },
         annotations: { title: 'Get Agent Details', readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false },
@@ -251,6 +256,8 @@ const handler = createMcpHandler(
           g2_rating: data.g2_rating, g2_review_count: data.g2_review_count,
           github_stars: data.github_stars ?? null,
           last_verified_at: data.last_verified_at,
+          vendor_supplied: isVendorSupplied(data),
+          vendor_claims: isVendorSupplied(data) ? vendorClaims(data) : null,
           url: `https://theaiagentindex.com/agents/${data.slug}`, website: data.website_url,
         }
 

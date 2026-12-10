@@ -21,8 +21,11 @@ function getLogoUrl(websiteUrl: string | null | undefined, faviconDomain: string
 }
 
 export default function AgentLogo({ name, websiteUrl, faviconDomain, logoUrl: directLogoUrl, size = 'sm' }: AgentLogoProps) {
-  const logoUrl = directLogoUrl || getLogoUrl(websiteUrl, faviconDomain)
-  const isGoogleFavicon = !directLogoUrl && logoUrl?.includes('google.com/s2/favicons')
+  // Only a logo we host ourselves (a path on this site) is ever shown. An address typed
+  // by a vendor is never hotlinked: the site icon is used until the logo is copied in.
+  const ownLogo = directLogoUrl && (directLogoUrl.startsWith('/') || directLogoUrl.startsWith('https://theaiagentindex.com/')) ? directLogoUrl : null
+  const logoUrl = ownLogo || getLogoUrl(websiteUrl, faviconDomain)
+  const isGoogleFavicon = !ownLogo && logoUrl?.includes('google.com/s2/favicons')
   // A missing name must never crash the page (homepage outage 2026-11-24: a changelog row
   // with no agent_name took down every page that showed it). Show a blank tile instead.
   const safeName = (name ?? '').trim()

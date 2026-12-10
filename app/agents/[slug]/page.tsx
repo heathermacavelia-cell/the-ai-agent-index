@@ -24,6 +24,7 @@ import { displayRating } from '@/lib/rating'
 import { money, currencyPrefix, isPercentOfSpend, isOneTime, subscriptionUnitWord } from '@/lib/price'
 import { SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { getAgentTestSummary } from '@/lib/agentTests'
+import { isVendorSupplied, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
 
 interface Props {
   params: { slug: string }
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient()
   const { data: agent } = await supabase
     .from('agents')
-    .select('name, short_description, developer, primary_category, pricing_model, starting_price, price_unit, price_currency, meta_title, meta_description, updated_at')
+    .select('name, short_description, developer, primary_category, pricing_model, starting_price, price_unit, price_currency, meta_title, meta_description, updated_at, vendor_supplied, last_verified_at')
     .eq('slug', params.slug)
     .single()
   if (!agent) return {}
@@ -64,10 +65,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : null
 
     const title = agent.meta_title
-    ?? `${agent.name} Review (2026): Pricing, Pros and Alternatives | The AI Agent Index`
+    // A vendor-supplied listing is not a review and must not be titled as one.
+    ?? (isVendorSupplied(agent)
+      ? `${agent.name}: Pricing, Features and Alternatives | The AI Agent Index`
+      : `${agent.name} Review (2026): Pricing, Pros and Alternatives | The AI Agent Index`)
 
   const description = agent.meta_description
-    ?? (pricingStr
+    ?? (isVendorSupplied(agent)
+      ? `${agent.name}${agent.developer ? ' by ' + agent.developer : ''}: ${pricingStr ? pricingStr + ', ' : ''}features and integrations as supplied by the vendor. Not audited by The AI Agent Index. Listed ${monthYear}.`
+      : pricingStr
       ? `Independent ${agent.name} review: ${pricingStr}, verified pros and limitations, and how it compares to top alternatives. Not affiliated. Updated ${monthYear}.`
       : `Independent ${agent.name} review: verified pricing, pros, limitations, and how it compares to top alternatives. Not affiliated. Updated ${monthYear}.`)
 
@@ -135,7 +141,7 @@ export default async function AgentPage({ params }: Props) {
   // At ~5K listings this should move to a Supabase RPC for performance.
   const { data: candidatePool } = await supabase
     .from('agents')
-    .select('id, name, slug, short_description, rating_avg, capability_tags, primary_category, agent_type, last_verified_at')
+    .select('id, name, slug, short_description, rating_avg, capability_tags, primary_category, agent_type, last_verified_at, vendor_supplied')
     .eq('is_active', true)
     .neq('slug', params.slug)
 
@@ -183,7 +189,11 @@ export default async function AgentPage({ params }: Props) {
     }
   })
 
+  // Who may appear in the Similar agents box (Heather 2026-12-09 / 12-10):
+  //  - a vendor-supplied listing is never offered as a similar agent
+  //  - a listing we have not audited points only at audited ones
   const similarAgents = scoredCandidates
+    .filter((c) => !isVendorSupplied(c) && (!!agent.last_verified_at || !!c.last_verified_at))
     .filter((c) => c._sameType > 0 || c._sharedTagCount > 0 || c.primary_category === agent.primary_category)
     .sort((a, b) => b._score - a._score)
     .slice(0, SIMILAR_AGENTS_LIMIT)
@@ -212,7 +222,7 @@ export default async function AgentPage({ params }: Props) {
   // short common words (e.g. "Clay", "Fin", "Ada").
   const agentNameMap: Record<string, string> = {}
   for (const c of pool) {
-    if (c.name && c.name.length >= 4) {
+    if (c.name && c.name.length >= 4 && !isVendorSupplied(c)) {
       agentNameMap[c.name] = c.slug
     }
   }
@@ -295,6 +305,9 @@ export default async function AgentPage({ params }: Props) {
   }
   if (editorialForLd != null) {
     additionalProperties.push({ '@type': 'PropertyValue', name: 'editorialRating', value: editorialForLd })
+  }
+  if (isVendorSupplied(agent)) {
+    additionalProperties.push({ '@type': 'PropertyValue', name: 'dataSource', value: VENDOR_SUPPLIED_LABEL })
   }
   if (agent.pricing_model) {
     additionalProperties.push({ '@type': 'PropertyValue', name: 'pricingModel', value: agent.pricing_model })
@@ -446,7 +459,7 @@ export default async function AgentPage({ params }: Props) {
     dateModified: agent.updated_at ?? agent.created_at ?? undefined,
     offers,
     url: agent.website_url ?? '',
-    author: { '@type': 'Organization', name: agent.developer },
+    author: agent.developer ? { '@type': 'Organization', name: agent.developer } : undefined,
     sameAs: agent.same_as_urls?.length ? agent.same_as_urls : undefined,
     additionalProperty: additionalProperties.length > 0 ? additionalProperties : undefined,
     aggregateRating,

@@ -4,6 +4,7 @@ import { resolveRating, parseSubScores } from '@/lib/rating'
 import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime } from '@/lib/price'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { CATEGORIES, categoryBySlug } from '@/lib/categories'
+import { isVendorSupplied } from '@/lib/vendorSupplied'
 
 export const dynamic = 'force-dynamic'
 
@@ -93,7 +94,7 @@ Learn more at [theaiagentindex.com](https://theaiagentindex.com)
     const slug = path.replace('/agents/', '')
     const { data: agent } = await supabase
       .from('agents')
-      .select('name, developer, short_description, long_description, primary_category, pricing_model, starting_price, billing_period, price_unit, price_currency, website_url, editorial_rating, editorial_rating_notes, rating_avg, rating_count, best_for, pros, limitations, mcp_status, github_stars, g2_rating, g2_review_count, last_verified_at')
+      .select('vendor_supplied, vendor_about, name, developer, short_description, long_description, primary_category, pricing_model, starting_price, billing_period, price_unit, price_currency, website_url, editorial_rating, editorial_rating_notes, rating_avg, rating_count, best_for, pros, limitations, mcp_status, github_stars, g2_rating, g2_review_count, last_verified_at')
       .eq('slug', slug)
       .eq('is_active', true)
       .single()
@@ -142,7 +143,8 @@ Learn more at [theaiagentindex.com](https://theaiagentindex.com)
       markdown = [
         `# ${agent.name}`,
         '',
-        `**Developer:** ${agent.developer}`,
+        isVendorSupplied(agent) ? '**Source of these details:** supplied by the vendor, not audited by The AI Agent Index.' : '',
+        agent.developer ? `**Developer:** ${agent.developer}` : '',
         `**Category:** ${agent.primary_category}`,
         `**Pricing:** ${selfPriceLine(agent)}`,
         ratingLine,
@@ -159,6 +161,7 @@ Learn more at [theaiagentindex.com](https://theaiagentindex.com)
         '',
         agent.long_description ? resolve(agent.long_description) : '',
         '',
+        isVendorSupplied(agent) && agent.vendor_about ? `## From the vendor\n\n${agent.vendor_about}\n` : '',
         agent.best_for ? `## Best For\n\n${resolve(agent.best_for)}\n` : '',
         prosBlock ? `## Pros\n\n${prosBlock}\n` : '',
         limitationsBlock ? `## Limitations\n\n${limitationsBlock}\n` : '',

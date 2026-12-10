@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 
   const { data: agent, error: fetchError } = await supabase
     .from('agents')
-    .select('name, slug, submitter_email, short_description, website_url, favicon_domain, submitted_tier, editorial_rating, last_verified_at, primary_category, vendor_supplied')
+    .select('name, slug, submitter_email, short_description, website_url, favicon_domain, submitted_tier, editorial_rating, last_verified_at, primary_category, vendor_supplied, developer')
     .eq('id', id)
     .single()
 
@@ -28,12 +28,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
   }
 
-  // TEMPORARY GUARD (2026-12-10): a listing from the new free form must not go
-  // live until the vendor-supplied page, feeds and shared-list rules are
-  // deployed. Remove this block in that deploy.
-  if (agent.vendor_supplied) {
+  // TEMPORARY GUARD (2026-12-10): a real listing from the new free form must not go
+  // live until the submitter-email fix, the listing-live email wording and the logo
+  // copy are deployed. Test rows (slug starting "zz-test-") may be approved so the
+  // vendor-supplied page can be checked on the live site. Remove this block when
+  // those three ship.
+  if (agent.vendor_supplied && !String(agent.slug).startsWith('zz-test-')) {
     return NextResponse.json(
-      { error: 'This is a new free-form listing. Its vendor-supplied page is not live yet, so it cannot be approved. Nothing was changed.' },
+      { error: 'This is a new free-form listing. The last pieces it needs (email privacy fix, live email wording, logo copy) are not deployed yet, so it cannot be approved. Nothing was changed.' },
+      { status: 400 }
+    )
+  }
+
+  // A listing with no company name breaks pages that print "by {company}".
+  if (!agent.developer || !String(agent.developer).trim()) {
+    return NextResponse.json(
+      { error: 'This listing has no company name. Add one before approving. Nothing was changed.' },
       { status: 400 }
     )
   }

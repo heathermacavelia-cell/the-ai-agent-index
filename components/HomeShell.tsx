@@ -31,7 +31,7 @@ export function HomeShell({
     return allAgents.filter((agent) => {
       return (
         agent.name.toLowerCase().includes(q) ||
-        agent.developer.toLowerCase().includes(q) ||
+        (agent.developer ?? '').toLowerCase().includes(q) ||
         agent.short_description.toLowerCase().includes(q)
       );
     });

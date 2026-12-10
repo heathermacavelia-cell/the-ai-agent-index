@@ -1,3 +1,4 @@
+import { isVendorSupplied } from "@/lib/vendorSupplied";
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { VERTICAL_SLUG_SET, SEGMENT_SLUG_SET, customerSegmentFilterValues } from "@/lib/taxonomy";
@@ -57,11 +58,14 @@ const FULL_FIELDS = [
   "same_as_urls",
   "mcp_compatible",
   "mcp_status",
+  "vendor_supplied",
   "pricing_transparency",
   "contract_type",
   "data_training",
   "human_in_loop",
   "autonomous_rate",
+  "vendor_about",
+  "vendor_sources",
   "meta_title",
   "meta_description",
   "last_verified_at",
@@ -94,9 +98,11 @@ const COMPACT_FIELDS = [
   "github_stars",
   "mcp_compatible",
   "mcp_status",
+  "vendor_supplied",
   "pricing_transparency",
   "best_for",
   "website_url",
+  "last_verified_at",
 ].join(", ");
 
 // --- Template rendering ---------------------------------------------------
@@ -264,6 +270,10 @@ export async function GET(request: Request) {
   // Shape every row's rating: suppression-aware total, structured sub-scores, separate
   // community block. Runs after template resolution (independent concerns).
   rows = rows.map(shapeRating);
+
+  // vendor_supplied is true only while the details are the vendor's own and we have
+  // not audited them (lib/vendorSupplied). Machine consumers get the same flag the page shows.
+  rows = rows.map((row) => ({ ...row, vendor_supplied: isVendorSupplied(row) }));
 
   return NextResponse.json(rows, {
     status: 200,

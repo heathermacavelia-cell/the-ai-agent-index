@@ -13,7 +13,8 @@ import FeaturedListingBanner from '@/components/FeaturedListingBanner'
 import { outboundRel, visitHref } from '@/lib/outboundRel'
 import DemoVideo from '@/components/DemoVideo'
 import AgentTestStrip from '@/components/AgentTestStrip'
-import FactSources, { SourceLine } from '@/components/FactSources'
+import FactSources, { SourceLine, VendorSourcesBlock, fmtRead } from '@/components/FactSources'
+import { isVendorSupplied, vendorClaims, vendorSourceList } from '@/lib/vendorSupplied'
 import type { AgentTestSummary } from '@/lib/agentTests'
 import { resolveRating, ON_OUR_RADAR_REASON_NOT_RATED } from '@/lib/rating'
 import { splitIndustryTags, tagLabel, customerSegmentLabel } from '@/lib/taxonomy'
@@ -359,6 +360,16 @@ export default function AgentPageClient({
   const notRated = resolved.reason === ON_OUR_RADAR_REASON_NOT_RATED
   const displayRating = resolved.value != null ? resolved.value.toFixed(1) : null
   const subScores = parseSubScores(agent.editorial_rating_notes)
+  // A vendor-supplied listing (new free form, not yet audited): no link out to the
+  // vendor, and its MCP and integration answers show as the vendor's claims.
+  // Every rule comes from lib/vendorSupplied so the page and the feeds cannot disagree.
+  const vendorSupplied = isVendorSupplied(agent)
+  const linkOut = !vendorSupplied
+  const pricingUrl: string | null = linkOut ? (agent.pricing_url ?? null) : null
+  const claims = vendorSupplied ? vendorClaims(agent) : null
+  const vsSources = vendorSupplied ? vendorSourceList(agent) : null
+  const claimMcp: string | null = claims ? claims.mcp_status : null
+  const mcpClaimLabel = claimMcp === 'server' ? 'Server' : claimMcp === 'both' ? 'Server + client' : claimMcp === 'client' ? 'Client' : claimMcp === 'none' ? 'No' : '—'
   const hasRelatedContent = relatedContent.ownAlternatives !== null || relatedContent.guides.length > 0
   const dateOpts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Toronto' }
   const lastVerifiedFormatted = agent.last_verified_at
@@ -389,7 +400,7 @@ export default function AgentPageClient({
     } else {
       parts.push(agent.pricing_model === 'custom'
         ? n + ' uses custom pricing: the vendor quotes a price rather than publishing one.'
-        : n + ' does not have a published starting price listed here.' + (agent.pricing_url ? ' See the vendor\'s pricing page for current plans.' : ''))
+        : n + ' does not have a published starting price listed here.' + (pricingUrl ? ' See the vendor\'s pricing page for current plans.' : ''))
     }
     const contract: Record<string, string> = {
       'monthly': 'Plans are month-to-month.',
@@ -401,16 +412,16 @@ export default function AgentPageClient({
     if (agent.contract_type && contract[agent.contract_type]) parts.push(contract[agent.contract_type])
     return parts.join(' ')
   })()
-  const hasPremiumBanner = agent.is_featured && agent.featured_hook
+  const hasPremiumBanner = linkOut && agent.is_featured && agent.featured_hook
   const isLongDesc = (agent.long_description ?? '').length > 700
 
   const mcpStatus: string | null = agent.mcp_status ?? null
   const mcpKnown = mcpStatus !== null
   const mcpIsServer = mcpStatus === 'server' || mcpStatus === 'both'
   const mcpLabel = mcpStatus === 'server' ? 'Server' : mcpStatus === 'both' ? 'Server + client' : mcpStatus === 'client' ? 'Client' : 'No'
-  const mcpCellText = mcpKnown ? mcpLabel : (agent.mcp_compatible ? 'Yes' : 'No')
-  const mcpCellColor = (mcpKnown ? mcpIsServer : agent.mcp_compatible) ? '#059669' : '#6B7280'
-  const mcpCellCaption = mcpKnown ? (mcpStatus === 'server' ? 'Exposes server' : mcpStatus === 'both' ? 'Server + client' : mcpStatus === 'client' ? 'Connects out' : 'Not compatible') : 'Compatible'
+  const mcpCellText = mcpKnown ? mcpLabel : vendorSupplied ? mcpClaimLabel : (agent.mcp_compatible ? 'Yes' : 'No')
+  const mcpCellColor = !mcpKnown && vendorSupplied ? '#374151' : (mcpKnown ? mcpIsServer : agent.mcp_compatible) ? '#059669' : '#6B7280'
+  const mcpCellCaption = mcpKnown ? (mcpStatus === 'server' ? 'Exposes server' : mcpStatus === 'both' ? 'Server + client' : mcpStatus === 'client' ? 'Connects out' : 'Not compatible') : vendorSupplied ? (claimMcp ? 'Per the vendor' : 'Not stated') : 'Compatible'
   const mcpShowTechRow = mcpKnown ? (mcpStatus !== 'none') : (agent.mcp_compatible === true)
 
   const scoreCellStyle = (value: number): { box: React.CSSProperties; label: React.CSSProperties; num: React.CSSProperties } => {
@@ -475,6 +486,13 @@ export default function AgentPageClient({
         </div>
       )}
 
+      {vendorSupplied && (
+        <div className="agent-vs-note" style={{ fontSize: '0.8125rem', color: '#374151', backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', marginBottom: '1.25rem', lineHeight: 1.5 }}>
+          <strong>Details supplied by the vendor, not audited.</strong>{' '}
+          {(agent.developer || 'The vendor') + ' filled in this listing' + (vsSources && vsSources.supplied ? ' on ' + fmtRead(vsSources.supplied) : '') + '. The AI Agent Index has not audited or rated it.'}
+        </div>
+      )}
+
       {/* PREMIUM BANNER */}
       {hasPremiumBanner && (
         <FeaturedListingBanner
@@ -536,7 +554,7 @@ export default function AgentPageClient({
                 {agent.g2_rating != null && agent.g2_review_count != null && agent.g2_review_count > 0 && (
                   <span className="feat-g2">{'★ ' + Number(agent.g2_rating).toFixed(1) + '/5 · ' + Number(agent.g2_review_count).toLocaleString() + ' G2 reviews'}</span>
                 )}
-                {agent.website_url && (
+                {linkOut && agent.website_url && (
                   <a href={visitHref(agent)} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="listing" className="feat-cta">
                     {agent.starting_price === 0 || agent.pricing_model === 'free' || agent.pricing_model === 'freemium' ? 'Start Free →' : 'Get Started →'}
                   </a>
@@ -564,7 +582,7 @@ export default function AgentPageClient({
                 ) : null}
               </div>
               <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0 0 0.625rem' }}>
-                by {agent.developer}
+                {agent.developer ? 'by ' + agent.developer : null}
                 {agent.vendor_claimed && (
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ display: 'inline-block', marginLeft: '0.3rem', verticalAlign: 'middle', marginTop: '-1px' }}>
                     <circle cx="12" cy="12" r="10" fill="#2563EB"/>
@@ -606,7 +624,7 @@ export default function AgentPageClient({
               </div>
             </div>
           </div>
-          {agent.website_url && (
+          {linkOut && agent.website_url && (
             <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
               {hasPremiumBanner ? (
                 <a href={visitHref(agent)} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="listing"
@@ -682,7 +700,7 @@ export default function AgentPageClient({
               const priceLabel = pct ? 'Fee' : oneTime ? 'Price' : price != null && price > 0 ? 'From' : 'Pricing'
               const discontinued = isDiscontinued(agent)
               const priceValue = pct ? displayMoney(price as number) + '%' : discontinued ? 'Discontinued' : isFree ? 'Free' : price != null ? currencyPrefix(agent) + displayMoney(price) : quoteOnly ? 'Custom' : '—'
-              const priceModel = pct ? 'of ad spend' : discontinued ? '' : quoteOnly ? (agent.pricing_url ? 'See pricing' : '') : agent.pricing_model === 'free' ? '' : agent.pricing_model
+              const priceModel = pct ? 'of ad spend' : discontinued ? '' : quoteOnly ? (pricingUrl ? 'See pricing' : '') : agent.pricing_model === 'free' ? '' : agent.pricing_model
               // What the big number buys (2026-11-27): "per user" on a subscription, the
               // usage unit on a usage row. Lower case, outside the capitalised caption.
               const unitWord = price != null && price > 0 && !pct && !oneTime && !discontinued ? subscriptionUnitWord(agent) : ''
@@ -690,13 +708,13 @@ export default function AgentPageClient({
                 ? (agent.billing_period === 'usage' ? (agent.price_unit ?? '') : unitWord ? 'per ' + unitWord : '')
                 : ''
               const content = (
-                <div style={{ padding: '0.875rem 0.75rem', borderRight: '1px solid #F3F4F6', textAlign: 'center', cursor: agent.pricing_url ? 'pointer' : 'default' }}>
+                <div style={{ padding: '0.875rem 0.75rem', borderRight: '1px solid #F3F4F6', textAlign: 'center', cursor: pricingUrl ? 'pointer' : 'default' }}>
                   <p style={{ fontSize: '0.5625rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 0.3rem' }}>{priceLabel}</p>
                   <p style={{ fontSize: discontinued ? '0.9375rem' : '1.25rem', fontWeight: 800, color: '#111827', margin: 0, lineHeight: 1.1 }}>{priceValue}</p>
-                  <p style={{ fontSize: '0.625rem', color: agent.pricing_url ? '#2563EB' : '#6B7280', margin: '0.2rem 0 0', textTransform: 'capitalize' }}>{priceModel}{priceUnitNote ? <span style={{ textTransform: 'none' }}>{' · ' + priceUnitNote}</span> : null}{agent.billing_period === 'annual' && price > 0 ? ' · annual' : ''}{agent.pricing_url ? ' ↗' : ''}</p>
+                  <p style={{ fontSize: '0.625rem', color: pricingUrl ? '#2563EB' : '#6B7280', margin: '0.2rem 0 0', textTransform: 'capitalize' }}>{priceModel}{priceUnitNote ? <span style={{ textTransform: 'none' }}>{' · ' + priceUnitNote}</span> : null}{agent.billing_period === 'annual' && price > 0 ? ' · annual' : ''}{pricingUrl ? ' ↗' : ''}</p>
                 </div>
               )
-              return agent.pricing_url ? <a key="price" href={agent.affiliate_pricing_url || agent.pricing_url} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_pricing_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="pricing" style={{ textDecoration: 'none' }}>{content}</a> : content
+              return pricingUrl ? <a key="price" href={agent.affiliate_pricing_url || pricingUrl} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_pricing_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="pricing" style={{ textDecoration: 'none' }}>{content}</a> : content
             })()}
             {(() => {
               const content = (
@@ -722,7 +740,7 @@ export default function AgentPageClient({
             })()}
             <div style={{ padding: '0.875rem 0.75rem', borderRight: '1px solid #F3F4F6', textAlign: 'center' }}>
               <p style={{ fontSize: '0.5625rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 0.3rem' }}>MCP</p>
-              <p style={{ fontSize: '1.25rem', fontWeight: 800, color: mcpCellColor, margin: 0, lineHeight: 1.1, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>{mcpCellText !== 'No' && <McpMark size={18} />}{mcpCellText}</p>
+              <p style={{ fontSize: '1.25rem', fontWeight: 800, color: mcpCellColor, margin: 0, lineHeight: 1.1, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>{mcpCellText !== 'No' && mcpCellText !== '—' && <McpMark size={18} />}{mcpCellText}</p>
               <p style={{ fontSize: '0.625rem', color: '#6B7280', margin: '0.2rem 0 0' }}>{mcpCellCaption}</p>
             </div>
             {ratingCount > 0 ? (
@@ -765,12 +783,18 @@ export default function AgentPageClient({
             )}
           </div>
         )}
+        {vendorSupplied && agent.vendor_about && (
+          <div style={{ marginTop: '1.25rem' }}>
+            <h2 style={{ fontSize: '0.75rem', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 0.375rem' }}>From the vendor</h2>
+            <p style={{ fontSize: '0.875rem', color: '#6B7280', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-line' }}>{agent.vendor_about}</p>
+          </div>
+        )}
       </div>
 
       {/* QUICK STATS */}
       <div className="agent-stats-cards" style={{ marginBottom: '1.5rem' }}>
-        {agent.pricing_url ? (
-          <a href={agent.affiliate_pricing_url || agent.pricing_url} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_pricing_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="pricing" style={{ textDecoration: 'none' }}>
+        {pricingUrl ? (
+          <a href={agent.affiliate_pricing_url || pricingUrl} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_pricing_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="pricing" style={{ textDecoration: 'none' }}>
             <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1rem', textAlign: 'center' }}>
               <p style={{ fontSize: '0.6875rem', fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 0.25rem' }}>Pricing</p>
               <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: '0 0 0.1rem' }}><span style={{ textTransform: 'capitalize' }}>{agent.pricing_model}</span>{agent.starting_price != null && agent.starting_price > 0 ? ' · ' + formatCardPrice(agent) : agent.starting_price === 0 ? ' · Free' : ''}</p>
@@ -850,12 +874,12 @@ export default function AgentPageClient({
             <h2 style={{ fontWeight: 700, color: '#111827', marginBottom: '0.875rem', fontSize: '1rem' }}>{agent.name} pricing</h2>
             <p style={{ fontSize: '0.875rem', color: '#374151', lineHeight: 1.6, margin: 0 }}>
               {pricingSummary}
-              {lastVerifiedFormatted && !isDiscontinued(agent) ? ' Checked against the vendor\'s own pages on ' + lastVerifiedFormatted + '.' : ''}
+              {lastVerifiedFormatted && !isDiscontinued(agent) ? ' Checked against the vendor\'s own pages on ' + lastVerifiedFormatted + '.' : vendorSupplied ? ' Price as supplied by the vendor.' : ''}
             </p>
-            {(agent.pricing_url || relatedContent.ownAlternatives) && (
+            {(pricingUrl || relatedContent.ownAlternatives) && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '0.75rem', fontSize: '0.875rem' }}>
-                {agent.pricing_url && !isDiscontinued(agent) && (
-                  <a href={agent.affiliate_pricing_url || agent.pricing_url} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_pricing_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="pricing-section" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>See {agent.name} pricing on the vendor&apos;s site ↗</a>
+                {pricingUrl && !isDiscontinued(agent) && (
+                  <a href={agent.affiliate_pricing_url || pricingUrl} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_pricing_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="pricing-section" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>See {agent.name} pricing on the vendor&apos;s site ↗</a>
                 )}
                 {relatedContent.ownAlternatives && (
                   <Link href={'/alternatives/' + relatedContent.ownAlternatives.slug} style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>Compare {agent.name} alternatives →</Link>
@@ -906,9 +930,11 @@ export default function AgentPageClient({
               {agent.autonomous_rate && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>Autonomous rate</span><span style={{ fontSize: '0.875rem', color: '#374151', textAlign: 'left', maxWidth: '80%' }}>{agent.autonomous_rate}</span></div>)}
               {mcpShowTechRow && (mcpKnown ? (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>MCP</span><a href={mcpIsServer ? '/definitions/what-is-mcp-server' : '/definitions/what-is-mcp-client'} title={mcpIsServer ? 'Exposes an MCP server that agents can connect to.' : 'Connects out to external MCP servers to use their tools.'} style={{ fontSize: '0.875rem', fontWeight: 600, color: mcpIsServer ? '#059669' : '#374151', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>{mcpLabel !== 'No' && <McpMark size={13} />}{mcpLabel}</a></div>) : (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>MCP compatible</span><span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#059669', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><McpMark size={13} />Yes</span></div>))}
               {agent.integrations && agent.integrations.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>Integrations</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{agent.integrations.map(function(i: string, idx: number) { const hub = integrationHubMap[i]; const hidden = !showAllIntegrations && idx >= INTEGRATIONS_VISIBLE; const chipStyle = { padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F3F4F6', color: '#374151', display: hidden ? 'none' : undefined }; return hub ? <Link key={i} href={'/integrations/' + hub} prefetch={false} title={'AI agents that integrate with ' + i} style={{ ...chipStyle, color: '#1D4ED8', textDecoration: 'none' }}>{i}</Link> : <span key={i} style={chipStyle}>{i}</span> })}{agent.integrations.length > INTEGRATIONS_VISIBLE && (<button type="button" onClick={function() { setShowAllIntegrations(!showAllIntegrations) }} aria-expanded={showAllIntegrations} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: 'transparent', color: '#2563EB', border: 'none', cursor: 'pointer' }}>{showAllIntegrations ? 'Show fewer' : 'Show all ' + agent.integrations.length}</button>)}</div></div>)}
-              {agent.security_certifications && agent.security_certifications.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>Security</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{agent.security_certifications.map(function(s: string) { return <span key={s} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F0FDF4', color: '#16A34A' }}>{s}</span> })}</div></div>)}
+              {claims && claims.integrations.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid #F3F4F6', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0 }}>Integrations<br /><span style={{ fontSize: '0.6875rem' }}>per the vendor</span></span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{claims.integrations.map(function(i: string) { return <span key={i} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F3F4F6', color: '#374151' }}>{i}</span> })}</div></div>)}
+              {agent.security_certifications && agent.security_certifications.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>Security{vendorSupplied ? ' (per the vendor)' : ''}</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{agent.security_certifications.map(function(s: string) { return <span key={s} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F0FDF4', color: '#16A34A' }}>{s}</span> })}</div></div>)}
             </div>
             <FactSources raw={agent.fact_sources} />
+            {vsSources && <VendorSourcesBlock supplied={vsSources.supplied} links={vsSources.links} />}
           </div>
           {similarAgents && similarAgents.length > 0 && (
             <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1.5rem' }}>
@@ -937,7 +963,7 @@ export default function AgentPageClient({
             {isEmerging ? (
               <div style={{ marginBottom: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}><RadarMark size="lg" /></div>
-                <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: '0 0 0.75rem', textAlign: 'center' }}>{notRated ? 'Not yet rated. We have recorded what this vendor publishes and have not audited it. Community reviews are open and are what earn a rating.' : 'Independently reviewed. A full rating unlocks with community reviews or public signal.'}</p>
+                <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: '0 0 0.75rem', textAlign: 'center' }}>{notRated ? vendorSupplied ? 'Not rated. These details were supplied by the vendor and have not been audited. Community reviews are open.' : 'Not yet rated. We have recorded what this vendor publishes and have not audited it. Community reviews are open and are what earn a rating.' : 'Independently reviewed. A full rating unlocks with community reviews or public signal.'}</p>
                 <a href={'/agents/' + agent.slug + '/review'} rel="nofollow" style={{ display: 'block', textAlign: 'center', padding: '0.5rem 1rem', borderRadius: '0.5rem', backgroundColor: '#2563EB', color: 'white', fontSize: '0.8125rem', fontWeight: 600, textDecoration: 'none', marginBottom: '0.5rem' }}>Rate this agent</a>
               </div>
             ) : (

@@ -41,7 +41,9 @@ export async function POST(req: NextRequest) {
       customer_segment: c.customer_segment, best_for: c.best_for,
       starting_price: c.starting_price, price_currency: c.price_currency, billing_period: c.billing_period,
       deployment_method: c.deployment_method, deployment_difficulty: c.deployment_difficulty,
-      integrations: c.integrations, mcp_status: c.mcp_status, human_in_loop: c.human_in_loop,
+      // The MCP and integration answers are unchecked claims: they are kept in
+      // vendor_sources.claims, and these two public columns stay empty until a claim is confirmed.
+      integrations: [], mcp_status: null, human_in_loop: c.human_in_loop,
       security_certifications: c.security_certifications, data_training: c.data_training, contract_type: c.contract_type,
       vendor_about: c.vendor_about, vendor_sources: c.vendor_sources, vendor_supplied: true,
     } : {}

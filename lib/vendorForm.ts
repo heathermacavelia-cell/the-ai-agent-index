@@ -121,6 +121,9 @@ export interface VendorSources {
   form: string
   integrations_none: boolean
   links: Record<string, string>
+  // The vendor's MCP and integration answers. Unchecked, so they live here and not in
+  // agents.mcp_status / agents.integrations (see lib/vendorSupplied).
+  claims: { mcp_status: string | null; integrations: string[] }
 }
 export interface FreeClean {
   name: string; developer: string; website_url: string; submitter_email: string; short_description: string
@@ -243,7 +246,7 @@ export function validateFreeForm(b: Record<string, unknown>): FreeResult {
       deployment_method, deployment_difficulty, integrations, mcp_claim, mcp_status, mcp_docs_url: mcp_docs_url || null,
       human_in_loop, logo_url, vendor_about: aboutRaw || null,
       security_certifications, data_training, contract_type,
-      vendor_sources: { supplied: new Date().toISOString().slice(0, 10), form: FREE_FORM_VERSION, integrations_none, links },
+      vendor_sources: { supplied: new Date().toISOString().slice(0, 10), form: FREE_FORM_VERSION, integrations_none, links, claims: { mcp_status, integrations } },
     },
   }
 }
