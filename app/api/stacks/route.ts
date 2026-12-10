@@ -3,6 +3,13 @@ export const dynamic = 'force-dynamic'
 import { createClient } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
+// Named public columns only (2026-12-10). The four submitter_* columns hold a
+// person's name, job title, company type and email address: they are private
+// and must never be returned here. A new column on `stacks` stays out of this
+// feed until it is added to this list on purpose.
+const PUBLIC_STACK_COLUMNS =
+  'id, name, slug, tagline, description, workflow_goal, primary_category, team_size, difficulty, is_editorial, is_community, is_active, is_approved, upvote_count, created_at, updated_at, status, submission_agents, meta_title, meta_description'
+
 export async function GET(request: Request) {
   const supabase = createClient()
   const { searchParams } = new URL(request.url)
@@ -12,7 +19,7 @@ export async function GET(request: Request) {
 
   let query = supabase
     .from('stacks')
-    .select('*')
+    .select(PUBLIC_STACK_COLUMNS)
     .eq('is_active', true)
     .eq('is_approved', true)
 
