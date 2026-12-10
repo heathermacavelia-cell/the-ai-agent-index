@@ -152,6 +152,8 @@ Traffic and prices for every category: ${site}/advertise#availability
           </div>`
         : ''
 
+      // 2026-12-09 (Heather): a FREE listing is pitched the Editorial Review only;
+      // the Upgraded Listing is offered to audited listings (the 'review' branch).
       // 2026-12-01 (Heather): the live email is where Featured is sold now that it
       // is off /submit. The case for re-checks is a real number from our own
       // changelog: vendor changes we LOGGED in the last 30 days (a floor, so the
@@ -196,14 +198,10 @@ ${site}/advertise#placements`
 Upgraded Listing (${featuredP.price} a month) re-checks your listing every 14 days and gives you a stats dashboard with an email every two weeks: ${reportWhat}. It also adds your own banner on your listing and a homepage Featured spot. Use the name ${agent.name} at checkout so we can match it:
 ${FEATURED_PAYMENT_LINK}
 See what it includes: ${site}/advertise#placements`
-            : `Your listing is live as a basic page, with the details as you sent them to us. Two ways to make it more:
+            : `Your listing is live as a basic page, with the details as you sent them to us. One way to make it more:
 
 Editorial Review, ${reviewPrice} once. We collect the details from your own site, check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read:
-${EDITORIAL_REVIEW_PAYMENT_LINK}
-
-Upgraded Listing, ${featuredP.price} a month. The same audit, repeated every 14 days, with a stats dashboard and an email every two weeks: ${reportWhat}. ${changeLine ? changeLine + ' A listing that was right last month can be wrong now.' : ''}
-See what it includes: ${site}/advertise#placements
-${FEATURED_PAYMENT_LINK}${linkLine ? '\n\n' + linkLine.trim() : ''}`
+${EDITORIAL_REVIEW_PAYMENT_LINK}${linkLine ? '\n\n' + linkLine.trim() : ''}`
 
       const btn = (href: string, label: string) => `<a href="${href}" style="display:inline-block;background:#2563EB;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px">${label}</a>`
       const upgradeHtml =
@@ -218,11 +216,9 @@ ${FEATURED_PAYMENT_LINK}${linkLine ? '\n\n' + linkLine.trim() : ''}`
             <p style="margin:10px 0 0;font-size:13px;color:#6B7280"><a href="${site}/advertise#placements" style="color:#2563EB">See what it includes</a> &middot; Use the name ${agent.name} at checkout so we can match it.</p>
           </div>`
             : `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px 20px;margin:20px 0">
-            <p style="margin:0 0 10px">Your listing is live as a basic page, with the details as you sent them to us. Two ways to make it more:</p>
+            <p style="margin:0 0 10px">Your listing is live as a basic page, with the details as you sent them to us. One way to make it more:</p>
             <p style="margin:0 0 10px"><strong>Editorial Review, ${reviewPrice} once.</strong> We collect the details from your own site, check your pricing, features, integrations, security and MCP against your own site within 3 business days, and add the structured data AI assistants read.<br/>
             ${btn(EDITORIAL_REVIEW_PAYMENT_LINK, 'Get the review: ' + reviewPrice)}</p>
-            <p style="margin:0"><strong>Upgraded Listing, ${featuredP.price} a month.</strong> The same audit, repeated every 14 days, with a stats dashboard and an email every two weeks: ${reportWhat}. ${changeLine ? changeLine + ' A listing that was right last month can be wrong now.' : ''}<br/>
-            <a href="${site}/advertise#placements" style="color:#2563EB">See what it includes</a> &middot; <a href="${FEATURED_PAYMENT_LINK}" style="color:#2563EB">Get the Upgraded Listing</a></p>
             ${linkLine ? `<p style="margin:12px 0 0;font-size:12px;color:#6B7280">${linkLine.trim()}</p>` : ''}
           </div>`
 

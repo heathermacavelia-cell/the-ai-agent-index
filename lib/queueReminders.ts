@@ -95,8 +95,8 @@ export function buildReminder(args: {
         ? "If you'd rather have the audited listing, the $39 Editorial Review gets you live within 3 business days. We collect the details from your own site, check your pricing, features and MCP status against it, and rate the listing."
         : "If you'd rather have the full profile, Verified Agency (" + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ') gets you live within ' + VERIFIED_AGENCY_TIMELINE + ' with every service you offer and your own description. We check your listing against your own site and add the Verified Agency badge.') +
       button(pay, agent ? 'Get the review: $39' : 'Get Verified: ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD) +
-      para('<span style="font-size:13px;color:#64748B">Use the same name at checkout so we can match it to your submission.</span>') +
-      para('One question while you wait: is there anything about ' + n + " you'd want buyers to know that isn't on your homepage? Just reply."),
+      // 2026-12-09 (Heather): the closing question is dropped - a basic listing does not use the answer.
+      para('<span style="font-size:13px;color:#64748B">Use the same name at checkout so we can match it to your submission.</span>'),
       unsub
     ),
   }
