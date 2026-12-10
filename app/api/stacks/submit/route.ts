@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase'
 import { sendEmail } from '@/lib/email'
+import { notifyAdmin } from '@/lib/adminNotify'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://theaiagentindex.com'
 
@@ -54,6 +55,9 @@ export async function POST(request: Request) {
       .single()
 
     if (error || !stack) throw error
+
+    // The same notice also goes to hello@, the inbox every other form reports to.
+    await notifyAdmin('New stack submission: ' + name, [['Stack', name], ['Category', category], ['Difficulty', difficulty], ['Submitter email', email]], '/admin/reviews', 'It is waiting in the Stacks tab.')
 
     await sendEmail({
       to: 'heather@theaiagentindex.com',

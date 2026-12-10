@@ -1,5 +1,6 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
+import { notifyAdmin } from '@/lib/adminNotify'
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,6 +20,15 @@ export async function POST(req: NextRequest) {
     }
 
     const supabase = createServiceClient()
+    const tellAdmin = async (kind: string) => {
+      const { data: agency } = await supabase.from('agencies').select('name, slug').eq('id', agency_id).maybeSingle()
+      await notifyAdmin(
+        kind + ': ' + (agency?.name ?? 'agency ' + agency_id),
+        [['Agency', agency?.name], ['Page', agency?.slug ? '/agencies/' + agency.slug : null], ['Rating', rating + ' of 5'], ['Reviewer', reviewer_name], ['Company', reviewer_company], ['Project', project_type], ['Review', comment]],
+        '/admin/reviews',
+        'It is not shown on the site until you approve it in the Agency reviews tab.'
+      )
+    }
 
     // Check for existing review by this email on this agency
     const { data: existing } = await supabase
@@ -47,6 +57,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to update review' }, { status: 500 })
       }
 
+      await tellAdmin('Agency review edited by its author')
       return NextResponse.json({ success: true, updated: true })
     }
 
@@ -69,6 +80,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to submit review' }, { status: 500 })
     }
 
+    await tellAdmin('Agency review waiting for approval')
     return NextResponse.json({ success: true, updated: false })
   } catch {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })

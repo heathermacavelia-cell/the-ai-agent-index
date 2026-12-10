@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       const adminUrl = `${SITE_URL}/admin`
       await resend.emails.send({
         from: 'The AI Agent Index <hello@theaiagentindex.com>',
-        to: HEATHER_EMAIL,
+        to: [HEATHER_EMAIL, 'hello@theaiagentindex.com'],
         subject: '⚠️ Comment flagged for review',
         html: `<p>A comment has been flagged:</p>
           <blockquote style="border-left:3px solid #EF4444;padding-left:12px;color:#374151;">${post.body}</blockquote>

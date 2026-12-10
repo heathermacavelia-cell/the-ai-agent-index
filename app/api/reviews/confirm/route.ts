@@ -1,5 +1,6 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
+import { notifyAdmin } from '@/lib/adminNotify'
 
 // Confirms a review from the emailed link (2026-10-23).
 // The link opens /reviews/confirm, which POSTs here when the person clicks the button.
@@ -50,7 +51,14 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const { data: agent } = await supabase.from('agents').select('slug').eq('id', review.agent_id).single()
+    const { data: agent } = await supabase.from('agents').select('slug, name').eq('id', review.agent_id).single()
+    const { data: live } = await supabase.from('reviews').select('rating, comment').eq('id', review.id).maybeSingle()
+    await notifyAdmin(
+      (review.is_approved && review.pending_edit ? 'Review edited (live now): ' : 'New review is live: ') + (agent?.name ?? 'listing'),
+      [['Listing', agent?.name], ['Page', agent?.slug ? '/agents/' + agent.slug : null], ['Rating', live?.rating != null ? live.rating + ' of 5' : null], ['Reviewer', finalName], ['Review', live?.comment]],
+      '/admin/reviews',
+      'The reviewer confirmed by email, so it is already showing on the listing. Nothing to approve. Remove it in the Reviews tab if it should not be there.'
+    )
     return NextResponse.json({ success: true, slug: agent?.slug ?? null })
   } catch (err) {
     return NextResponse.json({ error: 'failed' }, { status: 500 })

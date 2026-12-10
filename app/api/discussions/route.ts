@@ -2,6 +2,7 @@ import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { stackEmail } from '@/lib/privateContacts'
+import { notifyAdmin } from '@/lib/adminNotify'
 
 const HEATHER_EMAIL = 'heather@theaiagentindex.com'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://theaiagentindex.com'
@@ -90,6 +91,12 @@ return NextResponse.json({
 
     if (stack) {
       stack.submitter_email = await stackEmail(supabase, stack_id, stack.submitter_email)
+      await notifyAdmin(
+        (parent_id ? 'New reply on stack: ' : 'New comment on stack: ') + stack.name,
+        [['Stack', stack.name], ['Page', '/stacks/' + stack.slug], ['From', author_name], ['Comment', body.trim()]],
+        '/admin/discussions',
+        'It is already showing on the stack page. Nothing to approve. Delete it in the admin page if it should not be there.'
+      )
       const stackUrl = `${SITE_URL}/stacks/${stack.slug}`
       const deleteUrl = `${SITE_URL}/api/discussions/delete?token=${post.delete_token}`
 
