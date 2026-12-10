@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { createServiceClient } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 import { sendEmail } from '@/lib/email'
+import { stackEmail, moveStackContactOffRow } from '@/lib/privateContacts'
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'changeme'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://theaiagentindex.com'
@@ -52,9 +53,11 @@ export async function POST(request: Request) {
     .select('name, slug, submitter_email, submitter_name, submission_agents')
     .eq('id', id)
     .single()
+  if (stack) stack.submitter_email = await stackEmail(supabase, id, stack.submitter_email)
 
   if (action === 'approve') {
     await supabase.from('stacks').update({ is_active: true, is_approved: true, status: 'approved' }).eq('id', id)
+    await moveStackContactOffRow(supabase, id)
 
     if (stack?.submission_agents && Array.isArray(stack.submission_agents)) {
       const listedAgents = (stack.submission_agents as any[]).filter(a => a.type === 'listed' && a.slug)

@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { sendAgencyLiveEmail } from '@/lib/agencyEmails'
+import { agencyEmail, loadAgencyContacts, moveAgencyContactOffRow } from '@/lib/privateContacts'
 
 function checkAuth(req: NextRequest) {
   return req.headers.get('x-admin-password') === (process.env.ADMIN_PASSWORD ?? 'changeme')
@@ -17,7 +18,9 @@ export async function GET(req: NextRequest) {
     .select('id, name, slug, website_url, favicon_domain, headquarters, team_size, service_tags, industry_tags, tool_specializations, pricing_model, hourly_rate_range, minimum_project_budget, contact_email, submission_notes, submitted_tier, short_description, is_active, is_verified, is_featured, created_at')
     .order('created_at', { ascending: false })
   if (error) return NextResponse.json({ error: 'Failed to fetch' }, { status: 500 })
-  return NextResponse.json(data)
+  // A live agency's address is in the private table, not on the row.
+  const contacts = await loadAgencyContacts(supabase)
+  return NextResponse.json((data ?? []).map((a: any) => ({ ...a, contact_email: a.contact_email || contacts.get(a.id) || null })))
 }
 
 export async function POST(req: NextRequest) {
@@ -33,11 +36,13 @@ export async function POST(req: NextRequest) {
     // paid review is delivered.
     const { data: row, error: readError } = await supabase.from('agencies').select(EMAIL_COLUMNS).eq('id', id).maybeSingle()
     if (readError || !row) return NextResponse.json({ error: 'Failed to approve' }, { status: 500 })
+    row.contact_email = await agencyEmail(supabase, id, row.contact_email)
     const selfSubmitted = (row.submission_notes ?? '').startsWith('Vendor submission')
     const { error } = await supabase.from('agencies')
       .update(selfSubmitted ? { is_active: true, vendor_claimed: true } : { is_active: true })
       .eq('id', id)
     if (error) return NextResponse.json({ error: 'Failed to approve' }, { status: 500 })
+    await moveAgencyContactOffRow(supabase, id)
 
     // Added 2026-10-06: tell the agency its listing is live (approve sent nothing
     // before). A failed email never undoes the approval; it is reported back so
@@ -57,6 +62,7 @@ export async function POST(req: NextRequest) {
     // so it can never tell anyone a listing is live when it is not.
     const { data: row, error: readError } = await supabase.from('agencies').select(EMAIL_COLUMNS).eq('id', id).maybeSingle()
     if (readError || !row) return NextResponse.json({ error: 'Agency not found' }, { status: 404 })
+    row.contact_email = await agencyEmail(supabase, id, row.contact_email)
     if (!row.is_active) return NextResponse.json({ error: 'This listing is not live yet. Approve it first.' }, { status: 400 })
     if (!row.contact_email) return NextResponse.json({ error: 'No contact email on this listing.' }, { status: 400 })
     try {

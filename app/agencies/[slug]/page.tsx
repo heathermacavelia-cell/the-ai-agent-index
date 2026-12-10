@@ -45,7 +45,7 @@ export default async function AgencyPage({ params }: Props) {
 
   const { data: reviews } = await supabase
     .from('agency_reviews')
-    .select('*')
+    .select('id, agency_id, rating, comment, reviewer_name, reviewer_company, project_type, is_approved, created_at')
     .eq('agency_id', agency.id)
     .eq('is_approved', true)
     .order('created_at', { ascending: false })

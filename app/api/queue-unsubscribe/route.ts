@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { unsubscribeSignature } from '@/lib/queueReminders'
+import { agentEmails, agencyEmail, agentIdsByPrivateEmail, agencyIdsByPrivateEmail } from '@/lib/privateContacts'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,11 +16,19 @@ async function optOut(req: NextRequest): Promise<boolean> {
 
   const supabase = createServiceClient()
   const column = kind === 'agent' ? 'submitter_email' : 'contact_email'
-  const { data } = await supabase.from(kind === 'agent' ? 'agents' : 'agencies').select(column).eq('slug', slug).maybeSingle()
-  const email = (data as any)?.[column]
+  const { data } = await supabase.from(kind === 'agent' ? 'agents' : 'agencies').select('id, ' + column).eq('slug', slug).maybeSingle()
+  const row = data as any
+  const email = !row ? null : kind === 'agent'
+    ? (await agentEmails(supabase, row.id, row)).submitter_email
+    : await agencyEmail(supabase, row.id, row.contact_email)
   if (!email) return true // already approved away or declined: nothing left to stop
   await supabase.from('agents').update({ queue_emails_opt_out: true }).eq('submitter_email', email)
   await supabase.from('agencies').update({ queue_emails_opt_out: true }).eq('contact_email', email)
+  // Listings already live hold the address in the private table.
+  const agentIds = await agentIdsByPrivateEmail(supabase, email)
+  if (agentIds.length) await supabase.from('agents').update({ queue_emails_opt_out: true }).in('id', agentIds)
+  const agencyIds = await agencyIdsByPrivateEmail(supabase, email)
+  if (agencyIds.length) await supabase.from('agencies').update({ queue_emails_opt_out: true }).in('id', agencyIds)
   return true
 }
 

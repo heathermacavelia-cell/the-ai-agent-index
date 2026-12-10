@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { outreachSignature } from '@/lib/linkOutreach'
+import { agentEmails, agentIdsByPrivateEmail } from '@/lib/privateContacts'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,12 +12,15 @@ async function optOut(req: NextRequest): Promise<boolean> {
   const slug = params.get('s') ?? ''
   if (!slug || params.get('t') !== outreachSignature(slug)) return false
   const supabase = createServiceClient()
-  const { data } = await supabase.from('agents').select('contact_email, submitter_email').eq('slug', slug).maybeSingle()
-  const email = String(data?.contact_email || data?.submitter_email || '').trim()
+  const { data } = await supabase.from('agents').select('id, contact_email, submitter_email').eq('slug', slug).maybeSingle()
+  const merged = data ? await agentEmails(supabase, data.id, data) : null
+  const email = String(merged?.contact_email || merged?.submitter_email || '').trim()
   await supabase.from('agents').update({ link_outreach_opt_out: true }).eq('slug', slug)
   if (email) {
     await supabase.from('agents').update({ link_outreach_opt_out: true }).ilike('contact_email', email)
     await supabase.from('agents').update({ link_outreach_opt_out: true }).ilike('submitter_email', email)
+    const ids = await agentIdsByPrivateEmail(supabase, email)
+    if (ids.length) await supabase.from('agents').update({ link_outreach_opt_out: true }).in('id', ids)
   }
   return true
 }

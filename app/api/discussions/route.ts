@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { stackEmail } from '@/lib/privateContacts'
 
 const HEATHER_EMAIL = 'heather@theaiagentindex.com'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://theaiagentindex.com'
@@ -88,6 +89,7 @@ return NextResponse.json({
       .single()
 
     if (stack) {
+      stack.submitter_email = await stackEmail(supabase, stack_id, stack.submitter_email)
       const stackUrl = `${SITE_URL}/stacks/${stack.slug}`
       const deleteUrl = `${SITE_URL}/api/discussions/delete?token=${post.delete_token}`
 

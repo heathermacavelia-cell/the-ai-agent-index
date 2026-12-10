@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase'
 import { Resend } from 'resend'
+import { agentEmails } from '@/lib/privateContacts'
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? ''
 
@@ -27,6 +28,7 @@ export async function POST(req: NextRequest) {
   if (fetchError || !agent) {
     return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
   }
+  agent.submitter_email = (await agentEmails(supabase, id, agent)).submitter_email
 
   // Send rejection email if submitter_email exists
   if (agent.submitter_email) {

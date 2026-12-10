@@ -6,6 +6,7 @@ import { Resend } from 'resend'
 import { randomBytes } from 'crypto'
 import { isCompanyDomainMatch } from '@/lib/vendorDomain'
 import { isVendorSupplied } from '@/lib/vendorSupplied'
+import { agentEmails, moveAgentContactOffRow } from '@/lib/privateContacts'
 import { getPlacement, getTier, EDITORIAL_REVIEW_PAYMENT_LINK, FEATURED_PAYMENT_LINK, CATEGORY_SPONSORS, TRAFFIC_PERIOD } from '@/lib/vendorPlans'
 
 export async function POST(req: NextRequest) {
@@ -29,17 +30,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
   }
 
-  // TEMPORARY GUARD (2026-12-10): a real listing from the new free form must not go
-  // live until the submitter-email fix is deployed. (The listing-live email wording
-  // shipped 2026-12-10, and there is no logo copy: a free listing shows the site icon.)
-  // Test rows (slug starting "zz-test-") may be approved so the vendor-supplied page
-  // can be checked on the live site. Remove this block when the email fix ships.
-  if (agent.vendor_supplied && !String(agent.slug).startsWith('zz-test-')) {
-    return NextResponse.json(
-      { error: 'This is a new free-form listing. The email privacy fix it needs is not deployed yet, so it cannot be approved. Nothing was changed.' },
-      { status: 400 }
-    )
-  }
+  // The address is on the row while it waits and in the private table once live.
+  agent.submitter_email = (await agentEmails(supabase, id, agent)).submitter_email
 
   // A listing with no company name breaks pages that print "by {company}".
   if (!agent.developer || !String(agent.developer).trim()) {
@@ -70,6 +62,10 @@ export async function POST(req: NextRequest) {
     .eq('id', id)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  // A live row is readable through the public key: the address must not stay on it.
+  // The database trigger does this; this call is the second lock.
+  await moveAgentContactOffRow(supabase, id)
 
   // Create a claim for the submitter. Approved (dashboard access) on a domain
   // match; otherwise pending, so it lands in the Claims tab for review.

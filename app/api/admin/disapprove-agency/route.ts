@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase'
+import { agencyEmail } from '@/lib/privateContacts'
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? ''
 
@@ -24,6 +25,7 @@ export async function POST(req: NextRequest) {
   if (fetchError || !agency) {
     return NextResponse.json({ error: 'Agency not found' }, { status: 404 })
   }
+  agency.contact_email = await agencyEmail(supabase, id, agency.contact_email)
 
   if (agency.contact_email) {
     try {

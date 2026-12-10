@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { loadAgentContacts } from '@/lib/privateContacts'
 import { getEligibleBadges } from '@/lib/badges'
 import { displayRating } from '@/lib/rating'
 import { isRelayAddress } from '@/lib/queueReminders'
@@ -61,11 +62,14 @@ export async function GET(req: Request) {
     .eq('is_active', true)
     .limit(2000)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  // Live rows keep no address: it is in the private table.
+  const contacts = await loadAgentContacts(supabase)
 
   // Group listings by vendor address: one email per address, never one per listing.
   const byEmail = new Map<string, any[]>()
   for (const a of data ?? []) {
-    const email = String(a.contact_email || a.submitter_email || '').trim().toLowerCase()
+    const priv = contacts.get(a.id)
+    const email = String(a.contact_email || priv?.contact_email || a.submitter_email || priv?.submitter_email || '').trim().toLowerCase()
     if (!email || !email.includes('@') || isRelayAddress(email)) continue
     if (a.queue_emails_opt_out || a.link_outreach_opt_out || a.link_outreach_linked_at) continue
     if (EXCLUDED_SLUGS.has(a.slug)) continue
