@@ -4,7 +4,7 @@ import { Resend } from 'resend'
 import { stackEmail } from '@/lib/privateContacts'
 import { notifyAdmin } from '@/lib/adminNotify'
 
-const HEATHER_EMAIL = 'heather@theaiagentindex.com'
+const HEATHER_EMAIL = 'hello@theaiagentindex.com' // heather@ is not a mailbox (2026-12-10)
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://theaiagentindex.com'
 
 function isValidEmail(email: string) {

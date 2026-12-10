@@ -2,7 +2,7 @@ import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 
-const HEATHER_EMAIL = 'heather@theaiagentindex.com'
+const HEATHER_EMAIL = 'hello@theaiagentindex.com' // heather@ is not a mailbox (2026-12-10)
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://theaiagentindex.com'
 
 export async function POST(req: NextRequest) {
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       const adminUrl = `${SITE_URL}/admin`
       await resend.emails.send({
         from: 'The AI Agent Index <hello@theaiagentindex.com>',
-        to: [HEATHER_EMAIL, 'hello@theaiagentindex.com'],
+        to: HEATHER_EMAIL,
         subject: '⚠️ Comment flagged for review',
         html: `<p>A comment has been flagged:</p>
           <blockquote style="border-left:3px solid #EF4444;padding-left:12px;color:#374151;">${post.body}</blockquote>
