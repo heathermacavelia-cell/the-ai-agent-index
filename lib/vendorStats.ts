@@ -120,6 +120,85 @@ interface RawCopilot {
   queries: { q: string; citations: number }[]
 }
 
+// What vendor_shown() returns: views and AI reads of pages, other than the
+// listing's own, that show it (a guide card, the category spotlight, its banner
+// strip on other listings, the homepage). lib/placements.ts says which pages.
+interface RawShown {
+  first_day: string
+  last_day: string
+  since: string | null
+  human: number
+  ai: number
+  pages: { path: string; placements: string[]; since: string; human: number; ai: number }[]
+}
+
+export interface ShownRow { label: string; path: string | null; human: number; ai: number }
+export interface Shown {
+  human: number
+  ai: number
+  first_day: string
+  last_day: string
+  // The first day any of these placements is counted from, when that is later
+  // than the start of the period. Null when the whole period is covered.
+  since: string | null
+  rows: ShownRow[]
+  // Plain counts for a sentence: guides, other listings carrying the banner.
+  guides: number
+  strip_listings: number
+}
+
+type Svc = ReturnType<typeof createServiceClient>
+
+// Views of other pages that show this listing. Null when it has no recorded
+// placement in the period, or when the read fails: the caller then leaves the
+// section out and everything else is unchanged. p_through is the last day to
+// count (YYYY-MM-DD, Toronto); without it the period ends today.
+export async function readShown(svc: Svc, slug: string, days: number, epoch: string, through?: string): Promise<Shown | null> {
+  const { data, error } = await svc.rpc('vendor_shown', { p_slug: slug, p_days: days, p_epoch: epoch, p_through: through ?? null })
+  const raw = data as RawShown | null
+  if (error || !raw || !Array.isArray(raw.pages) || raw.pages.length === 0) return null
+
+  const guideSlugs = raw.pages.filter((p) => p.path.startsWith('/resources/guides/')).map((p) => p.path.split('/')[3])
+  const guideTitles = new Map<string, string>()
+  if (guideSlugs.length > 0) {
+    const { data: rows } = await svc.from('guides').select('slug, title').in('slug', guideSlugs)
+    for (const r of (rows ?? []) as { slug: string; title: string }[]) guideTitles.set(r.slug, r.title)
+  }
+  const categoryNames = new Map<string, string>()
+  if (raw.pages.some((p) => p.placements.includes('spotlight'))) {
+    const { data: cats } = await svc.from('categories').select('slug, display_name')
+    for (const r of (cats ?? []) as { slug: string; display_name: string }[]) categoryNames.set(r.slug, r.display_name)
+  }
+
+  const rows: ShownRow[] = []
+  let stripHuman = 0, stripAi = 0, stripListings = 0, guides = 0
+  for (const p of raw.pages) {
+    const human = Number(p.human), ai = Number(p.ai)
+    // The banner strip sits on many listings: one line for all of them.
+    if (p.placements.length === 1 && p.placements[0] === 'strip') { stripHuman += human; stripAi += ai; stripListings++; continue }
+    let label = p.path
+    if (p.path === '/') label = 'Homepage'
+    else if (p.placements.includes('guide')) { guides++; const g = p.path.split('/')[3]; label = 'Guide: ' + (guideTitles.get(g) ?? g) }
+    else if (p.placements.includes('spotlight')) { const c = p.path.slice(1); label = (categoryNames.get(c) ?? c) + ' category page (your spotlight)' }
+    rows.push({ label, path: p.path, human, ai })
+  }
+  if (stripListings > 0) {
+    rows.push({ label: 'Your banner on ' + stripListings + ' other ' + (stripListings === 1 ? 'listing' : 'listings') + ' in your category', path: null, human: stripHuman, ai: stripAi })
+  }
+  rows.sort((a, b) => (b.human + b.ai) - (a.human + a.ai) || a.label.localeCompare(b.label))
+
+  return {
+    human: Number(raw.human),
+    ai: Number(raw.ai),
+    first_day: raw.first_day,
+    last_day: raw.last_day,
+    since: raw.since && raw.since > raw.first_day ? raw.since : null,
+    rows,
+    guides,
+    strip_listings: stripListings,
+  }
+}
+
 const CLICK_LABELS: Record<string, string> = {
   listing: 'Your listing',
   pricing: 'Pricing link on your listing',
@@ -270,6 +349,15 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
     copilot = null
   }
 
+  // Views of other pages that show the listing are an extra too: if they
+  // cannot be read, the section is left out and nothing else changes.
+  let shown: Shown | null = null
+  try {
+    shown = await readShown(svc, agent.slug, days, epoch)
+  } catch {
+    shown = null
+  }
+
   const where = (kind: string, type: string) =>
     raw.by_kind.filter((r) => r.kind === kind && r.visitor_type === type).reduce((a, r) => a + Number(r.n), 0)
 
@@ -317,6 +405,8 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
         .slice(0, 15),
     },
     copilot,
+    shown,
+    shown_human_since: STATS_EPOCH,
     changes: raw.changes.map((c) => ({ type: c.type, text: c.text, at: c.at })),
   }
 }

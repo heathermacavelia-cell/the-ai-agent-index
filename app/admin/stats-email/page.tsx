@@ -16,6 +16,7 @@ export default function AdminStatsEmailPage() {
   const [testMsg, setTestMsg] = useState('')
   const [plan, setPlan] = useState<any>(null)
   const [planMsg, setPlanMsg] = useState('')
+  const [placeMsg, setPlaceMsg] = useState('')
 
   const call = async (payload: Record<string, unknown>) => {
     const res = await fetch('/api/admin/stats-email', {
@@ -43,6 +44,24 @@ export default function AdminStatsEmailPage() {
       const { ok, data } = await call({ action: 'plan' })
       if (ok) setPlan(data); else setPlanMsg(String(data.error))
     } catch { setPlanMsg('That did not work. Try again.') }
+    setBusy(false)
+  }
+
+  // Where each listing is shown on other pages (guides, category spotlight,
+  // banner strips, homepage). Saved every night; this saves it now.
+  const syncPlacements = async () => {
+    setBusy(true); setPlaceMsg('')
+    try {
+      const res = await fetch('/api/admin/placements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': pass },
+        body: JSON.stringify({ action: 'sync' }),
+      })
+      const data = await res.json()
+      setPlaceMsg(res.ok
+        ? 'Saved for ' + data.day + ': ' + data.rows + ' placements on the site now. New: ' + (data.result?.opened ?? '?') + '. Ended: ' + (data.result?.closed ?? '?') + '.'
+        : String(data.error))
+    } catch { setPlaceMsg('That did not work. Try again.') }
     setBusy(false)
   }
 
@@ -81,6 +100,13 @@ export default function AdminStatsEmailPage() {
             </ul>
           </div>
         )}
+      </div>
+
+      <div style={box}>
+        <h2 style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.375rem' }}>Where vendors are shown</h2>
+        <p style={{ fontSize: '0.875rem', color: '#6B7280', marginBottom: '0.75rem' }}>The stats panel and the two-week email count views of other pages that show a vendor: guide cards, the category spotlight, banner strips and the homepage. The list of those pages is saved by itself every night. Press this only if you changed a sponsor or a guide&apos;s cards today and want the numbers to pick it up now. It changes nothing a visitor sees and emails nobody.</p>
+        <button type="button" style={btn} disabled={busy || !pass} onClick={syncPlacements}>Save the list now</button>
+        {placeMsg && <p style={{ fontSize: '0.875rem', marginTop: '0.75rem' }}>{placeMsg}</p>}
       </div>
     </div>
   )

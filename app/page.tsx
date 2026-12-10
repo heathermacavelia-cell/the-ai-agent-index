@@ -13,7 +13,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import RelatedGuides from '@/components/RelatedGuides'
 import { parseSubScores, ratingPayload, resolveRating } from '@/lib/rating'
 import { getActiveAgentCount } from '@/lib/agentCount'
-import { categoryCountWord, getCatalogRows, getCategorySponsors, getSiteStats, isInDate, longDate, ratingOf, shortDate, type CatalogRow } from '@/lib/siteStats'
+import { HOME_FEATURED_SLOTS, categoryCountWord, getCatalogRows, getCategorySponsors, getSiteStats, isInDate, longDate, ratingOf, shortDate, type CatalogRow } from '@/lib/siteStats'
 import { formatCardPrice } from '@/lib/price'
 import { getTier } from '@/lib/vendorPlans'
 import { CATEGORY_SHORT_LABELS } from '@/lib/categories'
@@ -91,7 +91,7 @@ async function getFeaturedAgents(): Promise<Agent[]> {
 // slots rotate at random among the other featured rows (affiliate banners).
 // If more than FEATURED_SLOTS listings pay, the paying ones rotate among
 // themselves. Uniform Fisher-Yates, as in Recently Verified below.
-const FEATURED_SLOTS = 5
+const FEATURED_SLOTS = HOME_FEATURED_SLOTS
 
 function shuffled<T>(rows: T[]): T[] {
   const out = rows.slice()

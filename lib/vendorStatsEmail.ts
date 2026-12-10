@@ -1,7 +1,7 @@
 import { createHmac } from 'crypto'
 import { createServiceClient } from '@/lib/supabase'
 import { isRelayAddress } from '@/lib/queueReminders'
-import { AI_EPOCH, HUMAN_HISTORY_FROM, aiSystem, isPayingListing } from '@/lib/vendorStats'
+import { AI_EPOCH, HUMAN_HISTORY_FROM, STATS_EPOCH, aiSystem, isPayingListing, readShown, type Shown } from '@/lib/vendorStats'
 import { EDITORIAL_REVIEW_PAYMENT_LINK } from '@/lib/vendorPlans'
 
 // THE VENDOR STATS EMAILS, ruled by Heather 2026-12-06.
@@ -25,6 +25,11 @@ import { EDITORIAL_REVIEW_PAYMENT_LINK } from '@/lib/vendorPlans'
 // mailing address in the footer, an unsubscribe link from the first send.
 // Every number comes from the daily summary table through ONE database call
 // (vendor_stats_email_batch), never from one call per vendor.
+// One exception (2026-12-10): the full email also says how often OTHER pages
+// that show the listing were viewed (a guide card, the category spotlight, its
+// banner on other listings, the homepage). That is one extra call per PAYING
+// listing (vendor_shown), for the same finished days. If the call fails or the
+// listing has no such placement, the email goes out exactly as before.
 
 export const SITE_URL = 'https://theaiagentindex.com'
 export const FULL_DAYS = 14
@@ -119,6 +124,7 @@ export interface Due {
   claim: Claim
   listing: Listing
   numbers: BatchRow
+  shown?: Shown | null
 }
 
 // AI reads of a listing's pages (the listing and the comparison pages it is
@@ -231,6 +237,16 @@ export async function planRun(svc: Supa, now: number, onlySlug?: string): Promis
     if (!paying && numbers.ai === 0) { skip('teaser: no AI reads to report'); continue }
     due.push({ kind, claim: { ...claim, claimant_email: email }, listing, numbers })
   }
+  // Paying listings only: views of the other pages that show them, for the
+  // same finished days as the rest of the email. Never allowed to stop a send.
+  for (const d of due) {
+    if (!isPayingListing(d.listing)) continue
+    try {
+      d.shown = await readShown(svc, d.listing.slug, d.kind === 'biweekly' ? FULL_DAYS : MONTHLY_DAYS, STATS_EPOCH, d.numbers.through)
+    } catch {
+      d.shown = null
+    }
+  }
   // The two-week emails first: those go to paying listings.
   due.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'biweekly' ? -1 : 1))
   return { medians, through, stale, weekday, due, skipped }
@@ -282,6 +298,18 @@ function shell(body: string, fine: string, unsub: string): string {
 }
 
 const COUNTS_NOTE = 'These are counts of page reads and clicks on your listing and the comparison pages you appear on. We do not store anything that identifies a visitor.'
+const SHOWN_NOTE = ' The second pair of numbers counts views of other pages that show you. A view there is not a click, and not proof the reader scrolled to you.'
+
+// "the AI Video Agents category page, 3 guides, 22 other listings in your category (your banner) and our homepage"
+function shownPlaces(s: Shown): string {
+  const parts: string[] = []
+  for (const r of s.rows) if (r.path && r.label.includes('category page')) parts.push('the ' + esc(r.label.replace(/ \(your spotlight\)$/, '')))
+  if (s.guides > 0) parts.push(fmt(s.guides) + (s.guides === 1 ? ' guide' : ' guides'))
+  if (s.strip_listings > 0) parts.push(fmt(s.strip_listings) + ' other ' + (s.strip_listings === 1 ? 'listing' : 'listings') + ' in your category (your banner)')
+  if (s.rows.some((r) => r.path === '/')) parts.push('our homepage')
+  if (parts.length === 0) return ''
+  return parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1]
+}
 
 export function statsLink(slug: string, statsToken: string): string {
   return SITE_URL + '/vendor/dashboard/' + slug + '?stats=' + statsToken
@@ -350,6 +378,17 @@ export function buildStatsEmail(d: Due, medians: Medians | null): { subject: str
   const live = systems.filter((s) => s.kind === 'live').reduce((a, s) => a + s.n, 0)
   const top = systems.slice(0, 3).map((s) => esc(s.owner) + ' (' + fmt(s.n) + ')')
   const more = systems.length - top.length
+  // Other pages that showed the listing. Left out entirely when there is no
+  // placement on record or nothing was counted.
+  const sh = d.shown && d.shown.human + d.shown.ai > 0 ? d.shown : null
+  const places = sh ? shownPlaces(sh) : ''
+  const shownBlock = sh && places
+    ? para('<strong>Other pages that showed you.</strong> You also appear on ' + places + '. Those pages were viewed and read this often, whether or not anyone clicked' + (sh.since ? ' (counted from ' + dayLabel(sh.since) + ')' : '') + ':') +
+      grid([
+        tile(sh.human, 'Human views of pages that show you', 'Not included in the human views above'),
+        tile(sh.ai, 'AI reads of pages that show you', 'Not included in the AI reads above'),
+      ])
+    : ''
   const subject = n.ai > 0
     ? name + ': ' + fmt(n.ai) + ' AI ' + (n.ai === 1 ? 'read' : 'reads') + (d.kind === 'biweekly' ? ' in the last two weeks' : ' in the last four weeks')
     : name + ': your ' + span + ' on The AI Agent Index'
@@ -364,8 +403,9 @@ export function buildStatsEmail(d: Due, medians: Medians | null): { subject: str
     ]) +
     (top.length > 0 ? para('AI systems that read you: ' + top.join(', ') + (more > 0 ? ' and ' + more + ' more' : '') + '.') : '') +
     (n.page_count > 0 ? para('You appeared on ' + fmt(n.page_count) + ' comparison ' + (n.page_count === 1 ? 'page' : 'pages') + ' that were read in this period.') : '') +
+    shownBlock +
     button(link, 'Open your full stats') +
     para('Your stats page has each comparison page with its numbers, which placement each click came from, and the searches that recommended you.')
-  const fine = COUNTS_NOTE + ' You get this ' + (d.kind === 'biweekly' ? 'every two weeks' : 'once a month') + ' because you claimed the ' + esc(name) + ' listing. You can change how often, or turn it off, from your stats page.'
+  const fine = COUNTS_NOTE + (shownBlock ? SHOWN_NOTE : '') + ' You get this ' + (d.kind === 'biweekly' ? 'every two weeks' : 'once a month') + ' because you claimed the ' + esc(name) + ' listing. You can change how often, or turn it off, from your stats page.'
   return { subject, html: shell(body, fine, unsub), unsub }
 }

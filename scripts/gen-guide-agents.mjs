@@ -7,6 +7,11 @@
 //
 // It fails the build (exit 1) if a guide's list cannot be read, rather than silently publishing a
 // map that leaves guides out - a failed build keeps the last good deployment live.
+//
+// It also writes GUIDE_CARDS (2026-12-10): the listings each guide shows as a CARD, read from the
+// `slugs: [...]` lines of the guide's GUIDE_GROUPS. A card is a narrower thing than a mention in
+// the prose. lib/placements.ts uses it to tell a vendor how often a guide that shows its card was
+// viewed. Site search keeps using GUIDE_AGENTS, which is unchanged.
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -14,6 +19,7 @@ const GUIDES_DIR = 'app/resources/guides'
 const OUT = 'lib/guideAgents.generated.ts'
 
 const map = {}
+const cards = {}
 for (const entry of readdirSync(GUIDES_DIR, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue
   const file = join(GUIDES_DIR, entry.name, 'page.tsx')
@@ -27,6 +33,12 @@ for (const entry of readdirSync(GUIDES_DIR, { withFileTypes: true })) {
     process.exit(1)
   }
   map[entry.name] = slugs
+  // The card groups: every `slugs: [...]` list in the file, in order, without repeats.
+  const picked = []
+  for (const g of src.matchAll(/\bslugs:\s*\[([^\]]*)\]/g)) {
+    for (const x of g[1].matchAll(/['"]([a-z0-9-]+)['"]/g)) if (!picked.includes(x[1])) picked.push(x[1])
+  }
+  if (picked.length > 0) cards[entry.name] = picked
 }
 
 const body =
@@ -34,6 +46,10 @@ const body =
   '// guide slug -> agent slugs that guide covers (from each guide page\'s GUIDE_SLUGS line).\n' +
   'export const GUIDE_AGENTS: Record<string, string[]> = ' +
   JSON.stringify(map, null, 2) +
+  '\n' +
+  '// guide slug -> agent slugs that guide shows as a card (from the slugs lists of its GUIDE_GROUPS).\n' +
+  'export const GUIDE_CARDS: Record<string, string[]> = ' +
+  JSON.stringify(cards, null, 2) +
   '\n'
 writeFileSync(OUT, body)
-console.log(`gen-guide-agents: ${Object.keys(map).length} guides, ${Object.values(map).reduce((n, a) => n + a.length, 0)} agent links -> ${OUT}`)
+console.log(`gen-guide-agents: ${Object.keys(map).length} guides, ${Object.values(map).reduce((n, a) => n + a.length, 0)} agent links, ${Object.values(cards).reduce((n, a) => n + a.length, 0)} cards on ${Object.keys(cards).length} guides -> ${OUT}`)

@@ -34,6 +34,11 @@ const FIELDS =
   'id, slug, name, website_url, favicon_domain, logo_url, primary_category, mcp_status, editorial_rating, editorial_rating_notes, rating_avg, rating_count, last_verified_at, is_affiliate, vendor_managed'
 const PAGE = 1000
 
+// How many listings the homepage's Featured table shows (app/page.tsx). Paying
+// listings fill it first, so while no more than this many pay, every paying
+// listing is on the homepage on every view. lib/placements.ts relies on that.
+export const HOME_FEATURED_SLOTS = 5
+
 /** All active rows, read in pages because a single query stops at 1,000 rows. */
 export const getCatalogRows = cache(async (): Promise<CatalogRow[] | null> => {
   const supabase = createClient()

@@ -24,6 +24,8 @@ interface Full {
   find: { count: number; queries: string[] }
   mcp: { lookups: number; searches: number; queries: string[] }
   copilot: null | { pulled_on: string; window_days: number; citations: number; pages: number; query_count: number; queries: { q: string; citations: number }[] }
+  shown?: null | { human: number; ai: number; first_day: string; last_day: string; since: string | null; rows: { label: string; path: string | null; human: number; ai: number }[]; guides: number; strip_listings: number }
+  shown_human_since?: string
   changes: { type: string; text: string; at: string }[]
 }
 interface Teaser {
@@ -290,6 +292,30 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
           </div>
         )}
       </div>
+
+      {d.shown && d.shown.rows.length > 0 && (
+        <div className="vsp-sec">
+          <h3 className="vsp-sec-h">Other pages that showed you</h3>
+          <p className="vsp-sec-p">Pages on The AI Agent Index, apart from your own listing and comparisons, that carry your card, spotlight or banner. Each number is a view of a page that shows you, whether or not anyone clicked. It is not proof the reader scrolled to you, and it is not included in the totals at the top.</p>
+          <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap', marginBottom: 14 }}>
+            <div><div className="vsp-gnum">{fmt(d.shown.human)}</div><div className="vsp-lab">Human views of those pages</div></div>
+            <div><div className="vsp-gnum">{fmt(d.shown.ai)}</div><div className="vsp-lab">AI reads of those pages</div></div>
+          </div>
+          <table className="vsp-g">
+            <thead><tr><th scope="col">Where you were shown</th><th scope="col">Human views</th><th scope="col">AI reads</th></tr></thead>
+            <tbody>{d.shown.rows.map((r, i) => (
+              <tr key={i}><td>{r.path ? <a href={r.path} target="_blank" rel="noopener" style={{ color: '#2563EB', textDecoration: 'none' }}>{r.label}</a> : r.label}</td><td>{fmt(r.human)}</td><td>{fmt(r.ai)}</td></tr>
+            ))}</tbody>
+          </table>
+          {(() => {
+            const notes: string[] = []
+            if (d.shown.since) notes.push('Counted since ' + day(d.shown.since + 'T00:00:00Z') + ', the first day we have a record of where you were shown.')
+            const sameDay = !!d.shown.since && !!d.shown_human_since && d.shown.since >= d.shown_human_since.slice(0, 10)
+            if (!d.demo && !sameDay && d.shown_human_since && Date.parse(d.shown_human_since) > Date.parse(d.shown.first_day + 'T05:00:00Z')) notes.push('Human views are counted since ' + day(d.shown_human_since) + '.')
+            return notes.length > 0 ? <p className="vsp-note" style={{ marginTop: 10 }}>{notes.join(' ')}</p> : null
+          })()}
+        </div>
+      )}
 
       <div className="vsp-sec vsp-two">
         <div>

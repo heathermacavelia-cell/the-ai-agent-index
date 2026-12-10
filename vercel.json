@@ -30,6 +30,10 @@
       "schedule": "0 15 * * 2-4"
     },
     {
+      "path": "/api/cron/vendor-placements",
+      "schedule": "50 3 * * *"
+    },
+    {
       "path": "/api/cron/vendor-stats-rollup",
       "schedule": "20 5 * * *"
     },
