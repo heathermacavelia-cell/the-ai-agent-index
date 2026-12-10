@@ -120,7 +120,7 @@ const NARROW_TIMEOUT_MS = 8000
 // tokens. It is set a little under today's catalog on purpose, so the narrowing
 // runs on every search now (leaving out the one or two least likely categories)
 // and is proven before the catalog grows.
-const SHORTLIST_PAYLOAD_CHAR_CAP = 170000
+const SHORTLIST_PAYLOAD_CHAR_CAP = 400000 // DIAGNOSTIC ONLY: nothing is left out
 
 // =====================================================================
 // Types
