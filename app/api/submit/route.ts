@@ -2,6 +2,7 @@ import { createServiceClient } from '@/lib/supabase'
 import { categoryShort } from '@/lib/categories'
 import { NextRequest, NextResponse } from 'next/server'
 import { screenSubmission } from '@/lib/submissionScreen'
+import { validateFreeForm, FREE_FORM_VERSION } from '@/lib/vendorForm'
 
 function slugify(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -15,16 +16,35 @@ export async function POST(req: NextRequest) {
       primary_category, pricing_model, starting_price, customer_segment, submitter_email,
       mcp_claim, mcp_docs_url, notes, interested_in_ads, selected_tier
     } = body
-    // Vendor research pointers, preserved for the editorial audit.
+    // Vendor research pointers, preserved for the editorial audit. PRIVATE: they
+    // go to the admin email and the agent_intake table (service role only), and
+    // are NEVER stored on the agents row, whose columns are publicly readable
+    // once a listing is live (2026-12-10). The variable keeps its old name
+    // because the emails below read it.
     const long_description = [
       mcp_claim ? 'Vendor MCP claim: ' + mcp_claim + (mcp_docs_url ? ' (docs: ' + mcp_docs_url + ')' : '') + '.' : '',
       notes ? 'Vendor notes: ' + notes : '',
     ].filter(Boolean).join(' ') || null
 
-    // The free short form (2026-12-09) does not ask for the company name or the
-    // customer segment: a free listing is a basic page that shows neither. Both
-    // columns accept an empty value. The Editorial Review form still requires them.
+    // A FREE listing (2026-12-10, Heather) is a full listing built from what the
+    // vendor supplies. lib/vendorForm checks every field and returns the values
+    // in the shape the database stores; anything it refuses stops here.
     const isFreeTier = selected_tier !== 'review' && selected_tier !== 'managed'
+    const free = isFreeTier ? validateFreeForm(body) : null
+    if (free && !free.ok) {
+      return NextResponse.json({ error: free.error }, { status: 400 })
+    }
+    const c = free && free.ok ? free.clean : null
+    const freeColumns = c ? {
+      developer: c.developer, website_url: c.website_url, pricing_url: c.pricing_url, logo_url: c.logo_url,
+      agent_type: c.agent_type, capability_tags: c.capability_tags, use_cases: c.use_cases,
+      customer_segment: c.customer_segment, best_for: c.best_for,
+      starting_price: c.starting_price, price_currency: c.price_currency, billing_period: c.billing_period,
+      deployment_method: c.deployment_method, deployment_difficulty: c.deployment_difficulty,
+      integrations: c.integrations, mcp_status: c.mcp_status, human_in_loop: c.human_in_loop,
+      security_certifications: c.security_certifications, data_training: c.data_training, contract_type: c.contract_type,
+      vendor_about: c.vendor_about, vendor_sources: c.vendor_sources, vendor_supplied: true,
+    } : {}
     const dev: string = typeof developer === 'string' ? developer.trim() : ''
     if (!name?.trim() || !short_description?.trim() || !primary_category || !pricing_model) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
@@ -56,7 +76,7 @@ export async function POST(req: NextRequest) {
     const screen = screenSubmission({
       websiteUrl: website_url,
       contactEmail: submitter_email,
-      text: [short_description, long_description].filter(Boolean).join(' '),
+      text: [short_description, long_description, c?.vendor_about, ...(c?.use_cases ?? [])].filter(Boolean).join(' '),
     })
     if (screen.action === 'auto_reject') {
       try {
@@ -139,7 +159,8 @@ export async function POST(req: NextRequest) {
     const { data: existing } = await supabase.from('agents').select('slug').eq('slug', slug).single()
     if (existing) slug = slug + '-' + Date.now().toString().slice(-4)
 
-      const searchText = [name, dev, short_description, long_description ?? ''].filter(Boolean).join(' ')
+      // search_text is public once the listing is live: no intake notes in it.
+      const searchText = [name, dev, short_description, c?.best_for, ...(c?.use_cases ?? []), ...(c?.capability_tags ?? []), ...(c?.integrations ?? []), c?.vendor_about].filter(Boolean).join(' ')
 
       // The tier arrives from the browser and lands in a CHECK-constrained column.
       // Anything unrecognized becomes 'self' so a malformed value can never throw
@@ -149,7 +170,7 @@ export async function POST(req: NextRequest) {
       // $129/month Upgraded Listing chosen on /submit.
       const safeTier = ['self', 'review', 'managed'].includes(selected_tier) ? selected_tier : 'self'
 
-    const { error } = await supabase.from('agents').insert({
+    const { data: inserted, error } = await supabase.from('agents').insert({
       name: name.trim(),
       slug,
       developer: dev || null,
@@ -157,7 +178,7 @@ export async function POST(req: NextRequest) {
       pricing_url: pricing_url?.trim() || null,
       logo_url: logo_url?.trim() || null,
       short_description: short_description.trim(),
-      long_description,
+      long_description: null,
       primary_category,
       pricing_model,
       starting_price: starting_price ? parseFloat(starting_price) : null,
@@ -176,9 +197,24 @@ export async function POST(req: NextRequest) {
       editorial_rating: null,
       search_text: searchText,
       submitted_tier: safeTier,
-    })
+      ...freeColumns,
+    }).select('id').single()
 
     if (error) throw error
+
+    // Private intake record. A failure here must never lose the submission.
+    try {
+      await supabase.from('agent_intake').insert({
+        agent_id: inserted.id,
+        mcp_claim: mcp_claim || null,
+        mcp_docs_url: mcp_docs_url?.trim() || null,
+        notes: notes?.trim() || null,
+        form_version: c ? FREE_FORM_VERSION : 'paid-v1',
+        raw_payload: { ...body, submitter_email: undefined },
+      })
+    } catch (intakeErr) {
+      console.error('Failed to store the intake record:', intakeErr)
+    }
 
     // Free-queue estimate for THIS submitter, read after their row exists, so
     // the count includes them (ruled 2026-09-27: estimate only, never a position).
@@ -307,8 +343,8 @@ export async function POST(req: NextRequest) {
       } else {
         // 2026-11-25 (Heather): no week count and no $129 pitch to a free submitter.
         nextSteps =
-          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Your free submission is saved. A free listing is a basic page with the details you gave us. We publish free listings in weekly batches, and we will email you the day yours goes live.</p>' +
-          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">If you would rather have the audited listing, a one-time Editorial Review is $39 and gets you live within 3 business days. We collect the details from your own site. Use the same agent name at checkout so we can match it.</p>' +
+          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Your free submission is saved. We check that the product qualifies, then publish the details you supplied as you wrote them, marked as supplied by the vendor and not audited. A free listing does not link to your site. Free listings go live in weekly batches, and we will email you the day yours does.</p>' +
+          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">If you would rather have the audited listing, a one-time Editorial Review is $39 and gets you live within 3 business days, with a link to your site. Our editors research and write it from your own site. Use the same agent name at checkout so we can match it.</p>' +
           button(EDITORIAL_REVIEW_PAYMENT_LINK, 'Get the Editorial Review: $39') +
           '<p style="margin:0;font-size:13px;color:#6B7280;line-height:1.6">Refunded in full if your agent does not qualify. Your free submission stands either way.</p>'
       }
@@ -320,7 +356,7 @@ export async function POST(req: NextRequest) {
         html:
           '<div style="font-family:system-ui,sans-serif;max-width:600px;color:#111827">' +
             '<p style="font-size:15px;line-height:1.6">Thanks for submitting <strong>' + esc(name.trim()) + '</strong> to The AI Agent Index.</p>' +
-            '<p style="font-size:14px;color:#6B7280;line-height:1.6">' + (isFreeTier ? 'A free listing shows the short description you wrote. Audited listings are researched and written by our editorial team.' : 'Our editorial team researches and writes every audited listing independently. What you told us guides that research rather than being published as you wrote it.') + '</p>' +
+            '<p style="font-size:14px;color:#6B7280;line-height:1.6">' + (isFreeTier ? 'A free listing shows the details you supplied, marked as not audited. Audited listings are researched and written by our editorial team.' : 'Our editorial team researches and writes every audited listing independently. What you told us guides that research rather than being published as you wrote it.') + '</p>' +
             '<div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:16px 20px;margin:20px 0">' +
               '<p style="margin:0 0 4px;font-size:12px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:0.05em">You chose</p>' +
               '<p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#111827">' + esc(tierLine) + '</p>' +

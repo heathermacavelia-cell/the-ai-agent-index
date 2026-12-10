@@ -680,11 +680,12 @@ export function isSpotlightCategory(category: string | null | undefined): boolea
 export interface CompareRow { label: string; free: boolean | string; paid: boolean | string }
 export const AGENT_COMPARE_ROWS: CompareRow[] = [
   { label: 'A page in your category that AI assistants can read', free: true, paid: true },
-  { label: 'Link to your site', free: 'Marked unreviewed', paid: 'Plain link' },
-  { label: 'Written by our editors and checked line by line against your own site', free: false, paid: true },
+  { label: 'Listing details', free: 'As you supply them, marked not audited', paid: 'Researched and written by our editors' },
+  { label: 'Link to your site', free: false, paid: true },
+  { label: 'Checked line by line against your own site', free: false, paid: true },
   { label: 'Editorial scores for autonomy, integrations, pricing, evidence and setup', free: false, paid: true },
   { label: 'Audited badge with the date we checked, and the pages we checked listed', free: false, paid: true },
-  { label: 'Comparison pages against other audited agents', free: false, paid: true },
+  { label: 'Automatic comparison pages against other agents', free: true, paid: true },
   { label: 'Eligible for our guides and alternatives pages', free: false, paid: true },
   { label: 'Marked "Editorially audited" in Find an Agent and placed first when the fit is equal', free: false, paid: true },
   { label: 'Goes live', free: 'In weekly batches', paid: 'Within 3 business days' },
@@ -707,6 +708,7 @@ export const AGENCY_COMPARE_ROWS: CompareRow[] = [
 export interface SubmitFaq { q: string; a: string }
 export const AGENT_SUBMIT_FAQ: SubmitFaq[] = [
   { q: 'Can I start free and upgrade later?', a: 'Yes. Pay for the Editorial Review at any time. We collect the details from your own site and only email you if something cannot be found.' },
+  { q: 'Why does a free listing not link to my site?', a: 'A free listing shows the details you supply and the source pages you cite, as text. A link to your site comes with the audited listing, once our editors have checked it.' },
   { q: 'Is the Editorial Review a subscription?', a: 'No. It is paid once.' },
   { q: 'What if my agent does not qualify?', a: 'A paid review is refunded in full, automatically. Once your listing is live the payment is final.' },
   { q: 'Does paying change my rating or ranking?', a: 'No. Paying buys the audit against your own site. Ratings and rankings are earned and never sold.' },

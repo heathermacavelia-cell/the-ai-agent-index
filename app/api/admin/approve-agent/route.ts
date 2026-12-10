@@ -20,12 +20,22 @@ export async function POST(req: NextRequest) {
 
   const { data: agent, error: fetchError } = await supabase
     .from('agents')
-    .select('name, slug, submitter_email, short_description, website_url, favicon_domain, submitted_tier, editorial_rating, last_verified_at, primary_category')
+    .select('name, slug, submitter_email, short_description, website_url, favicon_domain, submitted_tier, editorial_rating, last_verified_at, primary_category, vendor_supplied')
     .eq('id', id)
     .single()
 
   if (fetchError || !agent) {
     return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
+  }
+
+  // TEMPORARY GUARD (2026-12-10): a listing from the new free form must not go
+  // live until the vendor-supplied page, feeds and shared-list rules are
+  // deployed. Remove this block in that deploy.
+  if (agent.vendor_supplied) {
+    return NextResponse.json(
+      { error: 'This is a new free-form listing. Its vendor-supplied page is not live yet, so it cannot be approved. Nothing was changed.' },
+      { status: 400 }
+    )
   }
 
   // Refuse to approve a listing that violates the description constraint.

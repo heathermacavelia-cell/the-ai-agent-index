@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getTier, AGENT_COMPARE_ROWS, type TierId } from '@/lib/vendorPlans'
 import TierCompare from '@/components/TierCompare'
+import FreeVendorForm from '@/components/FreeVendorForm'
 import { CUSTOMER_SEGMENT_OPTIONS } from '@/lib/taxonomy'
 import { CATEGORIES as REGISTRY, categoryShortBare, isCategorySlug } from '@/lib/categories'
 
@@ -53,10 +54,11 @@ function isValidUrl(value: string): boolean {
   }
 }
 
-// THE TIER IS CHOSEN FIRST (Heather 2026-12-09). The table opens the form: a
-// SHORT one for a free listing (a free listing is a basic page, so there is no
-// reason to ask for more), the full one for the Editorial Review. The MCP
-// question stays on both: MCP support is data for the site.
+// THE TIER IS CHOSEN FIRST (Heather 2026-12-09). The table opens the form.
+// 2026-12-10 (Heather): a free listing is a FULL listing built from details the
+// vendor supplies, so the free choice opens components/FreeVendorForm (its own
+// fields, checks and submit). This file keeps the Editorial Review form and the
+// screens shown after either one is sent.
 export default function SubmitForm({ aiReadsByCategory = {} }: { aiReadsByCategory?: Record<string, number> }) {
   const [form, setForm] = useState({
     name: '', developer: '', website_url: '', pricing_url: '', logo_url: '',
@@ -197,13 +199,13 @@ export default function SubmitForm({ aiReadsByCategory = {} }: { aiReadsByCatego
               Thanks, {form.name.trim()} is saved.
             </p>
             <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>
-              We publish free listings in weekly batches, and we will email you the day yours goes live.
+              We check that the product qualifies, then publish your details as you supplied them, marked as not audited. Free listings go live in weekly batches, and we will email you the day yours does.
             </p>
           </div>
           <div style={{ backgroundColor: '#0B1220', borderRadius: '0.75rem', padding: '1.25rem', marginTop: '0.875rem', color: 'white' }}>
             <p style={{ fontSize: '1rem', fontWeight: 800, margin: '0 0 0.375rem' }}>Want the audited listing instead?</p>
             <p style={{ fontSize: '0.8125rem', color: '#D1D5DB', lineHeight: 1.6, margin: '0 0 0.875rem' }}>
-              The {getTier('review').price} Editorial Review gets you live within {getTier('review').timeline}, fully checked against your own site. We collect the details from your site, so there is nothing more to fill in. When Stripe asks for your agent name, enter <strong style={{ color: 'white' }}>{form.name.trim()}</strong> so we can match it to this submission.
+              The {getTier('review').price} Editorial Review gets you live within {getTier('review').timeline}, researched and written by our editors, checked against your own site, with a link to your site. We collect the details ourselves, so there is nothing more to fill in. When Stripe asks for your agent name, enter <strong style={{ color: 'white' }}>{form.name.trim()}</strong> so we can match it to this submission.
             </p>
             <a href={getTier('review').checkout} target="_blank" rel="noopener noreferrer"
               style={{ display: 'inline-block', fontSize: '0.875rem', color: 'white', backgroundColor: '#2563EB', fontWeight: 700, textDecoration: 'none', padding: '0.625rem 1.125rem', borderRadius: '0.5rem' }}>
@@ -232,7 +234,13 @@ export default function SubmitForm({ aiReadsByCategory = {} }: { aiReadsByCatego
         paid={{ name: getTier('review').name, price: getTier('review').price, priceNote: 'once', action: { label: selectedTier === 'review' ? 'Review chosen' : 'Get the review', onClick: () => choose('review') }, selected: selectedTier === 'review' }}
       />
       <div ref={formRef} style={{ scrollMarginTop: '5rem' }} />
-      {selectedTier && (
+      {isFree && (
+        <FreeVendorForm
+          onSwitch={() => choose('review')}
+          onSubmitted={(n) => { setForm(prev => ({ ...prev, name: n })); setSubmitted(true) }}
+        />
+      )}
+      {selectedTier && !isFree && (
     <div style={{ backgroundColor: 'white', borderRadius: '0.875rem', border: '1px solid #E5E7EB', padding: '2rem', marginTop: '1.5rem' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.5rem' }}>
