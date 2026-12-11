@@ -87,6 +87,7 @@ export default async function AgencyPage({ params }: Props) {
         agency={toPublicAgency(agency as Agency)}
         reviews={(reviews ?? []) as AgencyReview[]}
         similar={similar}
+        acceptsQuotes={!agency.queue_emails_opt_out}
       />
     </>
   )

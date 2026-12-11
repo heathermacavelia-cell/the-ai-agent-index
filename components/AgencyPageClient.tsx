@@ -4,9 +4,10 @@ import Link from 'next/link'
 import AgentLogo from '@/components/AgentLogo'
 import AgencyReviewSection from '@/components/AgencyReviewSection'
 import FeaturedListingBanner from '@/components/FeaturedListingBanner'
+import AgencyQuoteForm from '@/components/AgencyQuoteForm'
 import DemoVideo from '@/components/DemoVideo'
 import type { Agency, AgencyReview } from '@/types/agency'
-import { hasAgencyBadge, badgeName, hasReviewedLink, paidAgencyLogo, reviewedLabel, isThinListing, primaryService, showsSimilarAgencies, type SimilarAgency } from '@/lib/agencyTier'
+import { hasAgencyBadge, badgeName, hasReviewedLink, paidAgencyLogo, reviewedLabel, isThinListing, primaryService, showsSimilarAgencies, isPaidAgency, type SimilarAgency } from '@/lib/agencyTier'
 import { outboundRel } from '@/lib/outboundRel'
 import { normalizeTools, toolLabel, TOOL_AGENT_LINKS } from '@/lib/agencyTools'
 
@@ -92,12 +93,20 @@ export default function AgencyPageClient({
   agency,
   reviews,
   similar = [],
+  acceptsQuotes = false,
 }: {
   agency: AgencyWithSegments
   reviews: AgencyReview[]
   similar?: SimilarAgency[]
+  // Quote requests (2026-12-11): every live agency except one that opted out of our emails.
+  acceptsQuotes?: boolean
 }) {
   const a = agency
+  const [quoteOpen, setQuoteOpen] = useState(false)
+  const openQuote = () => {
+    setQuoteOpen(true)
+    setTimeout(() => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
   const clientSegments = a.client_segments ?? []
   // Basic (free) page, ruled 2026-12-09: main service only, no description.
   const thin = isThinListing(a)
@@ -238,8 +247,13 @@ export default function AgencyPageClient({
 
         {/* Action bar */}
         <div className="agency-action-bar">
+          {acceptsQuotes && (
+            <button type="button" onClick={openQuote} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem', padding: '0.75rem 1.5rem', background: '#047857', color: 'white', border: 'none', borderRadius: '0.5rem', fontSize: '0.9375rem', fontWeight: 700, cursor: 'pointer' }}>
+              Request a quote
+            </button>
+          )}
           {a.website_url && (
-            hasPremiumBanner ? (
+            (hasPremiumBanner || acceptsQuotes) ? (
               <a href={a.website_url} target="_blank" rel={outboundRel({ verified: hasReviewedLink(a) })} data-out-agency={a.slug} data-out-from="profile" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', padding: '0.75rem 1.25rem', background: 'transparent', color: '#6B7280', border: '1px solid #D1D5DB', borderRadius: '0.5rem', fontSize: '0.8125rem', fontWeight: 500, textDecoration: 'none' }}>
                 Visit Website
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
@@ -257,6 +271,12 @@ export default function AgencyPageClient({
             <span style={{ fontSize: '0.8125rem', color: '#9CA3AF', marginLeft: 'auto' }}>No reviews yet</span>
           )}
         </div>
+
+        {acceptsQuotes && quoteOpen && (
+          <div id="quote" style={{ padding: '1.5rem 0', borderBottom: '1px solid #E5E7EB', scrollMarginTop: '5rem' }}>
+            <AgencyQuoteForm agencySlug={a.slug} agencyName={a.name} verified={isPaidAgency(a)} shareNames={isPaidAgency(a) ? [] : similar.map(s => s.name)} />
+          </div>
+        )}
 
         {/* At-a-glance grid */}
         <div className="agency-grid">
@@ -392,6 +412,8 @@ export default function AgencyPageClient({
         .agency-facts-row { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.75rem; }
         .agency-facts-row span { font-size: 0.8125rem; color: #6B7280; }
         .agency-action-bar { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem 0; border-bottom: 1px solid #E5E7EB; flex-wrap: wrap; }
+        .agency-quote-box { position: relative; border: 1px solid #E5E7EB; border-radius: 0.75rem; padding: 1.25rem; background: white; }
+        .agency-quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; }
         .agency-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.75rem 0; border-bottom: 1px solid #E5E7EB; }
         .agency-regions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid #E5E7EB; }
         .agency-similar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -403,6 +425,7 @@ export default function AgencyPageClient({
           .agency-similar { grid-template-columns: 1fr; }
           .agency-action-bar { flex-direction: column; align-items: stretch; }
           .agency-action-bar a { justify-content: center; }
+          .agency-quote-grid { grid-template-columns: 1fr; }
         }
       `}</style>
     </div>

@@ -44,6 +44,10 @@
     {
       "path": "/api/cron/complete-listing",
       "schedule": "30 15 * * 1-5"
+    },
+    {
+      "path": "/api/cron/agency-leads",
+      "schedule": "40 13 * * *"
     }
   ]
 }
