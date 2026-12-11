@@ -229,7 +229,7 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
             </div>
           </Link>
           {isPaidAgency(agency) && agency.website_url && (
-            <a className="ag-visit" href={agency.website_url} target="_blank" rel={outboundRel({ verified: true })}>Visit website</a>
+            <a className="ag-visit" href={agency.website_url} target="_blank" rel={outboundRel({ verified: true })} data-out-agency={agency.slug} data-out-from="hub">Visit website</a>
           )}
           </div>
         )

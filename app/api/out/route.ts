@@ -8,6 +8,12 @@ import { cleanTrackPath } from '@/lib/trackPath'
 //
 // Stored in traffic_logs as path /out/{slug}/{from}, visitor_type 'human',
 // with from_path = the page the click happened on.
+//
+// Agency clicks (body.agency instead of body.slug, since 2026-12-11) are stored
+// as /out/agency/{slug}/{from}. They need their own path because an agency and an
+// agent may share a slug. The vendor stats rollup maps /out/ rows to an agent by
+// the second part of the path and drops any that match no agent, so these rows
+// never reach an agent's numbers (no agent may be given the slug 'agency').
 
 export const dynamic = 'force-dynamic'
 
@@ -17,6 +23,9 @@ export const dynamic = 'force-dynamic'
 // pricing-section = the "See {name} pricing" link in the listing's pricing section;
 // tip-listing / tip-category / tip-hub = the PartnerTip box (components/PartnerTip.tsx).
 const SOURCES = new Set(['listing', 'pricing', 'compare', 'stack', 'banner', 'sponsor', 'category', 'consider', 'pricing-section', 'tip-listing', 'tip-category', 'tip-hub'])
+// profile = the Visit Website button on the agency's own page; hub = the Visit
+// website link on a Verified card on /ai-automation-agencies.
+const AGENCY_SOURCES = new Set(['profile', 'hub'])
 const BOT_UA = /bot|crawler|spider|scraper|fetcher|curl|wget|python-requests|axios|node-fetch|Go-http-client|Java\/|HeadlessChrome/i
 
 export async function POST(request: NextRequest) {
@@ -30,6 +39,33 @@ export async function POST(request: NextRequest) {
     if (host !== 'theaiagentindex.com') return new NextResponse(null, { status: 204 })
 
     const body = JSON.parse(await request.text())
+
+    if (typeof body?.agency === 'string') {
+      const agencySlug = body.agency
+      const agencyFrom = typeof body?.from === 'string' && AGENCY_SOURCES.has(body.from) ? body.from : 'profile'
+      if (!/^[a-z0-9-]{1,100}$/.test(agencySlug)) return new NextResponse(null, { status: 204 })
+      const svc = createServiceClient()
+      const { data: agency } = await svc
+        .from('agencies')
+        .select('slug')
+        .eq('slug', agencySlug)
+        .eq('is_active', true)
+        .maybeSingle()
+      if (!agency) return new NextResponse(null, { status: 204 })
+      const at = new Date()
+      at.setSeconds(0, 0)
+      await svc.from('traffic_logs').insert({
+        window_start: at.toISOString(),
+        path: '/out/agency/' + agencySlug + '/' + agencyFrom,
+        visitor_type: 'human',
+        bot_name: null,
+        referrer_domain: null,
+        hit_count: 1,
+        from_path: cleanTrackPath(body?.page),
+      })
+      return new NextResponse(null, { status: 204 })
+    }
+
     const slug = typeof body?.slug === 'string' ? body.slug : ''
     const from = typeof body?.from === 'string' && SOURCES.has(body.from) ? body.from : 'listing'
     if (!/^[a-z0-9-]{1,100}$/.test(slug)) return new NextResponse(null, { status: 204 })
