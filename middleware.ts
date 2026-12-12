@@ -13,6 +13,14 @@ import { NextRequest, NextResponse, NextFetchEvent } from 'next/server';
 
 const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
 const RATE_LIMIT_MAX_REQUESTS = 60;  // per IP per window
+// Requests a browser makes BEHIND a page a person opened: link prefetches, in-site
+// navigations and the counting beacons. Chrome, Safari and Firefox mark them
+// "Sec-Fetch-Dest: empty" + "Sec-Fetch-Site: same-origin"; a page load is "document".
+// They get their own, larger budget, because one page can prefetch 60 to 110 links
+// and a reader on two or three pages a minute was being shown "Too Many Requests"
+// (found 2026-12-12). Anything without those two headers - every page load, and every
+// script that does not send them - still counts against RATE_LIMIT_MAX_REQUESTS.
+const RATE_LIMIT_MAX_BACKGROUND = 600; // per IP per window
 const RATE_LIMIT_CLEANUP_INTERVAL_MS = 120_000; // purge stale entries every 2 min
 
 interface RateLimitEntry {
@@ -41,7 +49,7 @@ function cleanupRateLimitMap() {
   lastRateLimitCleanup = now;
 }
 
-function isRateLimited(ip: string): boolean {
+function isRateLimited(ip: string, max: number = RATE_LIMIT_MAX_REQUESTS): boolean {
   const now = Date.now();
   const entry = rateLimitMap.get(ip);
 
@@ -52,7 +60,7 @@ function isRateLimited(ip: string): boolean {
   }
 
   entry.count++;
-  return entry.count > RATE_LIMIT_MAX_REQUESTS;
+  return entry.count > max;
 }
 
 function isExemptFromRateLimit(userAgent: string): boolean {
@@ -342,7 +350,12 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
   if (!isExemptFromRateLimit(userAgent) && ip !== 'unknown') {
     cleanupRateLimitMap();
 
-    if (isRateLimited(ip)) {
+    // Two separate counters per address: page loads (60 a minute, as before) and the
+    // browser's own background requests (RATE_LIMIT_MAX_BACKGROUND).
+    const isBackground = request.headers.get('sec-fetch-dest') === 'empty' && request.headers.get('sec-fetch-site') === 'same-origin';
+    const limited = isBackground ? isRateLimited(ip + '|bg', RATE_LIMIT_MAX_BACKGROUND) : isRateLimited(ip);
+
+    if (limited) {
       return new NextResponse('Too Many Requests', {
         status: 429,
         headers: {
