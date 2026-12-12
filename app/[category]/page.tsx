@@ -464,7 +464,7 @@ export default async function CategoryPage({ params }: Props) {
               <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', margin: '0 0 0.75rem' }}>Alternatives to popular {displayName.replace(/^AI /, 'AI ').toLowerCase().replace(/^ai /, 'AI ').replace(/\bhr\b/, 'HR')}</h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                 {altLinks.map(l => (
-                  <Link key={l.slug} href={'/alternatives/' + l.slug} style={{ fontSize: '0.875rem', color: '#2563EB', backgroundColor: 'white', border: '1px solid #E5E7EB', padding: '0.375rem 0.75rem', borderRadius: '0.5rem', textDecoration: 'none' }}>{l.name} alternatives</Link>
+                  <Link key={l.slug} href={'/alternatives/' + l.slug} prefetch={false} style={{ fontSize: '0.875rem', color: '#2563EB', backgroundColor: 'white', border: '1px solid #E5E7EB', padding: '0.375rem 0.75rem', borderRadius: '0.5rem', textDecoration: 'none' }}>{l.name} alternatives</Link>
                 ))}
               </div>
             </div>

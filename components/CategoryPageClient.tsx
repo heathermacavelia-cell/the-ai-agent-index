@@ -206,7 +206,7 @@ export default function CategoryPageClient({ agents, categorySlug }: { agents: A
           <p className="cp-flabel">Browse by industry</p>
           <div className="cp-fpills">
             {industries.map((industry) => (
-              <Link key={industry} href={'/' + categorySlug + '/' + industry}
+              <Link key={industry} href={'/' + categorySlug + '/' + industry} prefetch={false}
                 style={{ padding: '0.375rem 0.875rem', borderRadius: '9999px', border: '1px solid #E5E7EB', fontSize: '0.8125rem', fontWeight: 500, color: '#374151', textDecoration: 'none', backgroundColor: 'white' }}>
                 {INDUSTRY_DISPLAY[industry] ?? industry.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
               </Link>
@@ -299,7 +299,7 @@ export default function CategoryPageClient({ agents, categorySlug }: { agents: A
             // is no taller.
             const checked = checkedLabel(agent.last_verified_at)
             return (
-              <Link key={agent.id} href={'/agents/' + agent.slug} className={'cp-card' + (agent.is_featured ? ' cp-card-featured' : '')}>
+              <Link key={agent.id} href={'/agents/' + agent.slug} prefetch={false} className={'cp-card' + (agent.is_featured ? ' cp-card-featured' : '')}>
                 <div className="cp-card-top">
                   <AgentLogo name={agent.name} logoUrl={agent.logo_url} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} size="md" />
                   <div className="hp-min0 hp-grow">

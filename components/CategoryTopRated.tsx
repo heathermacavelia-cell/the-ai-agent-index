@@ -46,7 +46,7 @@ export default function CategoryTopRated({ heading, agents }: { heading: string;
       </p>
       <div>
         {agents.map((a) => (
-          <Link key={a.slug} href={'/agents/' + a.slug} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 0', borderTop: '1px solid #F3F4F6', textDecoration: 'none', color: 'inherit' }}>
+          <Link key={a.slug} href={'/agents/' + a.slug} prefetch={false} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 0', borderTop: '1px solid #F3F4F6', textDecoration: 'none', color: 'inherit' }}>
             <AgentLogo name={a.name} logoUrl={a.logo_url} websiteUrl={a.website_url} faviconDomain={a.favicon_domain} size="sm" />
             <div style={{ flex: 1, minWidth: 0 }}>
               <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#111827', margin: 0 }}>{a.name}</h3>

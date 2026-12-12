@@ -18,7 +18,7 @@ export function AgentCard({ agent }: Props) {
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-base font-semibold text-gray-900">
-              <Link href={`/agents/${agent.slug}`} className="hover:underline">
+              <Link href={`/agents/${agent.slug}`} prefetch={false} className="hover:underline">
                 {agent.name}
               </Link>
             </h3>
@@ -44,6 +44,7 @@ export function AgentCard({ agent }: Props) {
           </span>
           <Link
             href={`/${categorySlug}`}
+            prefetch={false}
             className="rounded-full bg-blue-50 px-2 py-0.5 text-accent"
           >
             {agent.primary_category}
