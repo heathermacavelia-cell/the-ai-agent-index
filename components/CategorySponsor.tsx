@@ -42,6 +42,8 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
     if (!price && model === 'free') return 'Free'
     if (!price) return 'Custom pricing'
     if (isOneTime({ pricing_model: model, billing_period: agent?.billing_period as string | null })) return `${currencyPrefix({ price_currency: agent?.price_currency as string | null })}${money(price)} one-time`
+    // Usage pricing is per unit, not per month: "$1 per review", never "From $1/mo" (2026-12-12).
+    if (agent?.billing_period === 'usage') return `${currencyPrefix({ price_currency: agent?.price_currency as string | null })}${money(price)}${agent?.price_unit ? ' ' + (agent.price_unit as string) : ' usage-based'}`
     // Same unit as every other price surface (2026-11-27): it used to match only 'seat'.
     const unit = subscriptionUnit({ price_unit: agent?.price_unit as string | null, billing_period: agent?.billing_period as string | null, pricing_model: model }) + '/mo'
     const billed = agent?.billing_period === 'annual' ? ' billed annually' : ''
