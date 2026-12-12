@@ -9,6 +9,7 @@ import DemoVideo from '@/components/DemoVideo'
 import type { Agency, AgencyReview } from '@/types/agency'
 import { hasAgencyBadge, badgeName, hasReviewedLink, paidAgencyLogo, reviewedLabel, isThinListing, primaryService, showsSimilarAgencies, isPaidAgency, type SimilarAgency } from '@/lib/agencyTier'
 import { outboundRel } from '@/lib/outboundRel'
+import type { LeadMatchCandidate } from '@/lib/agencyLeadForm'
 import { normalizeTools, toolLabel, TOOL_AGENT_LINKS } from '@/lib/agencyTools'
 
 const INDUSTRY_LABELS: Record<string, string> = {
@@ -94,12 +95,18 @@ export default function AgencyPageClient({
   reviews,
   similar = [],
   acceptsQuotes = false,
+  quoteFreeFirst = false,
+  quoteCandidates = [],
 }: {
   agency: AgencyWithSegments
   reviews: AgencyReview[]
   similar?: SimilarAgency[]
   // Quote requests (2026-12-11): every live agency except one that opted out of our emails.
   acceptsQuotes?: boolean
+  // 2026-12-12: this free listing's next request is its free first one; and the
+  // Verified agencies a held request may be matched to, closest first.
+  quoteFreeFirst?: boolean
+  quoteCandidates?: LeadMatchCandidate[]
 }) {
   const a = agency
   const [quoteOpen, setQuoteOpen] = useState(false)
@@ -274,7 +281,7 @@ export default function AgencyPageClient({
 
         {acceptsQuotes && quoteOpen && (
           <div id="quote" style={{ padding: '1.5rem 0', borderBottom: '1px solid #E5E7EB', scrollMarginTop: '5rem' }}>
-            <AgencyQuoteForm agencySlug={a.slug} agencyName={a.name} verified={isPaidAgency(a)} shareNames={isPaidAgency(a) ? [] : similar.map(s => s.name)} />
+            <AgencyQuoteForm agencySlug={a.slug} agencyName={a.name} verified={isPaidAgency(a)} freeFirst={quoteFreeFirst} candidates={quoteCandidates} />
           </div>
         )}
 

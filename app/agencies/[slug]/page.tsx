@@ -1,11 +1,12 @@
 export const dynamic = 'force-dynamic'
 
-import { createClient } from '@/lib/supabase'
+import { createClient, createServiceClient } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import type { Agency, AgencyReview } from '@/types/agency'
 import AgencyPageClient from '@/components/AgencyPageClient'
-import { toPublicAgency, showsSimilarAgencies, pickSimilarAgencies, SIMILAR_AGENCY_COLUMNS, type SimilarAgency } from '@/lib/agencyTier'
+import { toPublicAgency, showsSimilarAgencies, pickSimilarAgencies, isPaidAgency, SIMILAR_AGENCY_COLUMNS, type SimilarAgency } from '@/lib/agencyTier'
+import { LEAD_MATCH_COLUMNS, type LeadMatchCandidate } from '@/lib/agencyLeadForm'
 
 interface Props {
   params: { slug: string }
@@ -61,6 +62,24 @@ export default async function AgencyPage({ params }: Props) {
     similar = pickSimilarAgencies(agency as Agency, (paid ?? []) as unknown as SimilarAgency[])
   }
 
+  // Quote form (rules 2026-12-12): whether this free listing's first request is still
+  // free, and the Verified agencies a held request could be matched to, closest first.
+  // The route decides again on send; this only lets the form tell the buyer up front.
+  let quoteFreeFirst = false
+  let quoteCandidates: LeadMatchCandidate[] = []
+  if (!agency.queue_emails_opt_out && !isPaidAgency(agency as Agency)) {
+    const { count } = await createServiceClient().from('agency_leads').select('id', { count: 'exact', head: true }).eq('agency_id', agency.id).eq('delivery_reason', 'first_free')
+    quoteFreeFirst = !count
+    if (!quoteFreeFirst) {
+      const { data: paidRows } = await supabase.from('agencies').select(LEAD_MATCH_COLUMNS).eq('is_active', true).in('listing_tier', ['verified', 'reviewed'])
+      const rows = (paidRows ?? []) as unknown as (SimilarAgency & LeadMatchCandidate)[]
+      quoteCandidates = pickSimilarAgencies(agency as Agency, rows, rows.length).map(r => {
+        const c = r as SimilarAgency & LeadMatchCandidate
+        return { id: c.id, name: c.name, slug: c.slug, regions_served: c.regions_served, minimum_project_budget: c.minimum_project_budget }
+      })
+    }
+  }
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
@@ -88,6 +107,8 @@ export default async function AgencyPage({ params }: Props) {
         reviews={(reviews ?? []) as AgencyReview[]}
         similar={similar}
         acceptsQuotes={!agency.queue_emails_opt_out}
+        quoteFreeFirst={quoteFreeFirst}
+        quoteCandidates={quoteCandidates}
       />
     </>
   )
