@@ -127,7 +127,7 @@ export default async function AgencyCategoryPage() {
               <div style={{ marginBottom: '24px' }}>
                 <h2 className="hp-h3-lg" style={{ marginBottom: '12px' }}>Browse agencies by service</h2>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {serviceLinks.map(l => <Link key={l.path} href={l.path} className="cp-ipill">{l.label} ({l.count})</Link>)}
+                  {serviceLinks.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}
                 </div>
               </div>
             )}
@@ -135,7 +135,7 @@ export default async function AgencyCategoryPage() {
               <div>
                 <h2 className="hp-h3-lg" style={{ marginBottom: '12px' }}>Browse agencies by country</h2>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {countryLinks.map(l => <Link key={l.path} href={l.path} className="cp-ipill">{l.label} ({l.count})</Link>)}
+                  {countryLinks.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}
                 </div>
               </div>
             )}

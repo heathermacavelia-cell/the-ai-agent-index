@@ -338,8 +338,13 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
     return new NextResponse('Forbidden', { status: 403 });
   }
 
-  // Rate limit unknown/human traffic only (exempt known good bots)
-  if (!isExemptFromRateLimit(userAgent) && ip !== 'unknown') {
+  // A Next.js link prefetch is the browser fetching a page the reader MIGHT open, not a
+  // page view: a long card list fires dozens a minute while scrolling, and counting them
+  // locked a real reader out with "Too Many Requests" (2026-12-12, agency pages).
+  const isPrefetch = request.headers.get('next-router-prefetch') === '1' || request.headers.get('purpose') === 'prefetch';
+
+  // Rate limit unknown/human traffic only (exempt known good bots and prefetches)
+  if (!isPrefetch && !isExemptFromRateLimit(userAgent) && ip !== 'unknown') {
     cleanupRateLimitMap();
 
     if (isRateLimited(ip)) {

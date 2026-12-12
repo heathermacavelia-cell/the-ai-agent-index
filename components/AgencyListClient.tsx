@@ -191,7 +191,7 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
           // A paid (Verified) agency also gets a Visit website link on its hub card, as Clutch Verified
           // does (Heather 2026-12-09). It is a SIBLING of the card link: a link may not sit inside a link.
           <div key={agency.id} className={'ag-card-wrap' + (isPaidAgency(agency) && agency.website_url ? ' ag-card-paid' : '')}>
-          <Link href={`/agencies/${agency.slug}`} className={'ag-card' + (agency.is_featured ? ' ag-card-featured' : '')}>
+          <Link href={`/agencies/${agency.slug}`} prefetch={false} className={'ag-card' + (agency.is_featured ? ' ag-card-featured' : '')}>
             <div className="ag-card-top">
               <AgentLogo name={agency.name} websiteUrl={agency.website_url} faviconDomain={agency.favicon_domain} logoUrl={paidAgencyLogo(agency)} size="md" />
               <div className="hp-min0 hp-grow">

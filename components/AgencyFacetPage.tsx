@@ -15,7 +15,7 @@ function LinkGroup({ title, links }: { title: string; links: AgencyPageLink[] })
     <div style={{ marginBottom: '24px' }}>
       <h2 className="hp-h3-lg" style={{ marginBottom: '12px' }}>{title}</h2>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-        {links.map(l => <Link key={l.path} href={l.path} className="cp-ipill">{l.label} ({l.count})</Link>)}
+        {links.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}
       </div>
     </div>
   )
