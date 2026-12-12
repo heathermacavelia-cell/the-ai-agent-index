@@ -9,6 +9,7 @@ import {
   INDUSTRY_SLUGS
 } from "@/lib/taxonomy";
 import { getAgentTest, testedSlugs } from "@/lib/agentTests";
+import { agencyPageLinks } from "@/lib/agencyPages";
 
 // The newest of several timestamps, as an ISO string. A page that shows a
 // "verified on" or "audited on" date changes when that date changes, even when
@@ -99,7 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Agency pages
   const { data: agencies } = await supabase
     .from('agencies')
-    .select('slug, updated_at')
+    .select('slug, updated_at, headquarters, service_tags, listing_tier, verified_until, primary_service')
     .eq('is_active', true)
 
   const agencyEntries: MetadataRoute.Sitemap = (agencies ?? []).map((a) => ({
@@ -108,6 +109,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly",
     priority: 0.8
   }))
+
+  // Agency service / country pages that are indexed (10+ agencies, lib/agencyPages.ts, 2026-12-12).
+  const agencyPageEntries: MetadataRoute.Sitemap = agencyPageLinks((agencies ?? []) as Parameters<typeof agencyPageLinks>[0])
+    .filter(l => l.indexed)
+    .map(l => ({ url: `${baseUrl}${l.path}`, changeFrequency: "weekly" as const, priority: 0.7 }))
 
   const [
     guidesRes,
@@ -250,5 +256,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...agentEntries,
     ...testEntries,
     ...agencyEntries,
+    ...agencyPageEntries,
   ];
 }

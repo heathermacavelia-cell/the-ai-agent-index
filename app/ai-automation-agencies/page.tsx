@@ -8,6 +8,7 @@ import AgencyListClient from '@/components/AgencyListClient'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { toPublicAgency } from '@/lib/agencyTier'
 import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
+import { agencyPageLinks } from '@/lib/agencyPages'
 
 const META_TITLE = `Best AI Automation Agencies (${new Date().getFullYear()})`
 const META_DESC = 'Compare AI automation agencies: vetted firms that build AI agents, workflows, and chatbots for your business. Independent directory. Not affiliated.'
@@ -61,6 +62,11 @@ export default async function AgencyCategoryPage() {
   // Private columns stripped before the rows reach the client (2026-09-21c).
   const agencyList = ((agencies ?? []) as Agency[]).map(toPublicAgency)
 
+  // Service and country pages with enough agencies to be indexed (lib/agencyPages.ts, 2026-12-12).
+  const pageLinks = agencyPageLinks(agencyList).filter(l => l.indexed)
+  const serviceLinks = pageLinks.filter(l => l.service && !l.country)
+  const countryLinks = pageLinks.filter(l => l.country && !l.service)
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -113,6 +119,29 @@ export default async function AgencyCategoryPage() {
           <AgencyListClient agencies={agencyList} />
         </div>
       </section>
+
+      {(serviceLinks.length > 0 || countryLinks.length > 0) && (
+        <section className="hp-section-64">
+          <div className="hp-wrap">
+            {serviceLinks.length > 0 && (
+              <div style={{ marginBottom: '24px' }}>
+                <h2 className="hp-h3-lg" style={{ marginBottom: '12px' }}>Browse agencies by service</h2>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {serviceLinks.map(l => <Link key={l.path} href={l.path} className="cp-ipill">{l.label} ({l.count})</Link>)}
+                </div>
+              </div>
+            )}
+            {countryLinks.length > 0 && (
+              <div>
+                <h2 className="hp-h3-lg" style={{ marginBottom: '12px' }}>Browse agencies by country</h2>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {countryLinks.map(l => <Link key={l.path} href={l.path} className="cp-ipill">{l.label} ({l.count})</Link>)}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="hp-section-64 hp-tint">
         <div className="hp-wrap">
