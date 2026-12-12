@@ -81,7 +81,7 @@ export default async function HubSpotVsAIAgentsPage() {
       {
         '@type': 'Question',
         name: t('What does {{hubspot-sales-hub.name}} do that AI agents do not?'),
-        acceptedAnswer: { '@type': 'Answer', text: t("{{hubspot-sales-hub.name}} provides pipeline visibility, deal tracking, forecast reporting, team management, and a centralized contact record that persists over time. These are coordination and tracking functions. AI agents handle execution: prospecting, outreach, follow-up, data entry. HubSpot now adds Breeze AI agents of its own, and agent platforms such as {{outreach.name}} now offer forecasting and deal tools, so the line is blurring, but the CRM record and the agents that act on it remain complementary, not competing.") },
+        acceptedAnswer: { '@type': 'Answer', text: t("{{hubspot-sales-hub.name}} provides pipeline visibility, deal tracking, forecast reporting, team management, and a centralized contact record that persists over time. These are coordination and tracking functions. AI agents handle execution: prospecting, outreach, follow-up, data entry. HubSpot now adds AI agents of its own, and agent platforms such as {{outreach.name}} now offer forecasting and deal tools, so the line is blurring, but the CRM record and the agents that act on it remain complementary, not competing.") },
       },
     ],
   }
@@ -126,7 +126,7 @@ export default async function HubSpotVsAIAgentsPage() {
 
       <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>What is HubSpot?</h2>
       <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '1rem' }}>
-        HubSpot is a customer relationship management (CRM) platform. It stores your contacts, companies, deals, and communication history. Sales reps use it to track pipeline, log calls, send sequences, and report on revenue. At its core, HubSpot is a tool that humans use. It surfaces information and automates reminders, and a human usually decides what to do and takes action. <A s="hubspot-sales-hub" r={refs} /> adds Breeze AI agents to the CRM itself, including its Prospecting, Data and Customer agents; teams that need more depth on a specific job, such as high-volume cold email or data enrichment, often add a specialist agent alongside it.
+        HubSpot is a customer relationship management (CRM) platform. It stores your contacts, companies, deals, and communication history. Sales reps use it to track pipeline, log calls, send sequences, and report on revenue. At its core, HubSpot is a tool that humans use. It surfaces information and automates reminders, and a human usually decides what to do and takes action. <A s="hubspot-sales-hub" r={refs} /> adds AI agents to the CRM itself, including its Prospecting, Data and Customer agents; teams that need more depth on a specific job, such as high-volume cold email or data enrichment, often add a specialist agent alongside it.
       </p>
 
       <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>What is an AI Agent?</h2>
@@ -152,9 +152,9 @@ export default async function HubSpotVsAIAgentsPage() {
           <tbody>
             {[
               ['Primary role', 'System of record', 'Autonomous worker'],
-              ['Who drives it', 'Humans, with Breeze agents on some jobs', 'The agent itself'],
+              ['Who drives it', 'Humans, with HubSpot agents on some jobs', 'The agent itself'],
               ['What it stores', 'Contacts, deals, history', 'Goals, tasks, context'],
-              ['What it produces', 'Records, reports, alerts, Breeze agent actions', 'Actions, emails, decisions'],
+              ['What it produces', 'Records, reports, alerts, HubSpot agent actions', 'Actions, emails, decisions'],
               ['Replaces', 'Spreadsheets and email chains', 'Manual, repetitive sales tasks'],
               ['Works best when', 'Humans are reviewing and acting', 'Repeatable, high-volume tasks'],
             ].map(([aspect, hubspot, agent]) => (
@@ -188,16 +188,16 @@ export default async function HubSpotVsAIAgentsPage() {
 
       <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>AI Agents That Integrate With HubSpot</h2>
       <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '1rem' }}>
-        Outbound and data tools such as <A s="instantly-ai" r={refs} />, <A s="apollo-io" r={refs} />, <A s="clay" r={refs} />, <A s="lemlist" r={refs} />, <A s="artisan-ava" r={refs} />, <A s="outreach" r={refs} /> and <A s="regie-ai" r={refs} /> all integrate with HubSpot, so the contacts, emails and meetings they produce can land in your CRM without manual data entry. <A s="hubspot-sales-hub" r={refs} /> is HubSpot&apos;s own sales product, with Breeze AI agents built in. How much syncs, and in which direction, differs by vendor and sometimes by plan, so check each integration page before you rely on it.
+        Outbound and data tools such as <A s="instantly-ai" r={refs} />, <A s="apollo-io" r={refs} />, <A s="clay" r={refs} />, <A s="lemlist" r={refs} />, <A s="artisan-ava" r={refs} />, <A s="outreach" r={refs} /> and <A s="regie-ai" r={refs} /> all integrate with HubSpot, so the contacts, emails and meetings they produce can land in your CRM without manual data entry. <A s="hubspot-sales-hub" r={refs} /> is HubSpot&apos;s own sales product, with AI agents built in. How much syncs, and in which direction, differs by vendor and sometimes by plan, so check each integration page before you rely on it.
       </p>
       <Link href="/integrations/hubspot" style={{ fontSize: '0.875rem', color: '#2563EB', fontWeight: 500, display: 'inline-block', marginBottom: '2rem' }}>Browse all HubSpot-integrated AI agents &#x2192;</Link>
 
-      <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>Breeze Agents or a Specialist Agent?</h2>
+      <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>HubSpot Agents or a Specialist Agent?</h2>
       <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '1rem' }}>
-        If you already run HubSpot, the first question is whether its own agents are enough. In <A s="hubspot-sales-hub" r={refs} />, the Prospecting and Data agents start on the Starter plan and the Customer agent starts on Professional, which carries a required one-time onboarding fee. Agent work draws on HubSpot Credits. The Prospecting agent uses 100 credits for each lead it recommends and Starter includes 500 credits, so check what your plan covers before you turn an agent on.
+        If you already run HubSpot, the first question is whether its own agents are enough. In <A s="hubspot-sales-hub" r={refs} />, the Prospecting, Data and Customer agents all start on the Starter plan, and an Inbound agent that qualifies website visitors is in beta from Starter too. Agent work draws on HubSpot Credits. The Prospecting agent uses 100 credits for each lead it recommends and Starter includes 500 credits, so check what your plan covers before you turn an agent on.
       </p>
       <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '1rem' }}>
-        Breeze fits when you want agents that work on your CRM data from one vendor. A specialist fits when one job needs more depth, such as high-volume cold email through <A s="instantly-ai" r={refs} /> or enrichment from many data sources through <A s="clay" r={refs} />. The line is moving: HubSpot agreed in June 2026 to buy <A s="warmly" r={refs} />, an AI agent vendor for website visitors and outreach.
+        HubSpot&apos;s own agents fit when you want agents that work on your CRM data from one vendor. A specialist fits when one job needs more depth, such as high-volume cold email through <A s="instantly-ai" r={refs} /> or enrichment from many data sources through <A s="clay" r={refs} />. The line is moving: HubSpot agreed in June 2026 to buy <A s="warmly" r={refs} />, an AI agent vendor for website visitors and outreach.
       </p>
 
       <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>Do You Need Both?</h2>
