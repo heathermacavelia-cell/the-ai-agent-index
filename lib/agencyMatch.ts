@@ -22,10 +22,15 @@
 // its free request on the quote form). Later ones (kind fill) say plainly that it was
 // passed on because too few Verified agencies fit.
 // Never matched: an agency that opted out of our emails, or one we hold no address for.
+// 2026-12-13 (site audit): an agency that named NO regions at all (25 live listings) could
+// never be matched. It is now taken to serve buyers in the country it is based in, and only
+// there (lib/agencyRegions servesBuyerCountry). An agency that named regions is unchanged.
 import type { Agency } from '@/types/agency'
 import { isPaidAgency, primaryService, publicServices } from '@/lib/agencyTier'
 import { SERVICE_PAGES, hqCountry } from '@/lib/agencyPages'
-import { budgetFits, cleanLead, servesCountry, validateLead, type LeadInput } from '@/lib/agencyLeadForm'
+import { budgetFits, cleanLead, validateLead, type LeadInput } from '@/lib/agencyLeadForm'
+import { servesBuyerCountry, worksAnywhere } from '@/lib/agencyRegions'
+export { worksAnywhere }
 
 export const MATCH_MAX = 3
 export const MATCH_PATH = '/ai-automation-agencies/get-matched'
@@ -67,11 +72,7 @@ export const FILL_WITH_FREE = true
 /** The full fit a Verified agency needs. */
 export function fitsBrief(a: MatchAgency, b: MatchBrief): boolean {
   if (b.service && !publicServices(a).includes(b.service)) return false
-  return servesCountry(a.regions_served, b.country) && budgetFits(a.minimum_project_budget, b.budget)
-}
-
-export function worksAnywhere(regions: string[] | null | undefined): boolean {
-  return (regions ?? []).some(r => /global|remote|worldwide/i.test(r))
+  return servesBuyerCountry(a.regions_served, a.headquarters, b.country) && budgetFits(a.minimum_project_budget, b.budget)
 }
 
 /**
@@ -88,7 +89,7 @@ export function worksAnywhere(regions: string[] | null | undefined): boolean {
  */
 export function fitScore(a: MatchAgency, b: MatchBrief): number {
   const level = !b.service ? 0 : publicServices(a).includes(b.service) ? (primaryService(a) === b.service ? 4 : 3) : (a.service_tags ?? []).includes(b.service) ? 2 : 0
-  const region = servesCountry(a.regions_served, b.country) ? 3 : worksAnywhere(a.regions_served) ? 2 : 0
+  const region = servesBuyerCountry(a.regions_served, a.headquarters, b.country) ? 3 : worksAnywhere(a.regions_served) ? 2 : 0
   const budget = budgetFits(a.minimum_project_budget, b.budget === 'Not sure yet' ? '$10,000-$25,000' : b.budget) ? 1 : 0
   const local = hqCountry(a.headquarters) === b.country ? 1 : 0
   return (level > 0 ? 10000 : 0) + budget * 1000 + region * 100 + level * 10 + local
@@ -113,7 +114,7 @@ export function matchAgencies<T extends MatchAgency>(all: T[], b: MatchBrief, re
     .sort((x, y) => y.score - x.score || byName(x.agency, y.agency))
 
   const free = !FILL_WITH_FREE ? [] : open
-    .filter(a => !isPaidAgency(a) && (servesCountry(a.regions_served, b.country) || worksAnywhere(a.regions_served)))
+    .filter(a => !isPaidAgency(a) && (servesBuyerCountry(a.regions_served, a.headquarters, b.country) || worksAnywhere(a.regions_served)))
     .map(agency => ({ agency, kind: (had(agency) === 0 ? 'first_free' : 'fill') as MatchKind, score: fitScore(agency, b) }))
     .sort((x, y) => y.score - x.score || had(x.agency) - had(y.agency) || byLive(x.agency, y.agency) || byName(x.agency, y.agency))
 

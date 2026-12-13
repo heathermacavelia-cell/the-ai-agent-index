@@ -11,10 +11,11 @@ import { toPublicAgency } from '@/lib/agencyTier'
 import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { agencyPageLinks } from '@/lib/agencyPages'
 import { MATCH_PATH } from '@/lib/agencyMatch'
-import { pageParam, pageCount, pageHref } from '@/lib/agencyList'
+import { pageParam, pageCount, pageHref, AGENCIES_PER_PAGE } from '@/lib/agencyList'
+import { compareAgencies } from '@/lib/agencySearch'
 
 const META_TITLE = `Best AI Automation Agencies (${new Date().getFullYear()})`
-const META_DESC = 'Compare AI automation agencies: vetted firms that build AI agents, workflows, and chatbots for your business. Independent directory. Not affiliated.'
+const META_DESC = 'Compare AI automation agencies: firms that build AI agents, workflows, and chatbots for your business. Independent directory. Not affiliated.'
 const PAGE_URL = 'https://theaiagentindex.com/ai-automation-agencies'
 
 // Pages 2 and up of the list (?page=N) are their own addresses with their own canonical, so the agencies on
@@ -90,6 +91,11 @@ export default async function AgencyCategoryPage({ searchParams }: HubProps) {
   const serviceLinks = pageLinks.filter(l => l.service && !l.country)
   const countryLinks = pageLinks.filter(l => l.country && !l.service)
 
+  // The structured list names the agencies this page shows, in the order it shows them
+  // (2026-12-13: it listed the ten newest submissions, whatever the page showed).
+  const ordered = [...agencyList].sort(compareAgencies)
+  const listFrom = (Math.min(initialPage, pageCount(ordered.length)) - 1) * AGENCIES_PER_PAGE
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -97,9 +103,9 @@ export default async function AgencyCategoryPage({ searchParams }: HubProps) {
     description: META_DESC,
     url: PAGE_URL,
     numberOfItems: agencyList.length,
-    itemListElement: agencyList.slice(0, 10).map((a, i) => ({
+    itemListElement: ordered.slice(listFrom, listFrom + AGENCIES_PER_PAGE).map((a, i) => ({
       '@type': 'ListItem',
-      position: i + 1,
+      position: listFrom + i + 1,
       item: {
         '@type': 'ProfessionalService',
         name: a.name,

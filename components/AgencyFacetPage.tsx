@@ -7,6 +7,8 @@ import AgencyListClient from '@/components/AgencyListClient'
 import MatchBox from '@/components/AgencyMatchBox'
 import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { MATCH_PATH } from '@/lib/agencyMatch'
+import { compareAgencies } from '@/lib/agencySearch'
+import { AGENCIES_PER_PAGE, pageCount } from '@/lib/agencyList'
 import { AGENCY_HUB_PATH, agencyPageH1, agencyPageLinks, agencyPagePath, onPage, type ServicePage, type CountryPage, type AgencyPageLink } from '@/lib/agencyPages'
 
 const SITE = 'https://theaiagentindex.com'
@@ -50,15 +52,19 @@ export default function AgencyFacetPage({ all, service, country, initialPage = 1
   if (service) crumbs.push({ name: service.label, path: agencyPagePath(service, null) })
   if (country) crumbs.push({ name: country.label, path })
 
+  // The structured list names the agencies this page shows, in the order it shows them (2026-12-13).
+  const ordered = [...agencies].sort(compareAgencies)
+  const listFrom = (Math.min(initialPage, pageCount(n)) - 1) * AGENCIES_PER_PAGE
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: h1,
     url: SITE + path,
     numberOfItems: n,
-    itemListElement: agencies.slice(0, 10).map((a, i) => ({
+    itemListElement: ordered.slice(listFrom, listFrom + AGENCIES_PER_PAGE).map((a, i) => ({
       '@type': 'ListItem',
-      position: i + 1,
+      position: listFrom + i + 1,
       item: { '@type': 'ProfessionalService', name: a.name, description: a.short_description, url: `${SITE}/agencies/${a.slug}` },
     })),
   }

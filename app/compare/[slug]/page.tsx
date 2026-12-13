@@ -459,7 +459,8 @@ export default async function ComparePage({ params }: Props) {
     ],
   }
 
-  const gridCols = isThreeWay ? '1fr 1fr 1fr' : '1fr 1fr'
+  // minmax(0, 1fr): a column may not grow wider than its share because of one long word (2026-12-13).
+  const gridCols = isThreeWay ? 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 1fr)'
 
   const FIELD_ROWS = [
     { label: 'Pricing model', vals: agents.map(ag => ag.pricing_model ?? '—'), format: 'capitalize' },
@@ -579,7 +580,7 @@ export default async function ComparePage({ params }: Props) {
         {/* Agent cards */}
         <div style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1rem', marginBottom: '2.5rem' }}>
           {agents.map((agent, i) => (
-            <div key={agent.slug} style={{ backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem' }}>
+            <div key={agent.slug} style={{ backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem', minWidth: 0, overflowWrap: 'anywhere' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
                 <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} size="md" />
                 <div>

@@ -10,7 +10,7 @@ import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templ
 import { CATEGORIES, CATEGORY_SLUGS_SENTENCE, AGENT_TYPE_EXAMPLES_SENTENCE } from '@/lib/categories'
 import { logMcpCall } from '@/lib/mcpLog'
 import { isVendorSupplied, vendorClaims, vendorFields } from '@/lib/vendorSupplied'
-import { publicServices, publicLongDescription } from '@/lib/agencyTier'
+import { publicServices, publicLongDescription, isVerifiedListing } from '@/lib/agencyTier'
 
 // ============================================================
 // Template resolution
@@ -340,6 +340,7 @@ const handler = createMcpHandler(
             review_count: z.number(),
             url: z.string(),
             website: z.string().nullable(),
+            verified_agency: z.boolean().describe('True for a Verified Agency: a paid listing whose details The AI Agent Index has checked'),
           })).describe('Array of matching agencies'),
         },
         annotations: { title: 'Search AI Automation Agencies', readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false },
@@ -377,6 +378,7 @@ const handler = createMcpHandler(
           hourly_rate: a.hourly_rate_range, min_budget: a.minimum_project_budget,
           regions: a.regions_served ?? [], rating: a.rating_avg, review_count: a.rating_count,
           url: `https://theaiagentindex.com/agencies/${a.slug}`, website: a.website_url,
+          verified_agency: isVerifiedListing(a),
         }))
 
         const result = { count: agencies.length, agencies }
@@ -405,6 +407,7 @@ const handler = createMcpHandler(
           regions: z.array(z.string()), clients: z.array(z.string()),
           rating: z.number(), review_count: z.number(),
           url: z.string(), website: z.string().nullable(),
+          verified_agency: z.boolean().describe('True for a Verified Agency: a paid listing whose details The AI Agent Index has checked'),
         },
         annotations: { title: 'Get Agency Details', readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false },
       },
@@ -426,6 +429,7 @@ const handler = createMcpHandler(
           regions: data.regions_served ?? [], clients: data.client_segments ?? [],
           rating: data.rating_avg, review_count: data.rating_count,
           url: `https://theaiagentindex.com/agencies/${data.slug}`, website: data.website_url,
+          verified_agency: isVerifiedListing(data),
         }
 
         return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }], structuredContent: result }

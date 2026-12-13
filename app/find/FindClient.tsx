@@ -609,7 +609,7 @@ function FindClientInner() {
             Need help implementing an AI agent?
           </h2>
           <p style={{ fontSize: '16px', color: '#93c5fd', marginBottom: '8px', lineHeight: '1.6' }}>
-            Browse our directory of vetted AI automation agencies: firms that design, build, and deploy AI agents and workflow automations for your business.
+            Browse our directory of AI automation agencies: firms that design, build, and deploy AI agents and workflow automations for your business.
           </p>
           <p style={{ fontSize: '14px', color: '#60a5fa', marginBottom: '32px' }}>
             Find the right partner to build your custom AI solution.

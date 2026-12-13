@@ -7,6 +7,8 @@ import { hasAgencyBadge, badgeName, paidAgencyLogo, isPaidAgency } from '@/lib/a
 import { SERVICE_LABELS, toSearchRow, searchAgencies, compareForSearch } from '@/lib/agencySearch'
 import { outboundRel } from '@/lib/outboundRel'
 import { toolLabel } from '@/lib/agencyTools'
+import { AGENCY_REGIONS, inRegion, listedRegions } from '@/lib/agencyRegions'
+import type { LeadRegion } from '@/lib/agencyLeadForm'
 import { AGENCIES_PER_PAGE, AGENCY_SORTS, FOCUS_COLORS, compareNewest, pageCount, pageHref, pageNumbers, ratingValue, serviceFocus, type AgencySort } from '@/lib/agencyList'
 
 // The service labels, the search rule and the hub order live in lib/agencySearch.ts (2026-12-13),
@@ -43,10 +45,12 @@ export default function AgencyListClient({ agencies: rawAgencies, initialSearch 
     return Array.from(set).sort()
   }, [agencies])
 
+  // The five regions of the agency form (lib/agencyRegions.ts, 2026-12-13): a listing that names a
+  // country or province sits under its region, and one that names no regions sits where it is based.
   const allRegions = useMemo(() => {
     const set = new Set<string>()
-    for (const a of agencies) for (const r of a.regions_served) if (!/^global/i.test(r)) set.add(r)
-    return Array.from(set).sort()
+    for (const a of agencies) for (const r of listedRegions(a.regions_served, a.headquarters)) set.add(r)
+    return AGENCY_REGIONS.filter(r => set.has(r))
   }, [agencies])
 
   const filtered = useMemo(() => {
@@ -59,7 +63,7 @@ export default function AgencyListClient({ agencies: rawAgencies, initialSearch 
       list = list.filter(a => a.tool_specializations.includes(activeTool))
     }
     if (activeRegion) {
-      list = list.filter(a => a.regions_served.some(r => r === activeRegion || /^(global|remote)/i.test(r)))
+      list = list.filter(a => inRegion(a.regions_served, a.headquarters, activeRegion as LeadRegion))
     }
     // Ruled order - see compareAgencies; on a city search, agencies based there come first (2026-12-13).
     list.sort(compareForSearch(search))

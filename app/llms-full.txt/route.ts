@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase'
 import { resolveRating, parseSubScores } from '@/lib/rating'
 import { money, currencyPrefix, subscriptionUnit, isOneTime } from '@/lib/price'
 import { CATEGORY_NAMES } from '@/lib/categories'
-import { publicServices } from '@/lib/agencyTier'
+import { publicServices, isVerifiedListing } from '@/lib/agencyTier'
 import { agencyPageFeedLines } from '@/lib/agencyPages'
 import { isVendorSupplied, vendorFieldsText } from '@/lib/vendorSupplied'
 
@@ -100,7 +100,7 @@ export async function GET() {
     const clutch = a.clutch_rating ? ` | Clutch: ${a.clutch_rating}/5` : ''
 
     return `### ${a.name}
-- URL: https://theaiagentindex.com/agencies/${a.slug}
+- URL: https://theaiagentindex.com/agencies/${a.slug}${isVerifiedListing(a) ? '\n- Listing: Verified Agency (a paid listing whose details we have checked)' : ''}
 - Location: ${a.headquarters ?? 'Not specified'} | Team: ${a.team_size ?? 'Not specified'} | Type: ${a.company_type ?? 'agency'}
 - Services: ${services || 'Not specified'}
 - Industries: ${industries || 'Not specified'}

@@ -109,9 +109,20 @@ export default async function AgencyPage({ params }: Props) {
     }),
   }
 
+  const crumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://theaiagentindex.com' },
+      { '@type': 'ListItem', position: 2, name: 'AI Automation Agencies', item: 'https://theaiagentindex.com/ai-automation-agencies' },
+      { '@type': 'ListItem', position: 3, name: agency.name, item: 'https://theaiagentindex.com/agencies/' + agency.slug },
+    ],
+  }
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbLd) }} />
       <AgencyPageClient
         agency={toPublicAgency(agency as Agency)}
         reviews={(reviews ?? []) as AgencyReview[]}

@@ -66,6 +66,11 @@ type FeedRow = { listing_tier?: string | null; verified_until?: string | null; p
 function feedTier(a: FeedRow): TierFields {
   return { listing_tier: (a.listing_tier ?? 'basic') as Agency['listing_tier'], verified_until: a.verified_until ?? null }
 }
+// True while the paid Verified Agency listing is current. The one test every feed uses
+// (/api/agencies, MCP, llms.txt, llms-full.txt), so they agree with the page badge (2026-12-13).
+export function isVerifiedListing(a: FeedRow): boolean {
+  return isVerified(feedTier(a))
+}
 export function publicServices(a: FeedRow): string[] {
   const tags = a.service_tags ?? []
   if (!isThinListing(feedTier(a))) return tags

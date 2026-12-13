@@ -2,7 +2,7 @@ import { CATEGORY_SLUGS } from '@/lib/taxonomy'
 import { CATEGORIES as REGISTRY } from '@/lib/categories'
 import { createClient } from '@/lib/supabase'
 import { isOnOurRadar, displayRating } from '@/lib/rating'
-import { publicServices } from '@/lib/agencyTier'
+import { publicServices, isVerifiedListing } from '@/lib/agencyTier'
 import { agencyPageFeedLines } from '@/lib/agencyPages'
 
 export const dynamic = 'force-dynamic'
@@ -61,7 +61,7 @@ export async function GET() {
 
   const agencyLines = allAgencies.map(a => {
     const services = publicServices(a).join(', ')
-    return `- ${a.name} (${a.headquarters ?? 'Remote'}${a.team_size ? ', ' + a.team_size + ' people' : ''}) — ${services} — https://theaiagentindex.com/agencies/${a.slug}`
+    return `- ${a.name} (${a.headquarters ?? 'Remote'}${a.team_size ? ', ' + a.team_size + ' people' : ''}) — ${services}${isVerifiedListing(a) ? ' — Verified Agency' : ''} — https://theaiagentindex.com/agencies/${a.slug}`
   }).join('\n')
 
   // Service and country pages of the agency directory that list 10 or more agencies (2026-12-12).
@@ -149,7 +149,7 @@ ${topAgentLines}
 
 ## AI Automation Agencies
 
-The AI Agent Index also lists vetted AI automation agencies: services firms that design, build, and deploy AI agents and workflow automations for businesses. These are not software products but consulting and implementation partners.
+The AI Agent Index also lists AI automation agencies: services firms that design, build, and deploy AI agents and workflow automations for businesses. These are not software products but consulting and implementation partners.
 
 Agency directory: https://theaiagentindex.com/ai-automation-agencies
 Agency API: https://theaiagentindex.com/api/agencies
@@ -162,7 +162,7 @@ ${agencyPageLines}
 ` : ''}
 ### Get matched
 
-A buyer describes a project once at https://theaiagentindex.com/ai-automation-agencies/get-matched and the request is emailed to up to three agencies. An agency fits when it lists the service, names the buyer's region among the regions it serves, and takes projects of the buyer's budget. Verified agencies (a paid, checked listing) that fit come first, and the remaining places go to agencies with a free listing, closest fit first. Matching is not a rating or a recommendation, it is free for the buyer, and The AI Agent Index takes no fee from either side.
+A buyer describes a project once at https://theaiagentindex.com/ai-automation-agencies/get-matched and the request is emailed to up to three agencies. An agency fits when it lists the service, names the buyer's region among the regions it serves (an agency that named no regions is matched to buyers in its own country), and takes projects of the buyer's budget. Verified agencies (a paid, checked listing) that fit come first, and the remaining places go to agencies with a free listing, closest fit first. Matching is not a rating or a recommendation, it is free for the buyer, and The AI Agent Index takes no fee from either side.
 
 ### All agencies
 
@@ -186,7 +186,7 @@ Score = (AutCap x 0.35) + (IntDepth x 0.25) + (PriceTrans x 0.05) + (IndEvid x 0
 
 Agents with little or no independent evidence (an Independent Evidence sub-score of 2 or below) display "On Our Radar" instead of a numeric rating. This is not a penalty, it reflects thin third-party signal rather than a judgment on quality. A small number of audited listings also show "On Our Radar" while the rating is held as the product builds its review base, and their sub-scores stay public. No vendor pays for rating placement, and paid placements never affect scores, rankings, or verdicts. Full methodology: https://theaiagentindex.com/methodology
 
-Agency listings do not receive editorial ratings. They are listed based on submission and verification, with consumer reviews providing the trust signal.
+Agency listings do not receive editorial ratings. A free listing is published after a check that the firm builds AI agents or automation for clients, and shows the details the agency submitted. A line marked "Verified Agency" is a paid listing whose details we have checked. Consumer reviews provide the trust signal.
 
 ## Data structure
 
