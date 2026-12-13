@@ -7,6 +7,7 @@ import FeaturedListingBanner from '@/components/FeaturedListingBanner'
 import AgencyQuoteForm from '@/components/AgencyQuoteForm'
 import DemoVideo from '@/components/DemoVideo'
 import type { Agency, AgencyReview } from '@/types/agency'
+import { serviceFocus, FOCUS_COLORS } from '@/lib/agencyList'
 import { hasAgencyBadge, badgeName, hasReviewedLink, paidAgencyLogo, reviewedLabel, isThinListing, primaryService, showsSimilarAgencies, isPaidAgency, type SimilarAgency } from '@/lib/agencyTier'
 import { outboundRel } from '@/lib/outboundRel'
 import type { LeadMatchCandidate } from '@/lib/agencyLeadForm'
@@ -94,6 +95,7 @@ export default function AgencyPageClient({
   agency,
   reviews,
   similar = [],
+  similarAreAlternatives = false,
   acceptsQuotes = false,
   quoteFreeFirst = false,
   quoteCandidates = [],
@@ -101,6 +103,8 @@ export default function AgencyPageClient({
   agency: AgencyWithSegments
   reviews: AgencyReview[]
   similar?: SimilarAgency[]
+  // True when a shown agency shares a service with this one (lib/agencyTier hasRealAlternatives).
+  similarAreAlternatives?: boolean
   // Quote requests (2026-12-11): every live agency except one that opted out of our emails.
   acceptsQuotes?: boolean
   // 2026-12-12: this free listing's next request is its free first one; and the
@@ -117,6 +121,8 @@ export default function AgencyPageClient({
   // A "Request a quote" button on a list card links here with #quote: open the form on arrival (2026-12-13).
   useEffect(() => { if (acceptsQuotes && window.location.hash === '#quote') openQuote() }, [])  // eslint-disable-line react-hooks/exhaustive-deps
   const clientSegments = a.client_segments ?? []
+  // Verified only, and only when the agency's split is complete (lib/agencyList.ts).
+  const focus = serviceFocus(a)
   // Basic (free) page, ruled 2026-12-09: main service only, no description.
   const thin = isThinListing(a)
   const shownServices = thin ? [primaryService(a)].filter((t): t is string => !!t) : a.service_tags
@@ -303,6 +309,21 @@ export default function AgencyPageClient({
 
           <div style={{ background: '#FAFAFA', border: '1px solid #F3F4F6', borderRadius: '0.75rem', padding: '1.25rem' }}>
             <p style={{ fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase' as const, letterSpacing: '0.08em', marginBottom: '0.75rem', color: '#9CA3AF' }}>Services</p>
+            {focus && (
+              <div style={{ marginBottom: '0.875rem' }}>
+                <p style={{ fontSize: '0.8125rem', color: '#4B5563', margin: '0 0 0.375rem' }}>Service focus, per the agency</p>
+                <div aria-hidden="true" style={{ display: 'flex', height: '8px', borderRadius: '999px', overflow: 'hidden', background: '#E5E7EB', marginBottom: '0.5rem' }}>
+                  {focus.map((f, i) => <span key={f.tag} style={{ width: f.pct + '%', background: FOCUS_COLORS[i] }} />)}
+                </div>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0, fontSize: '0.875rem', color: '#111827' }}>
+                  {focus.map((f, i) => (
+                    <li key={f.tag} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '1px 0' }}>
+                      <i style={{ width: '8px', height: '8px', borderRadius: '50%', background: FOCUS_COLORS[i], flex: 'none' }} />{f.pct}% {SERVICE_LABELS[f.tag] ?? f.tag}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {shownServices.length > 0 ? (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
                 {shownServices.map(tag => (
@@ -387,7 +408,7 @@ export default function AgencyPageClient({
         {/* Similar verified agencies, ruled 2026-12-09: paying agencies on every page that does not pay. */}
         {showsSimilarAgencies(a) && similar.length > 0 && (
           <div style={{ padding: '1.75rem 0', borderBottom: '1px solid #E5E7EB' }}>
-            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', margin: '0 0 0.25rem' }}>Similar verified agencies</h2>
+            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', margin: '0 0 0.25rem' }}>{similarAreAlternatives ? `Alternatives to ${a.name}: similar verified agencies` : 'Similar verified agencies'}</h2>
             <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0 0 1rem' }}>Verified agencies pay a yearly fee to be checked against their own website and shown here. It never changes ratings or reviews.</p>
             <div className="agency-similar">
               {similar.map(s => {

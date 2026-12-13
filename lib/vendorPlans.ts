@@ -698,6 +698,8 @@ export const AGENCY_COMPARE_ROWS: CompareRow[] = [
   { label: 'Services shown', free: 'Main service only', paid: 'Every service you offer' },
   { label: 'Your own description of your agency', free: false, paid: true },
   { label: 'Verified Agency badge with the date we checked', free: false, paid: true },
+  // Added 2026-12-13: app/agencies/[slug]/badge + app/api/agency-badge.
+  { label: 'A Verified Agency badge for your own website', free: false, paid: true },
   { label: 'Your own logo', free: false, paid: true },
   { label: 'Link to your site', free: 'Marked unreviewed', paid: 'Plain link' },
   { label: 'Placed above free listings', free: false, paid: true },

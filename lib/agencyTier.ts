@@ -124,6 +124,14 @@ export function pickSimilarAgencies(page: Pick<Agency, 'id' | 'service_tags'> & 
     .map(x => x.c)
 }
 
+// "{agency} alternatives" (plan doc 4b item c, built 2026-12-13): a page may call its Similar verified
+// agencies "alternatives" only when at least one of them offers a service this agency shows. Read by the
+// page title and the block heading, so the two can never disagree.
+export function hasRealAlternatives(page: FeedRow, shown: Pick<Agency, 'service_tags'>[]): boolean {
+  const mine = new Set(publicServices(page))
+  return shown.some(s => s.service_tags.some(t => mine.has(t)))
+}
+
 // Strip the private columns before a row reaches a client component. Found
 // 2026-09-21c: select('*') rows were serialised into the public HTML with the
 // vendor's contact email and our internal notes in them.
