@@ -49,6 +49,12 @@ export interface Agency {
     primary_service?: string | null
     // End of the paid Verified Agency year. Set by SQL with listing_tier 'verified'.
     verified_until?: string | null
+    // When the listing first went live (trigger agencies_went_live, 2026-12-11).
+    went_live_at?: string | null
+    // Opted out of our emails: no quote form on the page, no quote button on the card.
+    queue_emails_opt_out?: boolean | null
+    // Verified only: the agency's own split of its work, {service tag: percent}. See lib/agencyList.ts.
+    service_focus?: Record<string, number> | null
     created_at: string
     updated_at: string
     last_verified_at: string | null

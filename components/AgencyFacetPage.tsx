@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import type { Agency } from '@/types/agency'
 import AgencyListClient from '@/components/AgencyListClient'
+import MatchBox from '@/components/AgencyMatchBox'
 import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { MATCH_PATH } from '@/lib/agencyMatch'
 import { AGENCY_HUB_PATH, agencyPageH1, agencyPageLinks, agencyPagePath, onPage, type ServicePage, type CountryPage, type AgencyPageLink } from '@/lib/agencyPages'
@@ -22,7 +23,7 @@ function LinkGroup({ title, links }: { title: string; links: AgencyPageLink[] })
   )
 }
 
-export default function AgencyFacetPage({ all, service, country }: { all: Agency[]; service: ServicePage | null; country: CountryPage | null }) {
+export default function AgencyFacetPage({ all, service, country, initialPage = 1 }: { all: Agency[]; service: ServicePage | null; country: CountryPage | null; initialPage?: number }) {
   const agencies = all.filter(a => onPage(a, service, country))
   const h1 = agencyPageH1(service, country)
   const path = agencyPagePath(service, country)
@@ -79,24 +80,46 @@ export default function AgencyFacetPage({ all, service, country }: { all: Agency
               ? <span key={c.path} style={{ display: 'contents' }}><Link href={c.path}>{c.name}</Link><span aria-hidden="true">/</span></span>
               : <span key={c.path}>{c.name}</span>)}
           </nav>
-          <p className="ag-kicker">The companion directory to <Link href="/" className="ag-green">The AI Agent Index</Link></p>
-          <h1 className="cp-h1">{h1}</h1>
-          <p className="cp-intro">{intro}</p>
-          {country && <p className="ag-kicker" style={{ marginTop: '10px' }}>Agencies are placed by where their headquarters is. Many also work with clients in other countries.</p>}
-          <p className="ag-kicker" style={{ marginTop: '14px', marginBottom: 0 }}>Not sure which one to contact? <Link href={matchHref} prefetch={false} className="ag-green hp-strong">Get matched with up to three agencies closest to your project</Link></p>
+          <div className="ag-hero">
+            <div className="hp-min0">
+              <p className="ag-kicker">The companion directory to <Link href="/" className="ag-green">The AI Agent Index</Link></p>
+              <h1 className="cp-h1">{h1}</h1>
+              <p className="cp-intro">{intro}</p>
+              {country && <p className="ag-kicker" style={{ marginTop: '10px', marginBottom: 0 }}>Agencies are placed by where their headquarters is. Many also work with clients in other countries.</p>}
+            </div>
+            <div className="ag-hero-cta">
+              <Link href={matchHref} prefetch={false} className="ag-cta">Get matched</Link>
+              <p>One short brief, sent to up to three agencies closest to your project. Free.</p>
+            </div>
+          </div>
+          {(narrower.length > 0 || parents.length > 0) && (
+            <nav className="ag-browse" aria-label="Narrow or widen this list">
+              {narrower.length > 0 && (
+                <div className="ag-browse-row">
+                  <span className="ag-browse-label">{service ? 'By country' : 'By service'}</span>
+                  <div className="ag-browse-pills">{narrower.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}</div>
+                </div>
+              )}
+              {parents.length > 0 && (
+                <div className="ag-browse-row">
+                  <span className="ag-browse-label">See also</span>
+                  <div className="ag-browse-pills">{parents.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}</div>
+                </div>
+              )}
+            </nav>
+          )}
         </div>
       </section>
 
       <section className="cp-list">
         <div className="hp-wrap">
-          <AgencyListClient agencies={agencies} />
+          <AgencyListClient agencies={agencies} basePath={path} initialPage={initialPage} />
+          <MatchBox href={matchHref} />
         </div>
       </section>
 
       <section className="hp-section-64 hp-tint">
         <div className="hp-wrap">
-          <LinkGroup title={service ? `${service.label} by country` : `Agencies in ${country?.inName} by service`} links={narrower} />
-          <LinkGroup title="See also" links={parents} />
           <LinkGroup title="Other services" links={otherServices} />
           <LinkGroup title="Other countries" links={otherCountries} />
           <p><Link href={AGENCY_HUB_PATH} className="ag-green hp-strong">See all AI automation agencies</Link></p>

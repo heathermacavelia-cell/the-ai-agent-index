@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import AgentLogo from '@/components/AgentLogo'
 import AgencyReviewSection from '@/components/AgencyReviewSection'
@@ -114,6 +114,8 @@ export default function AgencyPageClient({
     setQuoteOpen(true)
     setTimeout(() => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   }
+  // A "Request a quote" button on a list card links here with #quote: open the form on arrival (2026-12-13).
+  useEffect(() => { if (acceptsQuotes && window.location.hash === '#quote') openQuote() }, [])  // eslint-disable-line react-hooks/exhaustive-deps
   const clientSegments = a.client_segments ?? []
   // Basic (free) page, ruled 2026-12-09: main service only, no description.
   const thin = isThinListing(a)

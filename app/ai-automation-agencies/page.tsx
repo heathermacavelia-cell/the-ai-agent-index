@@ -5,28 +5,45 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { Agency } from '@/types/agency'
 import AgencyListClient from '@/components/AgencyListClient'
+import MatchBox from '@/components/AgencyMatchBox'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { toPublicAgency } from '@/lib/agencyTier'
 import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { agencyPageLinks } from '@/lib/agencyPages'
 import { MATCH_PATH } from '@/lib/agencyMatch'
+import { pageParam, pageCount, pageHref } from '@/lib/agencyList'
 
 const META_TITLE = `Best AI Automation Agencies (${new Date().getFullYear()})`
 const META_DESC = 'Compare AI automation agencies: vetted firms that build AI agents, workflows, and chatbots for your business. Independent directory. Not affiliated.'
 const PAGE_URL = 'https://theaiagentindex.com/ai-automation-agencies'
 
-export const metadata: Metadata = {
-  title: { absolute: META_TITLE },
-  description: META_DESC,
-  openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],
-    title: META_TITLE,
+// Pages 2 and up of the list (?page=N) are their own addresses with their own canonical, so the agencies on
+// them are linked from an indexable page. A page number past the end is not indexed. (2026-12-13)
+type HubProps = { searchParams?: { q?: string | string[]; page?: string | string[] } }
+
+export async function generateMetadata({ searchParams }: HubProps): Promise<Metadata> {
+  const page = pageParam(searchParams?.page)
+  let pastEnd = false
+  if (page > 1) {
+    const { count } = await createClient().from('agencies').select('id', { count: 'exact', head: true }).eq('is_active', true)
+    pastEnd = page > pageCount(count ?? 0)
+  }
+  const title = page > 1 ? `${META_TITLE} - Page ${page}` : META_TITLE
+  const url = pageHref(PAGE_URL, page)
+  return {
+    title: { absolute: title },
     description: META_DESC,
-    url: PAGE_URL,
-    type: 'website',
-    siteName: 'The AI Agent Index',
-  },
-  twitter: { images: ['https://theaiagentindex.com/og-image-2026-11.png'],  card: 'summary', title: META_TITLE, description: META_DESC },
-  alternates: { canonical: PAGE_URL },
+    openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],
+      title,
+      description: META_DESC,
+      url,
+      type: 'website',
+      siteName: 'The AI Agent Index',
+    },
+    twitter: { images: ['https://theaiagentindex.com/og-image-2026-11.png'],  card: 'summary', title, description: META_DESC },
+    alternates: { canonical: url },
+    robots: pastEnd ? { index: false, follow: true } : undefined,
+  }
 }
 
 const FAQS = [
@@ -54,9 +71,10 @@ const FAQS = [
 
 // ?q= comes from the site search page's "See all N agencies" link (2026-12-13). The canonical stays the
 // plain hub address, so a filtered address is never indexed as its own page.
-export default async function AgencyCategoryPage({ searchParams }: { searchParams?: { q?: string | string[] } }) {
+export default async function AgencyCategoryPage({ searchParams }: HubProps) {
   const rawQ = searchParams?.q
   const initialSearch = (Array.isArray(rawQ) ? rawQ[0] : rawQ ?? '').slice(0, 200)
+  const initialPage = pageParam(searchParams?.page)
   const supabase = createClient()
   const { data: agencies } = await supabase
     .from('agencies')
@@ -113,41 +131,42 @@ export default async function AgencyCategoryPage({ searchParams }: { searchParam
             <span aria-hidden="true">/</span>
             <span>AI Automation Agencies</span>
           </nav>
-          <p className="ag-kicker">The companion directory to <Link href="/" className="ag-green">The AI Agent Index</Link></p>
-          <h1 className="cp-h1">AI Automation Agencies</h1>
-          <p className="cp-intro">Want an AI agent built for you instead of buying one off the shelf? Compare {agencyList.length} firms by what they build, the tools they use, where they work and the smallest project they take.</p>
-          <p className="ag-kicker" style={{ marginTop: '14px', marginBottom: 0 }}>Not sure which one to contact? <Link href={MATCH_PATH} prefetch={false} className="ag-green hp-strong">Get matched with up to three agencies closest to your project</Link></p>
+          <div className="ag-hero">
+            <div className="hp-min0">
+              <p className="ag-kicker">The companion directory to <Link href="/" className="ag-green">The AI Agent Index</Link></p>
+              <h1 className="cp-h1">AI Automation Agencies</h1>
+              <p className="cp-intro">Want an AI agent built for you instead of buying one off the shelf? Compare {agencyList.length} firms by what they build, the tools they use, where they work and the smallest project they take.</p>
+            </div>
+            <div className="ag-hero-cta">
+              <Link href={MATCH_PATH} prefetch={false} className="ag-cta">Get matched</Link>
+              <p>One short brief, sent to up to three agencies closest to your project. Free.</p>
+            </div>
+          </div>
+          {(serviceLinks.length > 0 || countryLinks.length > 0) && (
+            <nav className="ag-browse" aria-label="Browse agencies by service or country">
+              {serviceLinks.length > 0 && (
+                <div className="ag-browse-row">
+                  <span className="ag-browse-label">By service</span>
+                  <div className="ag-browse-pills">{serviceLinks.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}</div>
+                </div>
+              )}
+              {countryLinks.length > 0 && (
+                <div className="ag-browse-row">
+                  <span className="ag-browse-label">By country</span>
+                  <div className="ag-browse-pills">{countryLinks.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}</div>
+                </div>
+              )}
+            </nav>
+          )}
         </div>
       </section>
 
       <section className="cp-list" id="agencies">
         <div className="hp-wrap">
-          <AgencyListClient agencies={agencyList} initialSearch={initialSearch} />
+          <AgencyListClient agencies={agencyList} initialSearch={initialSearch} initialPage={initialPage} />
+          <MatchBox href={MATCH_PATH} />
         </div>
       </section>
-
-      {(serviceLinks.length > 0 || countryLinks.length > 0) && (
-        <section className="hp-section-64">
-          <div className="hp-wrap">
-            {serviceLinks.length > 0 && (
-              <div style={{ marginBottom: '24px' }}>
-                <h2 className="hp-h3-lg" style={{ marginBottom: '12px' }}>Browse agencies by service</h2>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {serviceLinks.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}
-                </div>
-              </div>
-            )}
-            {countryLinks.length > 0 && (
-              <div>
-                <h2 className="hp-h3-lg" style={{ marginBottom: '12px' }}>Browse agencies by country</h2>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {countryLinks.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
 
       <section className="hp-section-64 hp-tint">
         <div className="hp-wrap">

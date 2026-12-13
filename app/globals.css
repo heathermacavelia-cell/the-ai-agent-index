@@ -2118,6 +2118,66 @@ body {
   .ag-field-search { order: -1; }
   .ag-filter-btn { display: inline-flex; align-items: center; }
 }
+/* AGENCY HUB REDESIGN 2026-12-13 (after Clutch's directory page): hero with a Get matched button, browse
+   links at the top, card buttons, service-focus bar, sort menu, numbered pages, match box under the list. */
+.ag-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
+.ag-hero-cta { flex: 0 0 260px; text-align: right; padding-top: 28px; }
+.ag-hero-cta p { font-size: 13px; line-height: 1.45; color: #374151; margin-top: 8px !important; }
+.cp a.ag-cta { display: inline-block; padding: 12px 26px; border-radius: 6px; background: #047857; color: #FFFFFF; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.cp a.ag-cta:hover { text-decoration: none; background: #065F46; }
+.ag-browse { margin-top: 22px; padding-top: 18px; border-top: 1px solid #A7F3D0; display: flex; flex-direction: column; gap: 10px; }
+.ag-browse-row { display: flex; align-items: baseline; gap: 14px; }
+.ag-browse-label { flex: 0 0 86px; font-size: 14px; font-weight: 600; color: #111827; }
+.ag-browse-pills { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.cp .ag-browse .cp-ipill:hover { border-color: #6EE7B7; text-decoration: none; }
+.ag-sort { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #374151; }
+.ag-sort select { height: 36px; padding: 0 10px; border: 1px solid #9CA3AF; border-radius: 6px; background: #FFFFFF; color: #111827; font: inherit; font-size: 14px; }
+.ag-filter-btn { margin-left: 0; }
+/* Card buttons: View profile is the card itself; the other two are sibling links laid over its top right. */
+.ag-view { background: #FFFFFF; color: #047857; border: 1px solid #047857; padding: 8px 16px; }
+.ag-card-wrap .ag-card-top { align-items: flex-start; }
+.ag-has-quote .ag-view { margin-right: 164px; }
+.ag-has-visit .ag-view { margin-right: 144px; }
+.ag-has-quote.ag-has-visit .ag-view { margin-right: 308px; }
+.ag-actions { position: absolute; top: 21px; right: 25px; display: flex; gap: 10px; }
+.cp a.ag-act { box-sizing: border-box; text-align: center; padding: 8px 0; width: 134px; border-radius: 6px; border: 1px solid #047857; background: #FFFFFF; color: #047857; font-size: 14px; font-weight: 600; }
+.cp a.ag-act:hover { text-decoration: none; background: #ECFDF5; }
+.cp a.ag-act-quote { width: 154px; background: #047857; color: #FFFFFF; }
+.cp a.ag-act-quote:hover { background: #065F46; }
+.ag-focus-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; margin: 6px 0 8px; background: #E5E7EB; }
+.ag-focus-bar span { display: block; height: 100%; }
+.ag-focus li::before { display: none; }
+.ag-focus li i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.ag-pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 28px 0 8px; font-size: 15px; }
+.cp .ag-pages a, .ag-pages span { min-width: 40px; height: 40px; box-sizing: border-box; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }
+.cp .ag-pages a { border: 1px solid #D1D5DB; background: #FFFFFF; color: #111827; }
+.cp .ag-pages a:hover { text-decoration: none; border-color: #047857; color: #047857; }
+.ag-pages .ag-page-on { background: #047857; color: #FFFFFF; font-weight: 600; }
+.ag-matchbox { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 32px; padding: 24px 28px; border: 1px solid #A7F3D0; border-radius: 10px; background: #ECFDF5; }
+.ag-matchbox p { color: #374151; font-size: 15px; margin-top: 6px !important; max-width: 46em; }
+@media (max-width: 1100px) {
+  .ag-hero-cta { flex-basis: 220px; }
+}
+@media (max-width: 900px) {
+  /* Buttons no longer fit beside the name: they go under the card's facts, full width. */
+  .ag-has-quote .ag-view, .ag-has-visit .ag-view, .ag-has-quote.ag-has-visit .ag-view { margin-right: 0; }
+  .ag-actions { position: static; margin: -1px 0 0; padding: 0 24px 20px; background: #FFFFFF; border: 1px solid #E2E5EA; border-top: 0; border-radius: 0 0 10px 10px; }
+  .cp .ag-has-quote a.ag-card, .cp .ag-has-visit a.ag-card { border-bottom: 0; border-radius: 10px 10px 0 0; padding-bottom: 16px; }
+  .cp a.ag-act, .cp a.ag-act-quote { flex: 1 1 0; width: auto; padding: 11px 0; }
+}
+@media (max-width: 760px) {
+  .ag-hero { flex-direction: column; gap: 16px; }
+  .ag-hero-cta { flex: none; text-align: left; padding-top: 0; }
+  .ag-browse-row { flex-direction: column; gap: 6px; }
+  .ag-browse-label { flex: none; }
+  .ag-browse-pills { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; }
+  .ag-browse-pills::-webkit-scrollbar { display: none; }
+  .ag-sort { margin-left: 0; width: 100%; }
+  .ag-sort select { flex: 1 1 auto; height: 44px; font-size: 16px; }
+  .ag-filter-btn { margin-left: auto; }
+  .cp .ag-card-paid a.ag-card { padding-bottom: 16px; }
+  .ag-matchbox { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; }
+}
 .sp-page { background: #FFFFFF; }
 .sp-results-h { font-size: 20px; font-weight: 600; margin-bottom: 14px; }
 /* Search fix 2026-12-13: count buttons over the results + the agency badge on agency cards. */
