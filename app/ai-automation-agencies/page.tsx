@@ -9,7 +9,8 @@ import MatchBox from '@/components/AgencyMatchBox'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { toPublicAgency } from '@/lib/agencyTier'
 import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
-import { agencyPageLinks } from '@/lib/agencyPages'
+import { agencyPageLinks, browseRow } from '@/lib/agencyPages'
+import AgencyBrowseRow from '@/components/AgencyBrowseRow'
 import { MATCH_PATH } from '@/lib/agencyMatch'
 import { pageParam, pageCount, pageHref, AGENCIES_PER_PAGE } from '@/lib/agencyList'
 import { compareAgencies } from '@/lib/agencySearch'
@@ -86,10 +87,12 @@ export default async function AgencyCategoryPage({ searchParams }: HubProps) {
   // Private columns stripped before the rows reach the client (2026-09-21c).
   const agencyList = ((agencies ?? []) as Agency[]).map(toPublicAgency)
 
-  // Service and country pages with enough agencies to be indexed (lib/agencyPages.ts, 2026-12-12).
-  const pageLinks = agencyPageLinks(agencyList).filter(l => l.indexed)
-  const serviceLinks = pageLinks.filter(l => l.service && !l.country)
-  const countryLinks = pageLinks.filter(l => l.country && !l.service)
+  // Every service and country with an agency, the most populated first; one row shows and the
+  // rest opens with "Show all" (lib/agencyPages.ts browseRow, Heather 2026-12-13).
+  const pageLinks = agencyPageLinks(agencyList)
+  const pill = (l: (typeof pageLinks)[number]) => ({ path: l.path, label: l.label, count: l.count })
+  const serviceLinks = browseRow(pageLinks, 'service').map(pill)
+  const countryLinks = browseRow(pageLinks, 'country').map(pill)
 
   // The structured list names the agencies this page shows, in the order it shows them
   // (2026-12-13: it listed the ten newest submissions, whatever the page showed).
@@ -150,18 +153,8 @@ export default async function AgencyCategoryPage({ searchParams }: HubProps) {
           </div>
           {(serviceLinks.length > 0 || countryLinks.length > 0) && (
             <nav className="ag-browse" aria-label="Browse agencies by service or country">
-              {serviceLinks.length > 0 && (
-                <div className="ag-browse-row">
-                  <span className="ag-browse-label">By service</span>
-                  <div className="ag-browse-pills">{serviceLinks.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}</div>
-                </div>
-              )}
-              {countryLinks.length > 0 && (
-                <div className="ag-browse-row">
-                  <span className="ag-browse-label">By country</span>
-                  <div className="ag-browse-pills">{countryLinks.map(l => <Link key={l.path} href={l.path} prefetch={false} className="cp-ipill">{l.label} ({l.count})</Link>)}</div>
-                </div>
-              )}
+              {serviceLinks.length > 0 && <AgencyBrowseRow label="By service" what="services" links={serviceLinks} />}
+              {countryLinks.length > 0 && <AgencyBrowseRow label="By country" what="countries" links={countryLinks} />}
             </nav>
           )}
         </div>

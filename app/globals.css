@@ -2128,7 +2128,10 @@ body {
 .ag-browse { margin-top: 22px; padding-top: 18px; border-top: 1px solid #A7F3D0; display: flex; flex-direction: column; gap: 10px; }
 .ag-browse-row { display: flex; align-items: baseline; gap: 14px; }
 .ag-browse-label { flex: 0 0 86px; font-size: 14px; font-weight: 600; color: #111827; }
-.ag-browse-pills { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.ag-browse-pills { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.ag-browse-clip { max-height: 34px; overflow: hidden; }
+.ag-browse-more { flex: none; padding: 6px 2px; border: 0; background: none; color: #047857; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.ag-browse-more:hover { text-decoration: underline; }
 .cp .ag-browse .cp-ipill:hover { border-color: #6EE7B7; text-decoration: none; }
 .ag-sort { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #374151; }
 .ag-sort select { height: 36px; padding: 0 10px; border: 1px solid #9CA3AF; border-radius: 6px; background: #FFFFFF; color: #111827; font: inherit; font-size: 14px; }
@@ -2171,6 +2174,8 @@ body {
   .ag-browse-row { flex-direction: column; gap: 6px; }
   .ag-browse-label { flex: none; }
   .ag-browse-pills { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; }
+  .ag-browse-clip { max-height: none; overflow-y: visible; }
+  .ag-browse-more { display: none; }
   .ag-browse-pills::-webkit-scrollbar { display: none; }
   .ag-sort { margin-left: 0; width: 100%; }
   .ag-sort select { flex: 1 1 auto; height: 44px; font-size: 16px; }

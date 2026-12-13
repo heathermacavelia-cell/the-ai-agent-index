@@ -4,9 +4,13 @@
 // (/ai-automation-agencies/{service}/{country}).
 //
 // RULES (ruled 2026-12-12 on Claude's recommendation):
-//  - A page is indexed and linked only when it lists MIN_AGENCIES_PER_PAGE or more agencies.
-//    Below that it still renders (so a link Google already has keeps working) but carries
-//    noindex and is left out of the sitemap and the browse links. With no agency it is a 404.
+//  - A page is indexed only when it lists MIN_AGENCIES_PER_PAGE or more agencies. Below that
+//    it still renders but carries noindex and is left out of the sitemap, the llms feeds and
+//    the search suggestions. With no agency it is a 404.
+//  - (Heather 2026-12-13) The directory's front page links EVERY service and EVERY country
+//    that has at least one agency, the most populated first, one row showing and the rest
+//    behind "Show all" (components/AgencyBrowseRow.tsx). So every country has a page, not
+//    only the large ones; the small ones stay out of search under the rule above.
 //  - A service page counts the services a listing SHOWS: a basic listing shows its main
 //    service only (lib/agencyTier publicServices), so it appears on that one service page.
 //  - A country page goes by where the agency is based (its headquarters), not by the
@@ -14,6 +18,7 @@
 // Nothing here is written to the database: the pages follow the live rows.
 import type { Agency } from '@/types/agency'
 import { publicServices } from '@/lib/agencyTier'
+import { LEAD_COUNTRIES } from '@/lib/agencyLeadForm'
 
 export const MIN_AGENCIES_PER_PAGE = 10
 export const AGENCY_HUB_PATH = '/ai-automation-agencies'
@@ -57,28 +62,52 @@ export interface CountryPage {
   inName: string   // "in the USA"
 }
 
-export const COUNTRY_PAGES: CountryPage[] = [
+// The five countries that had a page first keep their short addresses and come first.
+const FIRST_COUNTRIES: CountryPage[] = [
   { code: 'US', slug: 'usa', label: 'United States', inName: 'the USA' },
   { code: 'GB', slug: 'uk', label: 'United Kingdom', inName: 'the UK' },
   { code: 'IN', slug: 'india', label: 'India', inName: 'India' },
   { code: 'AU', slug: 'australia', label: 'Australia', inName: 'Australia' },
   { code: 'CA', slug: 'canada', label: 'Canada', inName: 'Canada' },
 ]
+// Countries that read "in the ...".
+const THE_COUNTRIES = new Set('AE NL PH BS DO CF KM GM MV MH SB SC KY FK FO CK VG VI TC IM VA MP'.split(' '))
+const plain = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const countrySlug = (name: string) => plain(name).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+
+// Every country of the quote form's list (lib/agencyLeadForm) has a page address; a page
+// exists only while at least one agency is based there.
+export const COUNTRY_PAGES: CountryPage[] = [
+  ...FIRST_COUNTRIES,
+  ...LEAD_COUNTRIES
+    .filter(c => !FIRST_COUNTRIES.some(f => f.code === c.code))
+    .map(c => ({ code: c.code, slug: countrySlug(c.name), label: c.name, inName: (THE_COUNTRIES.has(c.code) ? 'the ' : '') + c.name })),
+]
 
 // --- Where an agency is based -------------------------------------------------
 // headquarters is free text from the form ("Austin, TX, USA", "Noida",
 // "Lahore, Pakistan (remote, worldwide)"). Read the LAST comma part of the first
-// location, without brackets or a postcode. Only the countries that have a page
-// need to be recognised; anything else returns null and simply lands on no page.
+// location, without brackets or a postcode. Anything not recognised returns null
+// and simply lands on no country page.
 const COUNTRY_NAMES: Record<string, string> = {
-  'usa': 'US', 'us': 'US', 'u.s.': 'US', 'u.s.a.': 'US', 'united states': 'US', 'united states of america': 'US',
-  'uk': 'GB', 'u.k.': 'GB', 'united kingdom': 'GB', 'england': 'GB', 'scotland': 'GB', 'wales': 'GB', 'northern ireland': 'GB', 'great britain': 'GB',
-  'india': 'IN', 'australia': 'AU', 'canada': 'CA',
+  // every country by the name the quote form uses, accents removed
+  ...Object.fromEntries(LEAD_COUNTRIES.map(c => [plain(c.name), c.code])),
+  // other ways agencies write them
+  'usa': 'US', 'us': 'US', 'u.s.': 'US', 'u.s.a.': 'US', 'united states of america': 'US',
+  'uk': 'GB', 'u.k.': 'GB', 'england': 'GB', 'scotland': 'GB', 'wales': 'GB', 'northern ireland': 'GB', 'great britain': 'GB',
+  'uae': 'AE', 'u.a.e.': 'AE', 'espana': 'ES', 'turkiye': 'TR', 'czech republic': 'CZ', 'the netherlands': 'NL', 'holland': 'NL',
+  'deutschland': 'DE', 'brasil': 'BR', 'korea': 'KR', 'republic of korea': 'KR', 'russian federation': 'RU', 'viet nam': 'VN',
+  'ivory coast': 'CI', 'macau': 'MO', 'slovak republic': 'SK',
 }
 // A location given only as a city.
-const CITY_ONLY: Record<string, string> = { 'noida': 'IN', 'london': 'GB' }
+const CITY_ONLY: Record<string, string> = { 'noida': 'IN', 'london': 'GB', 'dubai': 'AE' }
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC'.split(' '))
+// "Atlanta, Georgia" is the US state: a state written out after a city counts as the USA.
+const US_STATE_NAMES = new Set('alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming'.split('|'))
 const CA_PROVINCES = new Set('AB BC MB NB NL NS NT NU ON PE QC SK YT'.split(' '))
+const CA_PROVINCE_NAMES = new Set('alberta|british columbia|manitoba|new brunswick|newfoundland and labrador|nova scotia|ontario|prince edward island|quebec|saskatchewan'.split('|'))
+// The country Georgia, when the city says so.
+const GEORGIA_CITIES = /\b(tbilisi|batumi|kutaisi)\b/i
 
 export function hqCountry(headquarters: string | null | undefined): string | null {
   if (!headquarters) return null
@@ -86,11 +115,15 @@ export function hqCountry(headquarters: string | null | undefined): string | nul
   const parts = first.split(',').map(p => p.trim()).filter(Boolean)
   if (parts.length === 0) return null
   const last = parts[parts.length - 1].replace(/\s+\d[\d-]*$/, '').trim()
-  const named = COUNTRY_NAMES[last.toLowerCase()]
-  if (named) return named
+  const key = plain(last)
   if (parts.length > 1 && US_STATES.has(last)) return 'US'
   if (parts.length > 1 && CA_PROVINCES.has(last)) return 'CA'
-  if (parts.length === 1) return CITY_ONLY[last.toLowerCase()] ?? null
+  if (parts.length > 1 && CA_PROVINCE_NAMES.has(key)) return 'CA'
+  if (parts.length > 1 && key === 'georgia' && GEORGIA_CITIES.test(first)) return 'GE'
+  if (parts.length > 1 && US_STATE_NAMES.has(key)) return 'US'
+  const named = COUNTRY_NAMES[key]
+  if (named) return named
+  if (parts.length === 1) return CITY_ONLY[key] ?? null
   return null
 }
 
@@ -135,15 +168,38 @@ export interface AgencyPageLink {
 // agency, with its count. The hub, the pages' own browse links and the sitemap
 // all read this, so they can never disagree about which pages exist.
 export function agencyPageLinks(rows: PageRow[]): AgencyPageLink[] {
+  // One pass over the rows: each agency is counted under the services it shows, the country
+  // it is based in, and each of those services in that country (the same test as onPage).
+  const tally = new Map<string, number>()
+  const bump = (k: string) => tally.set(k, (tally.get(k) ?? 0) + 1)
+  for (const a of rows) {
+    const code = hqCountry(a.headquarters)
+    const services = publicServices(a)
+    if (code) bump('|' + code)
+    for (const key of services) {
+      bump(key + '|')
+      if (code) bump(key + '|' + code)
+    }
+  }
   const out: AgencyPageLink[] = []
   const add = (service: ServicePage | null, country: CountryPage | null, label: string) => {
-    const count = rows.filter(a => onPage(a, service, country)).length
+    const count = tally.get((service?.key ?? '') + '|' + (country?.code ?? '')) ?? 0
     if (count > 0) out.push({ path: agencyPagePath(service, country), label, service, country, count, indexed: count >= MIN_AGENCIES_PER_PAGE })
   }
   for (const s of SERVICE_PAGES) add(s, null, s.label)
   for (const c of COUNTRY_PAGES) add(null, c, c.label)
   for (const s of SERVICE_PAGES) for (const c of COUNTRY_PAGES) add(s, c, `${s.label} in ${c.inName}`)
   return out
+}
+
+// The directory's front-page rows: every service or country page with an agency on it,
+// the most populated first (equal counts keep their order above). Heather 2026-12-13.
+export function browseRow(links: AgencyPageLink[], kind: 'service' | 'country'): AgencyPageLink[] {
+  return links
+    .filter(l => (kind === 'service' ? l.service && !l.country : l.country && !l.service))
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => b.l.count - a.l.count || a.i - b.i)
+    .map(x => x.l)
 }
 
 // The lines llms.txt and llms-full.txt print for these pages: the indexed ones only,
