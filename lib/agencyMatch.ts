@@ -27,9 +27,9 @@
 // there (lib/agencyRegions servesBuyerCountry). An agency that named regions is unchanged.
 import type { Agency } from '@/types/agency'
 import { isPaidAgency, primaryService, publicServices } from '@/lib/agencyTier'
-import { SERVICE_PAGES, hqCountry } from '@/lib/agencyPages'
+import { SERVICE_PAGES } from '@/lib/agencyPages'
 import { budgetFits, cleanLead, validateLead, type LeadInput } from '@/lib/agencyLeadForm'
-import { servesBuyerCountry, worksAnywhere } from '@/lib/agencyRegions'
+import { hqCountryCode, servesBuyerCountry, worksAnywhere } from '@/lib/agencyRegions'
 export { worksAnywhere }
 
 export const MATCH_MAX = 3
@@ -91,7 +91,9 @@ export function fitScore(a: MatchAgency, b: MatchBrief): number {
   const level = !b.service ? 0 : publicServices(a).includes(b.service) ? (primaryService(a) === b.service ? 4 : 3) : (a.service_tags ?? []).includes(b.service) ? 2 : 0
   const region = servesBuyerCountry(a.regions_served, a.headquarters, b.country) ? 3 : worksAnywhere(a.regions_served) ? 2 : 0
   const budget = budgetFits(a.minimum_project_budget, b.budget === 'Not sure yet' ? '$10,000-$25,000' : b.budget) ? 1 : 0
-  const local = hqCountry(a.headquarters) === b.country ? 1 : 0
+  // hqCountryCode knows every country; hqCountry only the five with a directory page, so "based in
+  // the buyer's country" never counted outside them (found on the preview test 2026-12-13).
+  const local = hqCountryCode(a.headquarters) === b.country ? 1 : 0
   return (level > 0 ? 10000 : 0) + budget * 1000 + region * 100 + level * 10 + local
 }
 

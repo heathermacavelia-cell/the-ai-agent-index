@@ -580,10 +580,11 @@ export default async function ComparePage({ params }: Props) {
         {/* Agent cards */}
         <div style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1rem', marginBottom: '2.5rem' }}>
           {agents.map((agent, i) => (
-            <div key={agent.slug} style={{ backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem', minWidth: 0, overflowWrap: 'anywhere' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+            <div key={agent.slug} style={{ backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem', minWidth: 0, overflowWrap: 'break-word' }}>
+              {/* flexWrap: on a phone the name drops under the logo instead of being squeezed beside it (2026-12-13). */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
                 <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} size="md" />
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <h2 style={{ fontWeight: 700, fontSize: '1rem', color: '#111827', marginBottom: '0.125rem' }}>{agent.name}</h2>
                   <p style={{ fontSize: '0.75rem', color: '#6B7280' }}>{agent.developer ? 'by ' + agent.developer : null}</p>
                   {anyUnaudited && <p className="cmp-audit-state" style={{ fontSize: '0.6875rem', fontWeight: 600, color: agent.last_verified_at ? '#047857' : '#6B7280', margin: '0.125rem 0 0' }}>{auditStateLabel(agent)}</p>}
