@@ -41,9 +41,11 @@ export function ratingValue(a: Agency): number {
   if (a.clutch_rating && a.clutch_rating > 0) return a.clutch_rating
   return 0
 }
-export function listedAt(a: Agency): number {
-  const t = Date.parse(a.went_live_at ?? a.created_at)
-  return isNaN(t) ? 0 : t
+// Newest: by the DAY a listing went live, and inside a day by when it was submitted (141 listings were
+// approved together on 2026-12-11 and share one go-live time).
+export function compareNewest(a: Agency, b: Agency): number {
+  const day = (x: Agency) => (x.went_live_at ?? x.created_at ?? '').slice(0, 10)
+  return day(b).localeCompare(day(a)) || (b.created_at ?? '').localeCompare(a.created_at ?? '')
 }
 
 // SERVICE FOCUS (Verified only): how an agency says its work splits across up to four services,

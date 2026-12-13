@@ -7,7 +7,7 @@ import { hasAgencyBadge, badgeName, paidAgencyLogo, isPaidAgency } from '@/lib/a
 import { SERVICE_LABELS, toSearchRow, searchAgencies, compareForSearch } from '@/lib/agencySearch'
 import { outboundRel } from '@/lib/outboundRel'
 import { toolLabel } from '@/lib/agencyTools'
-import { AGENCIES_PER_PAGE, AGENCY_SORTS, FOCUS_COLORS, listedAt, pageCount, pageHref, pageNumbers, ratingValue, serviceFocus, type AgencySort } from '@/lib/agencyList'
+import { AGENCIES_PER_PAGE, AGENCY_SORTS, FOCUS_COLORS, compareNewest, pageCount, pageHref, pageNumbers, ratingValue, serviceFocus, type AgencySort } from '@/lib/agencyList'
 
 // The service labels, the search rule and the hub order live in lib/agencySearch.ts (2026-12-13),
 // shared with the site search page so both always agree.
@@ -65,7 +65,7 @@ export default function AgencyListClient({ agencies: rawAgencies, initialSearch 
     list.sort(compareForSearch(search))
     // The sort menu: a stable sort over the ruled order, so ties keep it.
     if (sort === 'rating') list.sort((a, b) => ratingValue(b) - ratingValue(a))
-    else if (sort === 'newest') list.sort((a, b) => listedAt(b) - listedAt(a))
+    else if (sort === 'newest') list.sort(compareNewest)
     return list
   }, [agencies, search, activeService, activeTool, activeRegion, sort])
 
@@ -76,6 +76,8 @@ export default function AgencyListClient({ agencies: rawAgencies, initialSearch 
   useEffect(() => {
     if (firstRun.current) { firstRun.current = false; return }
     setPage(1)
+    // Drop a ?page=N left in the address, which no longer matches what is shown.
+    if (typeof window !== 'undefined' && /[?&]page=/.test(window.location.search)) window.history.replaceState(null, '', basePath)
   }, [search, activeService, activeTool, activeRegion, sort])
   const shown = filtered.slice((current - 1) * AGENCIES_PER_PAGE, current * AGENCIES_PER_PAGE)
   const goToPage = (n: number) => {
