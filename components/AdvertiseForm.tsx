@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { PLACEMENTS, AGENT_TEST, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
+import { PLACEMENTS, AGENT_TEST, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD, AGENCY_SPOTLIGHT_EXCLUDED } from '@/lib/vendorPlans'
 import { CATEGORIES } from '@/lib/categories'
 
 const inputStyle: React.CSSProperties = {
@@ -102,7 +102,7 @@ export default function AdvertiseForm({ mode = 'agent' }: { mode?: 'agent' | 'ag
         <label style={labelStyle}>Most relevant category</label>
         <select name="category" value={form.category} onChange={handleChange} style={inputStyle}>
           <option value="">Select a category</option>
-          {CATEGORIES.map(c => <option key={c.slug} value={c.name}>{c.name}</option>)}
+          {CATEGORIES.filter(c => mode !== 'agency' || !AGENCY_SPOTLIGHT_EXCLUDED.includes(c.slug)).map(c => <option key={c.slug} value={c.name}>{c.name}</option>)}
         </select>
       </div>
       <div>

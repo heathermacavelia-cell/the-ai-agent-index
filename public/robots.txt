@@ -1,10 +1,13 @@
 # robots.txt — The AI Agent Index
-# We welcome AI crawlers. Content usage signals below are informational only;
-# "Content-Signal" is not a standard robots.txt directive, so it is kept as a
-# comment to avoid parser errors while preserving the stated intent:
-#   ai-train=yes, search=yes, ai-input=yes
+# We welcome AI crawlers. The Content-Signal line below states how this site's
+# content may be used, in the format published at contentsignals.org:
+#   search   = building a search index and showing results
+#   ai-input = using pages in live AI answers (retrieval, grounding)
+#   ai-train = training or fine-tuning AI models
+# All three are allowed. A parser that does not know the line ignores it.
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /mcp/
 

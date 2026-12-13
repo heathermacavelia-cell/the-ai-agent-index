@@ -208,6 +208,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/submit-agency`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/ai-automation-agencies/get-matched`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/search`, changeFrequency: "daily", priority: 0.5 },
+    // The two text feeds for AI systems (2026-12-13).
+    // Dated by the newest real change to any agent, never by "now".
+    { url: `${baseUrl}/llms.txt`, lastModified: newestOverall, changeFrequency: "daily", priority: 0.5 },
+    { url: `${baseUrl}/llms-full.txt`, lastModified: newestOverall, changeFrequency: "daily", priority: 0.4 },
     { url: `${baseUrl}/integrations`, lastModified: newestOf(integrationsRes.data, 'updated_at'), changeFrequency: "weekly", priority: 0.7 },
     { url: `${baseUrl}/resources`, lastModified: latest(newestGuide, newestCompare), changeFrequency: "weekly", priority: 0.5 },
     { url: `${baseUrl}/resources/comparisons`, lastModified: newestCompare, changeFrequency: "weekly", priority: 0.5 },

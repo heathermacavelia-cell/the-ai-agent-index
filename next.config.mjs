@@ -26,6 +26,13 @@ const nextConfig = {
         destination: '/find',
         permanent: true,
       },
+      // The old "implementation specialist" waitlist (2 sign-ups, last 2026-04). Get matched
+      // does that job now (Heather 2026-12-13). The page file stays; nothing links to it.
+      {
+        source: '/partner-waitlist',
+        destination: '/ai-automation-agencies/get-matched',
+        permanent: true,
+      },
       // Bare /agencies had no index page and drew human visits (12 in the 30 days
       // to 2026-12-09). Exact path only: /agencies/<slug> profiles are untouched.
       {

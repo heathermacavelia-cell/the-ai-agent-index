@@ -12,6 +12,7 @@ import ChunkLoadErrorHandler from '@/components/ChunkLoadErrorHandler'
 import OutboundClickTracker from '@/components/OutboundClickTracker'
 import PageViewTracker from '@/components/PageViewTracker'
 import { categoryCountWord } from '@/lib/siteStats'
+import { NOT_MIT_SENTENCE } from '@/lib/agentCount'
 
 // The site named DM Sans in its CSS but never loaded it, so every visitor saw their device default.
 const sans = Libre_Franklin({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-sans', display: 'swap' })
@@ -47,6 +48,8 @@ const organizationJsonLd = {
   '@id': 'https://theaiagentindex.com/#organization',
   name: 'The AI Agent Index',
   alternateName: ['AI Agent Index', 'theaiagentindex.com'],
+  // Tells this organisation apart from the research project of the same name (2026-12-13).
+  disambiguatingDescription: NOT_MIT_SENTENCE,
   url: 'https://theaiagentindex.com',
   logo: 'https://theaiagentindex.com/icon.png',
   description: `Independent research index of business AI agents across ${CATS} categories, with a companion directory of AI automation agencies. Every audited listing is checked against the vendor's own pricing, product, security and legal pages and shows the date it was last verified. Ratings cannot be bought, sponsored placements are labeled, and vendor changes are logged on a public changelog.`,

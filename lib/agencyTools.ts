@@ -60,6 +60,11 @@ export const TOOL_LABELS: Record<string, string> = {
 const TOOL_ALIASES: Record<string, string> = {
   'claude': 'anthropic',
   'anthropic-claude': 'anthropic',
+  // Four more spellings found on live rows 2026-12-13.
+  'anthropic-(claude)': 'anthropic',
+  'claude-(anthropic)': 'anthropic',
+  'open-ai': 'openai',
+  'huggingface': 'hugging-face',
 }
 
 export function normalizeTool(value: string): string {

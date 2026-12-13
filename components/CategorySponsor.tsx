@@ -176,6 +176,7 @@ export default async function CategorySponsor({ categorySlug }: { categorySlug: 
           .cs-body { padding: 1.25rem 1.25rem 1.375rem; }
           .cs-hook { font-size: 1.25rem; }
           .cs-foot { flex-direction: column; align-items: stretch; gap: 0.875rem; }
+          .cs-proofcol { flex: 0 0 auto; }
           .cs-action { margin-left: 0; justify-content: flex-start; gap: 0.75rem; }
           .cs-card .cs-cta { width: 100%; justify-content: center; }
         }

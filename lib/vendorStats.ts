@@ -323,7 +323,10 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
     if (seg[0] === 'agents') return 'All agents page'
     if (seg[0] === 'stacks') return 'Stacks'
     if (categoryNames.has(seg[0])) return 'Category page: ' + categoryNames.get(seg[0])
-    return path
+    // Our other pages, named in plain words so a vendor never reads a raw address (2026-12-13).
+    const plain: Record<string, string> = { reviews: 'Review confirmation page', search: 'Site search', 'mcp-servers': 'MCP servers page', integrations: 'Integrations pages', changelog: 'Changelog', badges: 'Badges page', definitions: 'Definitions', blog: 'Blog', advertise: 'Advertise page', submit: 'Submit page', about: 'About page', methodology: 'Methodology page', 'ai-automation-agencies': 'Agency directory', agencies: 'An agency profile', 'find-your-stack': 'Find your stack', resources: 'Resources' }
+    if (plain[seg[0]]) return plain[seg[0]]
+    return 'Another page on our site'
   }
 
   // Copilot citations are an extra: if they cannot be read, the rest of the

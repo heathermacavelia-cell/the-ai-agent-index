@@ -195,7 +195,7 @@ export default async function StackPage({ params }: { params: { slug: string } }
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
                 </a>}
                 {step.agent.is_affiliate && step.agent.affiliate_url && (
-                  <span style={{ fontSize: '0.625rem', color: '#9CA3AF', marginTop: '0.375rem', textAlign: 'right', maxWidth: '9rem' }}>
+                  <span className="stack-aff-note" style={{ fontSize: '0.625rem', color: '#9CA3AF', marginTop: '0.375rem', textAlign: 'right', maxWidth: '9rem' }}>
                     Affiliate link. We may earn a commission at no cost to you.
                   </span>
                 )}
@@ -225,10 +225,10 @@ export default async function StackPage({ params }: { params: { slug: string } }
           </div>
 
           <div style={{ backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem' }}>
-            <h3 style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.375rem', color: '#111827' }}>Need help implementing this?</h3>
-            <p style={{ color: '#6B7280', fontSize: '0.875rem', marginBottom: '1.25rem' }}>Connect with a vetted AI implementation specialist who can set up this stack for your business.</p>
-            <a href="/partner-waitlist" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', backgroundColor: '#2563EB', color: 'white', padding: '0.625rem 1.25rem', borderRadius: '0.5rem', fontWeight: 600, fontSize: '0.875rem', textDecoration: 'none' }}>
-              Find an implementation specialist →
+            <h3 style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.375rem', color: '#111827' }}>Want this stack set up for you?</h3>
+            <p style={{ color: '#6B7280', fontSize: '0.875rem', marginBottom: '1.25rem' }}>Describe the job once and we send it to up to three AI automation agencies on our list that fit. It is free for you.</p>
+            <a href="/ai-automation-agencies/get-matched" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', backgroundColor: '#2563EB', color: 'white', padding: '0.625rem 1.25rem', borderRadius: '0.5rem', fontWeight: 600, fontSize: '0.875rem', textDecoration: 'none' }}>
+              Get matched with an agency →
             </a>
           </div>
         </div>

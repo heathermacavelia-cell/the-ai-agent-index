@@ -5,6 +5,7 @@ import { CATEGORY_NAMES } from '@/lib/categories'
 import { publicServices, isVerifiedListing } from '@/lib/agencyTier'
 import { agencyPageFeedLines } from '@/lib/agencyPages'
 import { isVendorSupplied, vendorFieldsText } from '@/lib/vendorSupplied'
+import { NOT_MIT_SENTENCE } from '@/lib/agentCount'
 
 export const dynamic = 'force-dynamic'
 
@@ -122,6 +123,7 @@ export async function GET() {
 > Structured JSON API (agents): https://theaiagentindex.com/api/agents
 > Structured JSON API (agencies): https://theaiagentindex.com/api/agencies
 > Last generated: ${generated}
+> ${NOT_MIT_SENTENCE}
 
 ---
 
@@ -152,6 +154,7 @@ ${agencySection}
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, s-maxage=300, must-revalidate',
+      'Last-Modified': new Date(generated).toUTCString(),
     },
   })
 }

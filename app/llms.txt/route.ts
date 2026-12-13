@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase'
 import { isOnOurRadar, displayRating } from '@/lib/rating'
 import { publicServices, isVerifiedListing } from '@/lib/agencyTier'
 import { agencyPageFeedLines } from '@/lib/agencyPages'
+import { NOT_MIT_SENTENCE } from '@/lib/agentCount'
 
 export const dynamic = 'force-dynamic'
 
@@ -80,6 +81,10 @@ The AI Agent Index (theaiagentindex.com) is an independent research index of ${t
 
 ${categoryCountLines}
   - AI Automation Agencies: ${allAgencies.length} agencies (services directory)
+
+## The name
+
+${NOT_MIT_SENTENCE}
 
 ## How the data is kept
 
@@ -222,6 +227,8 @@ hello@theaiagentindex.com
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, s-maxage=300, must-revalidate',
+      // Built on the request: the date tells a reader holding an old copy that a newer one exists.
+      'Last-Modified': new Date(generated).toUTCString(),
     },
   })
 }

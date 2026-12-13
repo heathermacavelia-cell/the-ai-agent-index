@@ -76,6 +76,8 @@ export async function GET(req: Request) {
       // the homepage (Latest changes, Recently Verified) and /changelog.
       ...(agents.data ?? []).filter((r) => isCategorySlug(r.primary_category)).map((r) => `${SITE}/${r.primary_category}`),
       ...((agents.data ?? []).length > 0 ? [SITE + '/', `${SITE}/changelog`] : []),
+      // The text feeds print the counts and every listing, so any change to an agent or an agency changes them (2026-12-13).
+      ...((agents.data ?? []).length + (agencies.data ?? []).length > 0 ? [`${SITE}/llms.txt`, `${SITE}/llms-full.txt`] : []),
       ...(guides.data ?? []).map((r) => `${SITE}/resources/guides/${r.slug}`),
       ...(agencies.data ?? []).map((r) => `${SITE}/agencies/${r.slug}`),
     ])

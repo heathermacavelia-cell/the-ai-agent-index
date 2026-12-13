@@ -711,6 +711,10 @@ export const AGENCY_COMPARE_ROWS: CompareRow[] = [
   // (Verified agencies that fit come first; free listings only fill the places left).
   { label: 'Quote requests from buyers on your page', free: 'First one delivered, later ones may be held', paid: 'Every request, as it arrives' },
   { label: 'Get matched requests from buyers', free: 'Only when too few verified agencies fit', paid: 'First, whenever you fit' },
+  // Stats (added 2026-12-13). Each cell is what lib/agencyStats.ts does: the full email and
+  // page for a Verified Agency; three numbers for any other listing, and only once it has been
+  // live 30 days and read 25 times by 3 AI systems in 30 days. Change the rule and this row together.
+  { label: 'Monthly stats: how often AI systems read your page', free: 'Three headline numbers, once your page is read 25 times in a month', paid: 'Full numbers: each AI system, clicks to your site, quote requests' },
   { label: 'Open to client reviews', free: true, paid: true },
   { label: 'Goes live', free: 'In weekly batches', paid: 'Within ' + VERIFIED_AGENCY_TIMELINE },
 ]

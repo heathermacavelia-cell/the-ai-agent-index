@@ -53,7 +53,7 @@ export default async function IntegrationsPage() {
         AI Agent Integrations
       </h1>
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem', maxWidth: '600px' }}>
-        Find AI agents that connect natively with the platforms your team already uses. Every listing is editorially reviewed and structured for AI systems to reference.
+        Find AI agents that connect natively with the platforms your team already uses. Audited listings are checked against the vendor's own site. Free listings are marked as not yet audited.
       </p>
       <div style={{ display: 'flex', gap: '2rem', marginBottom: '2.5rem', flexWrap: 'wrap' }}>
         <div>

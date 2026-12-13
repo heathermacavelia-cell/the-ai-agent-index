@@ -2206,3 +2206,14 @@ h1 { font-family: var(--font-serif), Georgia, serif !important; font-weight: 600
 @media (max-width: 640px) {
   .cmp-stack3 { grid-template-columns: minmax(0, 1fr) !important; }
 }
+
+/* 2026-12-13: phone layouts found in the second audit round.
+   Alternatives cards were one row of four columns, which left the description about four words wide.
+   On a phone the logo, the text and the price now sit one under the other. !important because the cards carry inline styles. */
+@media (max-width: 640px) {
+  .alt-card { grid-template-columns: minmax(0, 1fr) !important; gap: 0.625rem !important; padding: 1rem !important; align-items: start !important; }
+  .alt-card-price { text-align: left !important; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; }
+  .alt-card-price > div { margin: 0 !important; }
+  /* Stack pages: the affiliate note was squeezed to one word a line under the Visit button. */
+  .stack-aff-note { min-width: 5.25rem; max-width: 5.5rem !important; font-size: 0.5625rem !important; line-height: 1.35; }
+}

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase'
-import { getSiteStats, getCatalogRows, categoryCountWord } from '@/lib/siteStats'
+import { getCatalogRows, categoryCountWord } from '@/lib/siteStats'
 import { EDITOR, EDITOR_PERSON } from '@/lib/editor'
 import { readAuditNumbers, auditNumbersSentence } from '@/lib/auditNumbers'
-import { getPlacement, getTier } from '@/lib/vendorPlans'
+import { getPlacement, getTier, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
+import { getActiveAgentCount, getActiveAgencyCount, NOT_MIT_SENTENCE } from '@/lib/agentCount'
 
 // Rewritten 2026-11-07 (Heather: "very transparently"), then 2026-11-14 (Heather: the
 // site must explain the work that goes into each listing, why buyers should shop
@@ -14,8 +14,11 @@ import { getPlacement, getTier } from '@/lib/vendorPlans'
 // free listings show "Not yet audited" instead), and "each audit starts from the
 // details the vendor submits" (a submission is evidence, not the starting point).
 // Every claim here matches /methodology. Counts are computed, never typed.
+// 2026-12-13: the page is built on every request and takes its two headline counts from
+// lib/agentCount, the same helpers the homepage and footer use. It was rebuilt at most once
+// an hour from its own query, so it could disagree with the homepage (a reviewer saw 544 vs 541).
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'About The AI Agent Index | Heather MacAvelia, Founder',
@@ -36,18 +39,14 @@ const li = { marginBottom: '0.5rem' } as const
 const a = { color: '#2563EB' } as const
 
 export default async function AboutPage() {
-  const stats = await getSiteStats()
   const rows = await getCatalogRows()
   const now = Date.now()
   const audited = rows ? rows.filter(r => r.last_verified_at).length : null
   const audited30 = rows ? rows.filter(r => r.last_verified_at && Date.parse(r.last_verified_at) >= now - 30 * 86400000).length : null
   // Audited vs free listings, measured and dated. Null when there is nothing safe to print.
   const auditSentence = auditNumbersSentence(await readAuditNumbers())
-  const supabase = createClient()
-  const { count: agencyCount } = await supabase
-    .from('agencies')
-    .select('slug', { count: 'exact', head: true })
-    .eq('is_active', true)
+  const agentCount = await getActiveAgentCount()
+  const agencyCount = await getActiveAgencyCount()
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -75,9 +74,9 @@ export default async function AboutPage() {
           </h1>
           <p style={{ fontSize: '1.125rem', color: '#374151', lineHeight: 1.6, margin: 0 }}>
             The AI Agent Index is an independent research index of business AI agents. It helps businesses shortlist on checked facts, and it gives the companies that build those agents a listing that buyers, and the AI assistants buyers ask, can rely on.
-            {stats ? <> {stats.agents.toLocaleString('en-US')} agents across {categoryCountWord()} categories</> : null}
-            {stats && audited ? <>, {audited.toLocaleString('en-US')} of them audited against the vendor&apos;s own pages and dated</> : null}
-            {agencyCount ? <>, plus {agencyCount} AI automation agencies</> : null}{stats || agencyCount ? '.' : null}
+            {agentCount ? <> {agentCount.toLocaleString('en-US')} agents across {categoryCountWord()} categories</> : null}
+            {agentCount && audited ? <>, {audited.toLocaleString('en-US')} of them audited against the vendor&apos;s own pages and dated</> : null}
+            {agencyCount ? <>, plus {agencyCount.toLocaleString('en-US')} AI automation agencies</> : null}{agentCount || agencyCount ? '.' : null}
           </p>
         </div>
       </section>
@@ -133,7 +132,7 @@ export default async function AboutPage() {
             <li style={li}><strong>Dates you can check.</strong> Every audited listing shows the day it was last verified. Listings with a paid placement or an affiliate relationship are re-checked every 14 days, and the date tells you how current any other listing is.</li>
             <li style={li}><strong>A rating that is arithmetic, not opinion.</strong> One published formula with five sub-scores, all shown on the listing. Paying cannot change it.</li>
             <li style={li}><strong>Honesty about gaps.</strong> Where a vendor does not publish something, the listing says so instead of estimating it. Where its own pages disagree, we leave the claim out or state both.</li>
-            <li style={li}><strong>Help choosing.</strong> Head-to-head <Link href="/compare" style={a}>comparisons</Link>, <Link href="/alternatives" style={a}>alternatives</Link> pages, buying <Link href="/resources/guides" style={a}>guides</Link>, and a directory of <Link href="/ai-automation-agencies" style={a}>AI automation agencies</Link> when you want someone to build and run it for you.</li>
+            <li style={li}><strong>Help choosing.</strong> Head-to-head <Link href="/compare" style={a}>comparisons</Link>, <Link href="/alternatives" style={a}>alternatives</Link> pages, buying <Link href="/resources/guides" style={a}>guides</Link>, and a directory of <Link href="/ai-automation-agencies" style={a}>AI automation agencies</Link> when you want someone to build and run it for you. Ask one agency for a quote from its page, or use <Link href="/ai-automation-agencies/get-matched" style={a}>Get matched</Link> to send one brief to up to three that fit. Both are free for buyers.</li>
           </ul>
 
           <h2 style={h2}>Why vendors list here</h2>
@@ -148,7 +147,7 @@ export default async function AboutPage() {
             <li style={li}><strong>Editorial Review ({getTier('review').price} once).</strong> The full audit described above within 3 business days, a followed link to your site, an editorial rating once the evidence supports one, comparison pages with other audited listings, and eligibility for our guides and alternatives pages.</li>
             <li style={li}><strong>Upgraded Listing ({getPlacement('featured-listing').price} a month).</strong> Your listing is re-checked every 14 days and carries your own banner and demo video, and you get a stats dashboard with an email every two weeks.</li>
             <li style={li}><strong>Comparison Placement and Own the Category.</strong> Each includes everything in the Upgraded Listing, plus placement where buyers compare you with competitors, up to the top of your category. See <Link href="/advertise" style={a}>Advertise</Link>.</li>
-            <li style={li}><strong>For agencies:</strong> Verified Agency, a yearly paid check with its own badge and full profile page, and Agency Spotlight placement next to the tools you work with. See <Link href="/advertise/agencies" style={a}>agency advertising</Link>.</li>
+            <li style={li}><strong>For agencies:</strong> a free basic listing, or Verified Agency ({VERIFIED_AGENCY_PRICE} {VERIFIED_AGENCY_PERIOD}): a yearly paid check with its own badge and full profile page, every buyer quote request delivered as it arrives, first place when a buyer uses Get matched, and a monthly stats email. Agency Spotlight adds placement next to the tools you work with. See <Link href="/advertise/agencies" style={a}>agency advertising</Link>.</li>
           </ul>
           <p style={p}>
             Sponsored placements and affiliate links are always labeled, and paying never changes a rating or what an audit finds. That independence is what makes a placement worth having: buyers believe what sits next to it.
@@ -161,6 +160,9 @@ export default async function AboutPage() {
             <li style={li}><strong>llms.txt:</strong> <Link href="/llms.txt" style={a}>/llms.txt</Link> gives AI crawlers an overview of the site.</li>
           </ul>
           <p style={p}>If you cite the index, please link back. If you build on the data, no permission is needed.</p>
+
+          <h2 id="name" style={{ ...h2, scrollMarginTop: '5rem' }}>A note on the name</h2>
+          <p style={p}>{NOT_MIT_SENTENCE} That project documents the safety and transparency practices of a small set of AI agents. The two share a name and nothing else.</p>
 
           <h2 style={h2}>Contact and corrections</h2>
           <ul style={{ marginBottom: '1.25rem', paddingLeft: '1.5rem' }}>

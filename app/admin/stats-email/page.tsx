@@ -17,6 +17,9 @@ export default function AdminStatsEmailPage() {
   const [plan, setPlan] = useState<any>(null)
   const [planMsg, setPlanMsg] = useState('')
   const [placeMsg, setPlaceMsg] = useState('')
+  const [agencySlug, setAgencySlug] = useState('ez-ai')
+  const [agencyMsg, setAgencyMsg] = useState('')
+  const [agencyPlan, setAgencyPlan] = useState<any>(null)
 
   const call = async (payload: Record<string, unknown>) => {
     const res = await fetch('/api/admin/stats-email', {
@@ -35,6 +38,24 @@ export default function AdminStatsEmailPage() {
         ? 'Sent the ' + data.kind + ' email for ' + data.listing + ' to ' + data.sent_to + '. Numbers run to ' + data.through + '.' + (data.stale ? ' Note: last night\'s summary has not run, so these numbers are a day behind.' : '')
         : String(data.error))
     } catch { setTestMsg('That did not work. Try again.') }
+    setBusy(false)
+  }
+
+  // The monthly AGENCY stats email (2026-12-13). Same two buttons as above.
+  const sendAgencyTest = async () => {
+    setBusy(true); setAgencyMsg('')
+    try {
+      const { ok, data } = await call({ action: 'agency-test', slug: agencySlug })
+      setAgencyMsg(ok ? 'Sent the ' + (data.kind === 'full' ? 'full (Verified)' : 'teaser') + ' email for ' + data.agency + ' to ' + data.sent_to + ' (' + data.reads + ' AI reads).' : String(data.error))
+    } catch { setAgencyMsg('That did not work. Try again.') }
+    setBusy(false)
+  }
+  const showAgencyPlan = async () => {
+    setBusy(true); setAgencyMsg(''); setAgencyPlan(null)
+    try {
+      const { ok, data } = await call({ action: 'agency-plan' })
+      if (ok) setAgencyPlan(data); else setAgencyMsg(String(data.error))
+    } catch { setAgencyMsg('That did not work. Try again.') }
     setBusy(false)
   }
 
@@ -97,6 +118,27 @@ export default function AdminStatsEmailPage() {
             <div style={{ marginTop: '0.5rem', color: '#6B7280' }}>Left out today:</div>
             <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem', color: '#6B7280' }}>
               {Object.entries(plan.skipped as Record<string, number>).map(([why, n]) => <li key={why}>{why}: {n}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <div style={box}>
+        <h2 style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.375rem' }}>Agency stats email (monthly)</h2>
+        <p style={{ fontSize: '0.875rem', color: '#6B7280', marginBottom: '0.75rem' }}>Verified agencies get the full numbers. A free listing gets three numbers, and only when it has been live 30 days and read 25 times by 3 AI systems. The test goes to hello@theaiagentindex.com only.</p>
+        <label style={{ fontSize: '0.8125rem', fontWeight: 600, display: 'block', marginBottom: '0.375rem' }}>Agency slug</label>
+        <input value={agencySlug} onChange={(e) => setAgencySlug(e.target.value)} style={input} />
+        <button type="button" style={btn} disabled={busy || !pass} onClick={sendAgencyTest}>Send agency test email</button>{' '}
+        <button type="button" style={btn} disabled={busy || !pass} onClick={showAgencyPlan}>Show today&apos;s agency list</button>
+        {agencyMsg && <p style={{ fontSize: '0.875rem', marginTop: '0.75rem' }}>{agencyMsg}</p>}
+        {agencyPlan && (
+          <div style={{ fontSize: '0.875rem', marginTop: '0.75rem', lineHeight: 1.7 }}>
+            <div><strong>Sending is {agencyPlan.enabled ? 'ON' : 'OFF'}</strong> · today is {agencyPlan.weekday} (emails go Monday to Thursday)</div>
+            <div>Full, Verified: {agencyPlan.full.length}{agencyPlan.full.length ? ' (' + agencyPlan.full.join('; ') + ')' : ''}</div>
+            <div>Teasers: {agencyPlan.teaser.length}{agencyPlan.teaser.length ? ' (' + agencyPlan.teaser.join('; ') + ')' : ''}</div>
+            <div style={{ marginTop: '0.5rem', color: '#6B7280' }}>Left out today:</div>
+            <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem', color: '#6B7280' }}>
+              {Object.entries(agencyPlan.skipped as Record<string, number>).map(([why, n]) => <li key={why}>{why}: {n}</li>)}
             </ul>
           </div>
         )}

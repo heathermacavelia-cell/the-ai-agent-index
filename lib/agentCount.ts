@@ -18,3 +18,25 @@ export const getActiveAgentCount = cache(async (): Promise<number | null> => {
   if (error) return null
   return count ?? null
 })
+
+/**
+ * Live count of active agency listings. The same rule as above: one helper for
+ * every page that prints the figure, null on a failed read, never typed.
+ */
+export const getActiveAgencyCount = cache(async (): Promise<number | null> => {
+  const supabase = createClient()
+  const { count, error } = await supabase
+    .from('agencies')
+    .select('slug', { count: 'exact', head: true })
+    .eq('is_active', true)
+
+  if (error) return null
+  return count ?? null
+})
+
+// THE NAME. A research project hosted by MIT is also called "the AI Agent Index"
+// (aiagentindex.mit.edu). Heather 2026-12-09: say plainly that we are not
+// affiliated. One sentence, used by /about, llms.txt, llms-full.txt and the
+// Organization data, so the pages can never word it differently.
+export const NOT_MIT_SENTENCE = 'The AI Agent Index at theaiagentindex.com is an independent business directory. It is not affiliated with the AI Agent Index research project hosted by MIT at aiagentindex.mit.edu.'
+
