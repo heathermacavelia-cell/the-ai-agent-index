@@ -4,7 +4,7 @@ import type { Agency } from '@/types/agency'
 import AgentLogo from '@/components/AgentLogo'
 import Link from 'next/link'
 import { hasAgencyBadge, badgeName, paidAgencyLogo, isPaidAgency } from '@/lib/agencyTier'
-import { SERVICE_LABELS, toSearchRow, searchAgencies, compareAgencies } from '@/lib/agencySearch'
+import { SERVICE_LABELS, toSearchRow, searchAgencies, compareForSearch } from '@/lib/agencySearch'
 import { outboundRel } from '@/lib/outboundRel'
 import { toolLabel } from '@/lib/agencyTools'
 
@@ -55,8 +55,8 @@ export default function AgencyListClient({ agencies: rawAgencies, initialSearch 
     if (activeRegion) {
       list = list.filter(a => a.regions_served.some(r => r === activeRegion || /^(global|remote)/i.test(r)))
     }
-    // Ruled order - see compareAgencies
-    list.sort(compareAgencies)
+    // Ruled order - see compareAgencies; on a city search, agencies based there come first (2026-12-13).
+    list.sort(compareForSearch(search))
     return list
   }, [agencies, search, activeService, activeTool, activeRegion])
 

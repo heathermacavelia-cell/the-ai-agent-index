@@ -110,6 +110,37 @@ export function searchAgencies<T extends SearchableAgency>(list: T[], raw: strin
   return list.filter(a => words.every(w => matchesPhrase(a, w)))
 }
 
+// CITY SEARCHES: LOCAL AGENCIES FIRST (Heather 2026-12-13). A city search also finds agencies that work
+// globally, so without this a search for "london" opened with agencies based elsewhere.
+// 3 = based in that city; 2 = based in, or naming, its province / country; 1 = names its continent;
+// 0 = found only because it works globally. Inside each group the hub order below still applies
+// (paid first). A search with no city in it ranks every agency 0, so the order is the hub order.
+const BROAD_REGIONS = new Set(['north america', 'europe', 'asia pacific', 'middle east', 'global'])
+export function localRank(a: SearchableAgency, raw: string): number {
+  const q = raw.trim().toLowerCase()
+  if (!q) return 0
+  const hq = a.headquarters?.toLowerCase() ?? ''
+  const regions = a.regions_served.map(r => r.toLowerCase())
+  let best = 0
+  for (const place of Object.keys(LOCATION_EXPAND)) {
+    if (!new RegExp('(^|[^a-z])' + place + '($|[^a-z])').test(q)) continue
+    const near = LOCATION_EXPAND[place].filter(t => !BROAD_REGIONS.has(t))
+    // Headquarters are written "Miami, Florida, USA": count that as the United States.
+    if (near.includes('united states')) near.push('usa', 'us')
+    const far = LOCATION_EXPAND[place].filter(t => BROAD_REGIONS.has(t) && t !== 'global')
+    let rank = 0
+    if (hq.includes(place)) rank = 3
+    else if (regions.some(r => r.includes(place)) || near.some(t => new RegExp('(^|[^a-z])' + t + '($|[^a-z])').test(hq) || regions.some(r => r.includes(t)))) rank = 2
+    else if (far.some(t => hq.includes(t) || regions.some(r => r.includes(t)))) rank = 1
+    if (rank > best) best = rank
+  }
+  return best
+}
+// The order for a list filtered by a search: local first on a city search, then the hub order.
+export function compareForSearch(raw: string): (a: Agency, b: Agency) => number {
+  return (a, b) => localRank(b, raw) - localRank(a, raw) || compareAgencies(a, b)
+}
+
 // THE HUB ORDER, ruled 2026-09-21b, tiers split 2026-10-08, rebuilt 2026-12-09:
 // Featured > Verified Agency (paid) > grandfathered badge ('legacy') > grandfathered free > basic,
 // then inside each tier: site rating (then review count) > Clutch rating > Claimed > alphabetical.

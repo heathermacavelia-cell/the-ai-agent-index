@@ -14,7 +14,7 @@ import { checkedLabel } from '@/lib/checkedLabel'
 import { pageOpenGraph } from '@/lib/og'
 import type { Agency } from '@/types/agency'
 import { toPublicAgency, hasAgencyBadge, badgeName, paidAgencyLogo, primaryService } from '@/lib/agencyTier'
-import { SERVICE_LABELS, toSearchRow, searchAgencies, compareAgencies } from '@/lib/agencySearch'
+import { SERVICE_LABELS, toSearchRow, searchAgencies, compareForSearch } from '@/lib/agencySearch'
 import { closeNames } from '@/lib/didYouMean'
 import SearchSuggest from '@/components/SearchSuggest'
 import { MATCH_PATH } from '@/lib/agencyMatch'
@@ -162,7 +162,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
   // Private columns are stripped by toPublicAgency before anything is used.
   const agencyRows = ((agencyRes?.data ?? []) as Agency[]).map(toPublicAgency).map(toSearchRow)
   const totalAgencies = agencyRows.length
-  const agencyMatches = rawQuery ? searchAgencies(agencyRows, rawQuery).sort(compareAgencies) : []
+  const agencyMatches = rawQuery ? searchAgencies(agencyRows, rawQuery).sort(compareForSearch(rawQuery)) : []
   const agencyResults = agencyMatches.slice(0, AGENCY_PREVIEW)
   const agencyHubHref = '/ai-automation-agencies?q=' + encodeURIComponent(rawQuery) + '#agencies'
   const categoryRows = buildCategoryRows(catalog ?? [], stats?.perCategory, categorySponsors)
