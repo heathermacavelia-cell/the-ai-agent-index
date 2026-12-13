@@ -2120,6 +2120,13 @@ body {
 }
 .sp-page { background: #FFFFFF; }
 .sp-results-h { font-size: 20px; font-weight: 600; margin-bottom: 14px; }
+/* Search fix 2026-12-13: count buttons over the results + the agency badge on agency cards. */
+.sp-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+.sp-jump-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid #D1D5DB; border-radius: 999px; background: #FFFFFF; color: #111827; font-size: 14px; font-weight: 500; text-decoration: none; }
+.sp-jump-btn:hover { border-color: #1D4ED8; color: #1D4ED8; }
+.sp-jump-btn span { color: #4B5563; font-weight: 600; }
+.ag-count { flex-wrap: wrap; row-gap: 6px; }
+.sp-agency-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #ECFDF5; color: #047857; font-size: 12px; font-weight: 600; }
 
 /* Redesign round 8 */
 .ag-count { margin: 20px 0 16px !important; }

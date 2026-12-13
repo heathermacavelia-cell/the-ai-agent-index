@@ -52,7 +52,11 @@ const FAQS = [
   },
 ]
 
-export default async function AgencyCategoryPage() {
+// ?q= comes from the site search page's "See all N agencies" link (2026-12-13). The canonical stays the
+// plain hub address, so a filtered address is never indexed as its own page.
+export default async function AgencyCategoryPage({ searchParams }: { searchParams?: { q?: string | string[] } }) {
+  const rawQ = searchParams?.q
+  const initialSearch = (Array.isArray(rawQ) ? rawQ[0] : rawQ ?? '').slice(0, 200)
   const supabase = createClient()
   const { data: agencies } = await supabase
     .from('agencies')
@@ -116,9 +120,9 @@ export default async function AgencyCategoryPage() {
         </div>
       </section>
 
-      <section className="cp-list">
+      <section className="cp-list" id="agencies">
         <div className="hp-wrap">
-          <AgencyListClient agencies={agencyList} />
+          <AgencyListClient agencies={agencyList} initialSearch={initialSearch} />
         </div>
       </section>
 

@@ -12,6 +12,11 @@ import { BROAD_TAGS, SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { GUIDE_AGENTS } from '@/lib/guideAgents.generated'
 import { checkedLabel } from '@/lib/checkedLabel'
 import { pageOpenGraph } from '@/lib/og'
+import type { Agency } from '@/types/agency'
+import { toPublicAgency, hasAgencyBadge, badgeName, paidAgencyLogo, primaryService } from '@/lib/agencyTier'
+import { SERVICE_LABELS, toSearchRow, searchAgencies, compareAgencies } from '@/lib/agencySearch'
+import { closeNames } from '@/lib/didYouMean'
+import { MATCH_PATH } from '@/lib/agencyMatch'
 
 // One grey line under each card: the real date of our last check, or "Not yet verified".
 // No warning styling for old dates (Heather 2026-11-16). With no tags it takes the tags'
@@ -24,10 +29,13 @@ function CardChecked({ at, hasTags }: { at: string | null | undefined; hasTags: 
 
 export const dynamic = 'force-dynamic'
 
+// One search box for agents, agencies and guides (ruled 2026-12-11 14:24, built 2026-12-13).
+const SEARCH_TITLE = 'Search AI Agents, Agencies and Guides'
+const SEARCH_DESC = 'Search AI agents by capability, industry or integration, AI automation agencies by service, city or tool, and our guides, comparisons and alternatives pages.'
 export const metadata: Metadata = {
-  title: 'Search AI Agents',
-  description: 'Search and filter AI agents by capability, industry, or integration across sales, support, research, marketing, coding, HR, and workflow automation.',
-  openGraph: pageOpenGraph('Search AI Agents', 'Search and filter AI agents by capability, industry, or integration across sales, support, research, marketing, coding, HR, and workflow automation.', '/search'),
+  title: SEARCH_TITLE,
+  description: SEARCH_DESC,
+  openGraph: pageOpenGraph(SEARCH_TITLE, SEARCH_DESC, '/search'),
   alternates: {
     canonical: 'https://theaiagentindex.com/search',
   },
@@ -127,8 +135,14 @@ function scoreAgent(agent: any, tokens: string[]): number {
   return score
 }
 
-export default async function SearchPage({ searchParams }: { searchParams: { q?: string } }) {
+// How many agency cards the search page shows before "See all N agencies" (ruled 2026-12-11).
+const AGENCY_PREVIEW = 5
+
+export default async function SearchPage({ searchParams }: { searchParams: { q?: string; from?: string } }) {
   const rawQuery = (searchParams.q ?? '').slice(0, 200).trim()
+  // A search started on an agency page or the hub carries from=agencies (components/Header.tsx):
+  // the Agencies section then comes first (ruled 2026-12-11).
+  const agenciesFirst = searchParams.from === 'agencies'
   const tokens = tokenize(rawQuery)
   const supabase = createClient()
 
@@ -137,7 +151,19 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
     .select('*', { count: 'exact', head: true })
     .eq('is_active', true)
 
-  const [catalog, stats, categorySponsors] = await Promise.all([getCatalogRows(), getSiteStats(), getCategorySponsors()])
+  const [catalog, stats, categorySponsors, agencyRes] = await Promise.all([
+    getCatalogRows(),
+    getSiteStats(),
+    getCategorySponsors(),
+    supabase.from('agencies').select('*').eq('is_active', true),
+  ])
+  // Same rows, shape, rule and order as the hub (lib/agencySearch.ts), so "See all N" opens the hub at N.
+  // Private columns are stripped by toPublicAgency before anything is used.
+  const agencyRows = ((agencyRes?.data ?? []) as Agency[]).map(toPublicAgency).map(toSearchRow)
+  const totalAgencies = agencyRows.length
+  const agencyMatches = rawQuery ? searchAgencies(agencyRows, rawQuery).sort(compareAgencies) : []
+  const agencyResults = agencyMatches.slice(0, AGENCY_PREVIEW)
+  const agencyHubHref = '/ai-automation-agencies?q=' + encodeURIComponent(rawQuery) + '#agencies'
   const categoryRows = buildCategoryRows(catalog ?? [], stats?.perCategory, categorySponsors)
 
   const FETCH_LIMIT = tokens.length > 1 ? 50 : 100
@@ -368,13 +394,67 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
   const totalResults =
     coverCount +
     agentResults.length +
+    agencyMatches.length +
     guideResults.length +
     comparisonResults.length +
     definitionResults.length +
     integrationResults.length +
     alternativeResults.length
 
-  const queryHadOnlyStopWords = rawQuery.length > 0 && tokens.length === 0
+  // Shown only when nothing at all was found (an agency search such as "agency in london" has no agent words).
+  const queryHadOnlyStopWords = rawQuery.length > 0 && tokens.length === 0 && agencyMatches.length === 0
+
+  // Nothing found: offer names one or two letters away from what was typed (lib/didYouMean.ts).
+  const didYouMean = totalResults === 0 && rawQuery
+    ? closeNames(rawQuery, [
+        ...(catalog ?? []).map((a) => ({ name: a.name, href: '/agents/' + a.slug, kind: 'Agent' as const })),
+        ...agencyRows.map((a) => ({ name: a.name, href: '/agencies/' + a.slug, kind: 'Agency' as const })),
+      ])
+    : []
+
+  // Count buttons over the results, in the order the sections appear (ruled 2026-12-11).
+  const agencyButton = { id: 'sp-agencies', label: 'Agencies', count: agencyMatches.length }
+  const agentButton = { id: 'sp-agents', label: 'Agents', count: agentResults.length }
+  const sectionButtons = [
+    ...(agenciesFirst ? [agencyButton, agentButton] : [agentButton, agencyButton]),
+    { id: 'sp-integrations', label: 'Integrations', count: integrationResults.length },
+    { id: 'sp-guides', label: 'Guides', count: guideResults.length },
+    { id: 'sp-definitions', label: 'Definitions', count: definitionResults.length },
+    { id: 'sp-alternatives', label: 'Alternatives', count: alternativeResults.length },
+    { id: 'sp-comparisons', label: 'Comparisons', count: comparisonResults.length },
+  ].filter((b) => b.count > 0)
+
+  // Agencies: up to five in hub order, then "See all N" to the hub filtered by the same search.
+  const agencySection = agencyResults.length > 0 ? (
+    <div id="sp-agencies" style={{ marginBottom: '2.5rem', scrollMarginTop: '72px' }}>
+      <h2 className="sp-results-h">Agencies that build AI agents ({agencyMatches.length})</h2>
+      <div className="sp-cards">
+        {agencyResults.map((agency) => {
+          const main = primaryService(agency)
+          const facts = [main ? SERVICE_LABELS[main] ?? main : null, agency.headquarters].filter(Boolean).join(' · ')
+          return (
+            <Link key={agency.id} href={'/agencies/' + agency.slug} prefetch={false} className="sp-card">
+              <div className="sp-card-top">
+                <AgentLogo name={agency.name} websiteUrl={agency.website_url} faviconDomain={agency.favicon_domain} logoUrl={paidAgencyLogo(agency)} size="sm" />
+                <div style={{ minWidth: 0 }}>
+                  <h3 className="sp-card-name">{agency.name}</h3>
+                  {facts && <p className="sp-card-by">{facts}</p>}
+                </div>
+              </div>
+              {hasAgencyBadge(agency) && <p style={{ margin: 0 }}><span className="sp-agency-badge">{badgeName(agency)}</span></p>}
+              <p className="sp-card-desc">{agency.short_description}</p>
+              <p style={{ margin: 'auto 0 0', fontSize: '12px', color: '#6B7280' }}>Agency</p>
+            </Link>
+          )
+        })}
+      </div>
+      <p style={{ marginTop: '14px', fontSize: '15px' }}>
+        <Link href={agencyHubHref} prefetch={false} className="hp-link">
+          {agencyMatches.length > agencyResults.length ? `See all ${agencyMatches.length} agencies` : 'Open these in the agency directory'}
+        </Link>
+      </p>
+    </div>
+  ) : null
 
   return (
     <div className="sp-page">
@@ -383,10 +463,11 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
       <section className={'sp-band' + (rawQuery ? ' sp-band-q' : '')}>
         <div className="hp-wrap">
           {!rawQuery && <div className="hp-api-pill" style={{ marginBottom: '14px' }}><span />{totalAgents} agents indexed · public JSON API</div>}
-          <h1 className="cp-h1">Search {totalAgents} AI agents</h1>
-          {!rawQuery && <p className="sp-sub">Search by name, what it does, industry or use case.</p>}
+          <h1 className="cp-h1">Search {totalAgents} AI agents and {totalAgencies} agencies</h1>
+          {!rawQuery && <p className="sp-sub">Find an agent by name, what it does or industry, or an agency to build one by service, city or tool. Guides and comparisons are included.</p>}
           <form action="/search" method="GET" className="sp-form">
-            <input type="search" name="q" defaultValue={rawQuery} aria-label="Search AI agents" placeholder="Try: cold email, recruiting" maxLength={200} className="sp-input" />
+            {agenciesFirst && <input type="hidden" name="from" value="agencies" />}
+            <input type="search" name="q" defaultValue={rawQuery} aria-label="Search agents, agencies and guides" placeholder="Try: cold email, voice agents" maxLength={200} enterKeyHint="search" className="sp-input" />
             <button type="submit" className="sp-btn">Search</button>
           </form>
           {!rawQuery && <div className="sp-links">
@@ -422,6 +503,19 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
               <p style={{ fontSize: '1rem', color: '#111827', fontWeight: 600, marginBottom: '0.5rem' }}>
                 No matches for "{rawQuery}".
               </p>
+              {didYouMean.length > 0 && (
+                <p style={{ fontSize: '0.9375rem', color: '#111827', lineHeight: 1.6, marginBottom: '1rem' }}>
+                  Did you mean{' '}
+                  {didYouMean.map((d, i) => (
+                    <span key={d.href}>
+                      {i > 0 && (i === didYouMean.length - 1 ? ' or ' : ', ')}
+                      <Link href={d.href} prefetch={false} style={{ color: '#1D4ED8', fontWeight: 600 }}>{d.name}</Link>
+                      <span style={{ color: '#6B7280', fontSize: '0.8125rem' }}> ({d.kind.toLowerCase()})</span>
+                    </span>
+                  ))}
+                  ?
+                </p>
+              )}
               <p style={{ fontSize: '0.875rem', color: '#6B7280', lineHeight: 1.6, marginBottom: '1.25rem' }}>
                 Browse a category or try one of these popular searches:
               </p>
@@ -432,14 +526,28 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
                   </a>
                 ))}
               </div>
-              <Link href="/find" style={{ fontSize: '0.875rem', color: '#2563EB', fontWeight: 500 }}>
-                Or use AI Match to find an agent →
-              </Link>
+              <p style={{ fontSize: '0.875rem', lineHeight: 1.9, margin: 0 }}>
+                <Link href="/find" style={{ color: '#2563EB', fontWeight: 500 }}>Describe what you need and let AI Match find an agent</Link>
+                <br />
+                <Link href="/ai-automation-agencies" prefetch={false} style={{ color: '#047857', fontWeight: 500 }}>Browse all {totalAgencies} agencies that build AI agents</Link>
+                <span style={{ color: '#6B7280' }}> or </span>
+                <Link href={MATCH_PATH} prefetch={false} style={{ color: '#047857', fontWeight: 500 }}>get matched with up to three</Link>
+              </p>
             </div>
           )}
 
+          {sectionButtons.length > 1 && (
+            <nav className="sp-jump" aria-label="Jump to a section of the results">
+              {sectionButtons.map((b) => (
+                <a key={b.id} href={'#' + b.id} className="sp-jump-btn">{b.label} <span>{b.count}</span></a>
+              ))}
+            </nav>
+          )}
+
+          {agenciesFirst && agencySection}
+
           {agentResults.length > 0 && (
-            <div style={{ marginBottom: '2.5rem' }}>
+            <div id="sp-agents" style={{ marginBottom: '2.5rem', scrollMarginTop: '72px' }}>
               <h2 className="sp-results-h">Agents {agentResults.length === 20 ? '(top 20)' : `(${agentResults.length})`}</h2>
               <div className="sp-cards">
                 {agentResults.map((agent) => {
@@ -472,6 +580,8 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
             </div>
           )}
 
+          {!agenciesFirst && agencySection}
+
           {coverGroups.map((g) => (
             <div key={'cover-' + g.slug} style={{ marginBottom: '2rem' }}>
               <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>Pages that cover {g.name}</p>
@@ -487,7 +597,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
           ))}
 
           {integrationResults.length > 0 && (
-            <div style={{ marginBottom: '2rem' }}>
+            <div id="sp-integrations" style={{ marginBottom: '2rem', scrollMarginTop: '72px' }}>
               <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>Integrations</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.75rem' }}>
                 {integrationResults.map((integ) => (
@@ -502,7 +612,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
           )}
 
           {guideResults.length > 0 && (
-            <div style={{ marginBottom: '2rem' }}>
+            <div id="sp-guides" style={{ marginBottom: '2rem', scrollMarginTop: '72px' }}>
               <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>Guides</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.75rem' }}>
                 {guideResults.map((guide) => (
@@ -517,7 +627,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
           )}
 
           {definitionResults.length > 0 && (
-            <div style={{ marginBottom: '2rem' }}>
+            <div id="sp-definitions" style={{ marginBottom: '2rem', scrollMarginTop: '72px' }}>
               <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>Definitions</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.75rem' }}>
                 {definitionResults.map((def) => (
@@ -532,7 +642,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
           )}
 
           {alternativeResults.length > 0 && (
-            <div style={{ marginBottom: '2rem' }}>
+            <div id="sp-alternatives" style={{ marginBottom: '2rem', scrollMarginTop: '72px' }}>
               <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>Alternatives</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.75rem' }}>
                 {alternativeResults.map((alt: any) => (
@@ -547,7 +657,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
           )}
 
           {comparisonResults.length > 0 && (
-            <div style={{ marginBottom: '2rem' }}>
+            <div id="sp-comparisons" style={{ marginBottom: '2rem', scrollMarginTop: '72px' }}>
               <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>Comparisons</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.75rem' }}>
                 {comparisonResults.map((comp) => (

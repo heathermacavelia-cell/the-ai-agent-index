@@ -3,68 +3,24 @@ import { useState, useMemo } from 'react'
 import type { Agency } from '@/types/agency'
 import AgentLogo from '@/components/AgentLogo'
 import Link from 'next/link'
-import { hasAgencyBadge, badgeName, paidAgencyLogo, tierRank, isThinListing, primaryService, isPaidAgency } from '@/lib/agencyTier'
+import { hasAgencyBadge, badgeName, paidAgencyLogo, isPaidAgency } from '@/lib/agencyTier'
+import { SERVICE_LABELS, toSearchRow, searchAgencies, compareAgencies } from '@/lib/agencySearch'
 import { outboundRel } from '@/lib/outboundRel'
-import { normalizeTools, toolLabel } from '@/lib/agencyTools'
+import { toolLabel } from '@/lib/agencyTools'
 
-const SERVICE_LABELS: Record<string, string> = {
-  'ai-agent-building': 'AI Agent Building',
-  'workflow-automation': 'Workflow Automation',
-  'ai-strategy': 'AI Strategy',
-  'chatbot-development': 'Chatbot Development',
-  'data-pipeline': 'Data Pipeline',
-  'ai-training': 'AI Training',
-  'prompt-engineering': 'Prompt Engineering',
-  'custom-integrations': 'Custom Integrations',
-  'voice-agents': 'Voice Agents',
-  'voice-ai': 'Voice AI',
-  'rag-development': 'RAG Development',
-  'process-automation': 'Process Automation',
-  'data-analytics': 'Data Analytics',
-  'cloud-optimization': 'Cloud Optimization',
-  'rpa': 'RPA',
-}
-
-// THE HUB ORDER, ruled 2026-09-21b, tiers split 2026-10-08, rebuilt 2026-12-09:
-// Featured > Verified Agency (paid) > grandfathered badge ('legacy') > grandfathered free > basic,
-// then inside each tier: site rating (then review count) >
-// Clutch rating > Claimed > alphabetical.
-// A comparator rather than a weighted score, so no later bucket can ever
-// outweigh an earlier one.
-function hasSiteRating(a: Agency): boolean {
-  return a.rating_avg > 0 && a.rating_count > 0
-}
-
-// tierRank lives in lib/agencyTier (rebuilt 2026-12-09): paid > legacy > free > basic.
-
-function compareAgencies(a: Agency, b: Agency): number {
-  const featured = Number(!!b.is_featured) - Number(!!a.is_featured)
-  if (featured !== 0) return featured
-  const tier = tierRank(b) - tierRank(a)
-  if (tier !== 0) return tier
-  const siteA = hasSiteRating(a) ? a.rating_avg : 0
-  const siteB = hasSiteRating(b) ? b.rating_avg : 0
-  if (siteB !== siteA) return siteB - siteA
-  const countA = hasSiteRating(a) ? a.rating_count : 0
-  const countB = hasSiteRating(b) ? b.rating_count : 0
-  if (countB !== countA) return countB - countA
-  const clutchA = a.clutch_rating && a.clutch_rating > 0 ? a.clutch_rating : 0
-  const clutchB = b.clutch_rating && b.clutch_rating > 0 ? b.clutch_rating : 0
-  if (clutchB !== clutchA) return clutchB - clutchA
-  const claimed = Number(!!b.vendor_claimed) - Number(!!a.vendor_claimed)
-  if (claimed !== 0) return claimed
-  return a.name.localeCompare(b.name)
-}
+// The service labels, the search rule and the hub order live in lib/agencySearch.ts (2026-12-13),
+// shared with the site search page so both always agree.
 
 function Fact({ d }: { d: string }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 }
 
-export default function AgencyListClient({ agencies: rawAgencies }: { agencies: Agency[] }) {
+// initialSearch: the hub opened from /search's "See all N agencies" (?q=) starts filtered (2026-12-13).
+export default function AgencyListClient({ agencies: rawAgencies, initialSearch = '' }: { agencies: Agency[]; initialSearch?: string }) {
   // Tools normalised once, so the filter, the search and the cards all agree (2026-10-08).
   // A basic (free) listing shows, filters and searches on its main service only (ruled 2026-12-09).
-  const agencies = useMemo(() => rawAgencies.map(a => ({ ...a, tool_specializations: normalizeTools(a.tool_specializations), service_tags: isThinListing(a) ? [primaryService(a)].filter((t): t is string => !!t) : a.service_tags })), [rawAgencies])
-  const [search, setSearch] = useState('')
+  const agencies = useMemo(() => rawAgencies.map(toSearchRow), [rawAgencies])
+  const [search, setSearch] = useState(initialSearch.slice(0, 200))
   const [activeService, setActiveService] = useState<string | null>(null)
   const [activeTool, setActiveTool] = useState<string | null>(null)
   const [activeRegion, setActiveRegion] = useState<string | null>(null)
@@ -89,46 +45,7 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
 
   const filtered = useMemo(() => {
     let list = [...agencies]
-    if (search.trim()) {
-      const q = search.toLowerCase()
-      const LOCATION_EXPAND: Record<string, string[]> = {
-        'toronto': ['ontario', 'canada', 'north america', 'global'],
-        'vancouver': ['british columbia', 'bc', 'canada', 'north america', 'global'],
-        'montreal': ['quebec', 'canada', 'north america', 'global'],
-        'calgary': ['alberta', 'canada', 'north america', 'global'],
-        'ottawa': ['ontario', 'canada', 'north america', 'global'],
-        'kitchener': ['ontario', 'canada', 'north america', 'global'],
-        'waterloo': ['ontario', 'canada', 'north america', 'global'],
-        'new york': ['north america', 'united states', 'global'],
-        'los angeles': ['north america', 'united states', 'global'],
-        'chicago': ['north america', 'united states', 'global'],
-        'san francisco': ['north america', 'united states', 'global'],
-        'miami': ['north america', 'united states', 'global'],
-        'austin': ['north america', 'united states', 'global'],
-        'london': ['europe', 'uk', 'global'],
-        'dubai': ['middle east', 'global'],
-        'sydney': ['asia pacific', 'australia', 'global'],
-        'melbourne': ['asia pacific', 'australia', 'global'],
-      }
-      const globalTerms = ['global', 'global / remote', 'remote']
-      const expanded = LOCATION_EXPAND[q] ?? []
-      const isLocationQuery = expanded.length > 0
-      list = list.filter(a => {
-        const nameMatch = a.name.toLowerCase().includes(q)
-        const descMatch = a.short_description.toLowerCase().includes(q)
-        const hqMatch = a.headquarters?.toLowerCase().includes(q)
-        const toolMatch = a.tool_specializations.some(t => t.includes(q) || toolLabel(t).toLowerCase().includes(q))
-        const serviceMatch = a.service_tags.some(t => (SERVICE_LABELS[t] ?? t).toLowerCase().includes(q))
-        const regionMatch = a.regions_served.some(r => r.toLowerCase().includes(q))
-        const expandedMatch = expanded.some(term => a.regions_served.some(r => r.toLowerCase().includes(term)))
-        const expandedHqMatch = expanded.some(term => a.headquarters?.toLowerCase().includes(term))
-        const isGlobal = a.regions_served.some(r => globalTerms.includes(r.toLowerCase()))
-        if (isLocationQuery) {
-          return regionMatch || expandedMatch || expandedHqMatch || hqMatch || isGlobal
-        }
-        return nameMatch || descMatch || hqMatch || toolMatch || serviceMatch || regionMatch
-      })
-    }
+    list = searchAgencies(list, search)
     if (activeService) {
       list = list.filter(a => a.service_tags.includes(activeService))
     }
@@ -145,6 +62,7 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
 
   const [filtersOpen, setFiltersOpen] = useState(false)
   const filtering = !!(activeService || activeTool || activeRegion || search.trim())
+  const wholeSiteHref = '/search?q=' + encodeURIComponent(search.trim()) + '&from=agencies'
   const clearAll = () => { setSearch(''); setActiveService(null); setActiveTool(null); setActiveRegion(null) }
 
   return (
@@ -179,6 +97,8 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
       <p className="ag-count">
         <span>{filtered.length} {filtered.length === 1 ? 'agency' : 'agencies'}</span>
         {filtering && <button type="button" className="ag-clear" onClick={clearAll}>Clear filters</button>}
+        {/* This box searches agencies only: say so, with one click to the whole site (NN/g scoped search). */}
+        {search.trim() && <a className="ag-clear" href={wholeSiteHref}>Search agents and guides for &ldquo;{search.trim()}&rdquo;</a>}
         <button type="button" className="ag-filter-btn" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? 'Hide filters' : 'Filters'}</button>
       </p>
 
@@ -238,8 +158,10 @@ export default function AgencyListClient({ agencies: rawAgencies }: { agencies: 
 
       {filtered.length === 0 && (
         <div className="cp-empty">
-          <p>No agencies match these filters.</p>
+          <p>No agencies match {search.trim() ? <>&ldquo;{search.trim()}&rdquo;{(activeService || activeTool || activeRegion) ? ' with these filters' : ''}</> : 'these filters'}.</p>
           <button type="button" className="ag-clear" onClick={clearAll} style={{ marginTop: '8px' }}>Clear filters</button>
+          {search.trim() && <p style={{ marginTop: '8px' }}><a className="ag-clear" href={wholeSiteHref}>Search agents and guides for &ldquo;{search.trim()}&rdquo;</a></p>}
+          <p style={{ marginTop: '8px' }}><Link href="/ai-automation-agencies/get-matched" prefetch={false} className="ag-clear">Or tell us the project and get matched with up to three agencies</Link></p>
         </div>
       )}
     </div>
