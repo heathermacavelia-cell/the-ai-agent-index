@@ -703,6 +703,12 @@ export const AGENCY_COMPARE_ROWS: CompareRow[] = [
   { label: 'Placed above free listings', free: false, paid: true },
   { label: 'Shown on other agencies\' pages as a similar verified agency', free: false, paid: true },
   { label: 'Other agencies shown on your page', free: 'Yes', paid: 'No' },
+  // Leads (added 2026-12-13, Heather). Each cell says what the code does:
+  // app/api/agency-quote/route.ts (a free listing's first request is delivered, later
+  // ones are held while a Verified agency serves the buyer) and lib/agencyMatch.ts
+  // (Verified agencies that fit come first; free listings only fill the places left).
+  { label: 'Quote requests from buyers on your page', free: 'First one delivered, later ones may be held', paid: 'Every request, as it arrives' },
+  { label: 'Get matched requests from buyers', free: 'Only when too few verified agencies fit', paid: 'First, whenever you fit' },
   { label: 'Open to client reviews', free: true, paid: true },
   { label: 'Goes live', free: 'In weekly batches', paid: 'Within ' + VERIFIED_AGENCY_TIMELINE },
 ]
@@ -718,5 +724,6 @@ export const AGENCY_SUBMIT_FAQ: SubmitFaq[] = [
   { q: 'Can I start free and upgrade later?', a: 'Yes. A free listing can become a Verified Agency at any time.' },
   { q: 'How is Verified Agency billed?', a: VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ', paid up front. It renews each year and you can cancel any time before your renewal date.' },
   { q: 'What if my agency does not qualify?', a: 'The payment is refunded in full. Once your listing is live the payment for that year is final.' },
+  { q: 'Do verified agencies get leads?', a: 'Verified agencies come first for them. A quote request sent from your page reaches you as it arrives, and when a buyer uses Get matched we send the request to the verified agencies that fit before any free listing. A free listing receives its first quote request, and later ones may be held until it verifies. We do not promise a number of leads, and we take no fee or share of any work that comes from one.' },
   { q: 'Does paying buy reviews or a rating?', a: 'No. Verified agencies are placed above free listings, and that is said on the page. Client reviews and ratings are earned and never sold.' },
 ]
