@@ -460,6 +460,8 @@ export default async function ComparePage({ params }: Props) {
   }
 
   // minmax(0, 1fr): a column may not grow wider than its share because of one long word (2026-12-13).
+  // Three-way pages on a phone: the card grids stack one per row (.cmp-stack3 in globals.css); the table keeps three columns.
+  const stack3 = isThreeWay ? 'cmp-stack3' : undefined
   const gridCols = isThreeWay ? 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 1fr)'
 
   const FIELD_ROWS = [
@@ -578,7 +580,7 @@ export default async function ComparePage({ params }: Props) {
         )}
 
         {/* Agent cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1rem', marginBottom: '2.5rem' }}>
+        <div className={stack3} style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1rem', marginBottom: '2.5rem' }}>
           {agents.map((agent, i) => (
             <div key={agent.slug} style={{ backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem', minWidth: 0, overflowWrap: 'break-word' }}>
               {/* flexWrap: on a phone the name drops under the logo instead of being squeezed beside it (2026-12-13). */}
@@ -645,7 +647,7 @@ export default async function ComparePage({ params }: Props) {
         {/* Capabilities */}
         <div style={{ backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem', marginBottom: '2.5rem' }}>
           <h2 style={{ fontWeight: 700, fontSize: '1.125rem', color: '#111827', marginBottom: '1.25rem' }}>Capabilities</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1.5rem' }}>
+          <div className={stack3} style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1.5rem' }}>
             {agents.map(agent => (
               <div key={agent.slug}>
                 <h3 style={{ fontWeight: 600, fontSize: '0.875rem', color: '#374151', marginBottom: '0.75rem' }}>{agent.name}</h3>
@@ -665,7 +667,7 @@ export default async function ComparePage({ params }: Props) {
             <h2 style={{ fontWeight: 700, fontSize: '1.125rem', color: '#111827', margin: 0 }}>Pros &amp; Limitations</h2>
             <span style={{ fontSize: '0.6875rem', color: '#9CA3AF', backgroundColor: '#F3F4F6', padding: '0.2rem 0.5rem', borderRadius: '0.25rem' }}>Editorial assessment</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1.5rem' }}>
+          <div className={stack3} style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1.5rem' }}>
             {agents.map((agent, i) => (
               <div key={agent.slug}>
                 <h3 style={{ fontWeight: 600, fontSize: '0.9375rem', color: '#111827', marginBottom: '1rem' }}>{agent.name}</h3>
@@ -735,7 +737,7 @@ export default async function ComparePage({ params }: Props) {
         </div>
 
         {/* Full profile links */}
-        <div style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1rem', marginBottom: '2rem' }}>
+        <div className={stack3} style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1rem', marginBottom: '2rem' }}>
           {agents.map(agent => (
             <Link key={agent.slug} href={'/agents/' + agent.slug}
               style={{ display: 'block', backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.25rem', textDecoration: 'none', textAlign: 'center' }}>
@@ -747,7 +749,7 @@ export default async function ComparePage({ params }: Props) {
 
         {/* Alternatives links */}
         {(altSlugA || altSlugB || altSlugC) && (
-          <div style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1rem', marginBottom: '2rem' }}>
+          <div className={stack3} style={{ display: 'grid', gridTemplateColumns: gridCols, gap: '1rem', marginBottom: '2rem' }}>
             {[
               { slug: altSlugA, name: a.name },
               { slug: altSlugB, name: b.name },

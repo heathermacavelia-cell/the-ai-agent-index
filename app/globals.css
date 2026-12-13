@@ -2200,3 +2200,9 @@ body {
 
 /* Redesign round 9: one page-title style across every page */
 h1 { font-family: var(--font-serif), Georgia, serif !important; font-weight: 600 !important; letter-spacing: -0.01em !important; }
+
+/* Three-way comparison pages on a phone (2026-12-13): the agent cards, capabilities, pros and profile
+   links stack one per row instead of three squeezed columns. The comparison table keeps three columns. */
+@media (max-width: 640px) {
+  .cmp-stack3 { grid-template-columns: minmax(0, 1fr) !important; }
+}
