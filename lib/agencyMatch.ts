@@ -10,9 +10,9 @@
 //      region in "regions served" (lib/agencyLeadForm servesCountry) and takes the
 //      buyer's budget (budgetFits). These are the quote form's own rules.
 //   2. The places left are FILLED with free listings, closest fit first (fitScore):
-//      the service counts most (shown on the listing, or only named on its form), then
-//      the region (named, or "Global / Remote"), then the budget, then being based in
-//      the buyer's country. Equal fits go to the agency that has received the fewest
+//      doing the service at all counts most, then a budget that fits, then the region
+//      (named, or "Global / Remote"), then how central the service is to the agency,
+//      then being based in the buyer's country. Equal fits go to the agency that has received the fewest
 //      requests from us, then the longest-listed, so requests go round the list.
 //      A free listing must at least work in the buyer's part of the world (a named
 //      region or Global / Remote) to be sent anything.
@@ -74,16 +74,24 @@ export function worksAnywhere(regions: string[] | null | undefined): boolean {
   return (regions ?? []).some(r => /global|remote|worldwide/i.test(r))
 }
 
-/** How close a listing is to a brief: service, then region and budget, then the same country. */
+/**
+ * How close a listing is to a brief. In order of weight:
+ *   1. it does the service at all (shown on the listing, or only named on its form);
+ *   2. the buyer's budget reaches its minimum project size. A buyer who is "Not sure yet"
+ *      is taken to reach minimums under $25,000 only (preview test 12-12: a not-sure
+ *      buyer was sent to a $100,000-minimum agency);
+ *   3. where it works: the buyer's region named, then Global / Remote;
+ *   4. how central the service is: its main service, shown on the listing, form only;
+ *   5. it is based in the buyer's country.
+ * (Preview test 12-12: with the service level weighted above the budget, a $5,000-$10,000
+ * buyer went to a $25,000-minimum agency ahead of agencies whose budget fitted.)
+ */
 export function fitScore(a: MatchAgency, b: MatchBrief): number {
-  const service = !b.service ? 0 : publicServices(a).includes(b.service) ? (primaryService(a) === b.service ? 4 : 3) : (a.service_tags ?? []).includes(b.service) ? 2 : 0
+  const level = !b.service ? 0 : publicServices(a).includes(b.service) ? (primaryService(a) === b.service ? 4 : 3) : (a.service_tags ?? []).includes(b.service) ? 2 : 0
   const region = servesCountry(a.regions_served, b.country) ? 3 : worksAnywhere(a.regions_served) ? 2 : 0
-  const budget = budgetFits(a.minimum_project_budget, b.budget) ? 2 : 0
+  const budget = budgetFits(a.minimum_project_budget, b.budget === 'Not sure yet' ? '$10,000-$25,000' : b.budget) ? 1 : 0
   const local = hqCountry(a.headquarters) === b.country ? 1 : 0
-  // Weights: any step in service outranks everything else; a budget that fits outranks
-  // the step from "Global / Remote" to a named region (a buyer under an agency's minimum
-  // is a worse fit than an agency that works worldwide).
-  return service * 100 + region * 10 + budget * 8 + local
+  return (level > 0 ? 10000 : 0) + budget * 1000 + region * 100 + level * 10 + local
 }
 
 /**
