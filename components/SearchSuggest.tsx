@@ -133,7 +133,7 @@ export default function SearchSuggest({ variant, agenciesFirst = false, defaultV
                 <span style={{ flex: '1 1 auto', minWidth: 0, fontWeight: mid ? 600 : 400 }}>
                   {before}<span style={{ fontWeight: 400 }}>{mid}</span>{after}
                 </span>
-                <span style={{ flex: '0 0 auto', fontSize: '12px', fontStyle: 'italic', color: r.kind === 'Agency' ? '#047857' : '#4B5563' }}>{r.kind}</span>
+                <span style={{ flex: '0 0 auto', fontSize: '12px', fontStyle: 'italic', color: r.kind === 'Agency' || r.kind === 'Agency list' ? '#047857' : '#4B5563', whiteSpace: 'nowrap' }}>{r.kind}</span>
               </a>
             )
           })}

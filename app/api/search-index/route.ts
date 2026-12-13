@@ -4,6 +4,8 @@
 export const dynamic = 'force-dynamic'
 import { createClient } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
+import type { Agency } from '@/types/agency'
+import { agencyPageLinks, agencyPageH1 } from '@/lib/agencyPages'
 
 const PAGE = 1000
 
@@ -24,7 +26,7 @@ export async function GET() {
       if (data.length < PAGE) break
     }
     const [agencyRes, guideRes] = await Promise.all([
-      supabase.from('agencies').select('name, slug, headquarters').eq('is_active', true).order('slug').limit(PAGE),
+      supabase.from('agencies').select('name, slug, headquarters, service_tags, listing_tier, verified_until, primary_service').eq('is_active', true).order('slug').limit(PAGE),
       supabase.from('guides').select('title, slug').eq('is_active', true).order('slug').limit(PAGE),
     ])
     if (agencyRes.error || guideRes.error) throw new Error('lists')
@@ -33,11 +35,15 @@ export async function GET() {
         agents,
         agencies: (agencyRes.data ?? []).map((a) => [a.name, a.slug, a.headquarters ?? null]),
         guides: (guideRes.data ?? []).map((g) => [g.title, g.slug]),
+        // Agency list pages ("Voice Agent Agencies", "... in the USA"): the indexed ones only, same rule as the hub.
+        agencyPages: agencyPageLinks((agencyRes.data ?? []) as Pick<Agency, 'headquarters' | 'service_tags' | 'listing_tier'>[])
+          .filter((l) => l.indexed)
+          .map((l) => [agencyPageH1(l.service, l.country), l.path]),
       },
       { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' } },
     )
   } catch {
     // No list = no suggestions; the search box itself still works.
-    return NextResponse.json({ agents: [], agencies: [], guides: [] }, { status: 200, headers: { 'Cache-Control': 'no-store' } })
+    return NextResponse.json({ agents: [], agencies: [], guides: [], agencyPages: [] }, { status: 200, headers: { 'Cache-Control': 'no-store' } })
   }
 }

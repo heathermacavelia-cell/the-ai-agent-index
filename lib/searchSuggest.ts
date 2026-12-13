@@ -3,9 +3,10 @@
 // labelled with what it is, and the part the reader has NOT typed in bold.
 import { closeNames } from '@/lib/didYouMean'
 
-export type SuggestKind = 'Agent' | 'Agency' | 'Guide' | 'Category'
+// 'Agency list' = a page listing agencies by service or country (lib/agencyPages.ts).
+export type SuggestKind = 'Agent' | 'Agency' | 'Agency list' | 'Guide' | 'Category'
 export type SuggestEntry = { kind: SuggestKind; name: string; href: string; detail?: string | null }
-export type SuggestIndex = { agents: [string, string, string | null][]; agencies: [string, string, string | null][]; guides: [string, string][] }
+export type SuggestIndex = { agents: [string, string, string | null][]; agencies: [string, string, string | null][]; guides: [string, string][]; agencyPages?: [string, string][] }
 
 export function buildEntries(index: SuggestIndex, categories: { name: string; href: string }[]): SuggestEntry[] {
   return [
@@ -13,6 +14,7 @@ export function buildEntries(index: SuggestIndex, categories: { name: string; hr
     ...index.agencies.map(([name, slug, hq]) => ({ kind: 'Agency' as const, name, href: '/agencies/' + slug, detail: hq })),
     ...index.guides.map(([title, slug]) => ({ kind: 'Guide' as const, name: title, href: '/resources/guides/' + slug })),
     ...categories.map((c) => ({ kind: 'Category' as const, name: c.name, href: c.href })),
+    ...(index.agencyPages ?? []).map(([name, path]) => ({ kind: 'Agency list' as const, name, href: path })),
   ]
 }
 
@@ -44,10 +46,11 @@ export function suggest(entries: SuggestEntry[], raw: string, opts: SuggestOptio
   const total = opts.compact ? 6 : 8
   // The caps add up to the total; a place one kind does not need goes to the best of what is left.
   const caps: Record<SuggestKind, number> = opts.compact
-    ? { Agent: 3, Agency: 2, Guide: 1, Category: 0 }
-    : { Agent: 4, Agency: 2, Guide: 1, Category: 1 }
-  if (opts.agenciesFirst) { const a = caps.Agent; caps.Agent = caps.Agency; caps.Agency = a }
-  const order: SuggestKind[] = opts.agenciesFirst ? ['Agency', 'Agent', 'Category', 'Guide'] : ['Agent', 'Agency', 'Category', 'Guide']
+    ? { Agent: 2, Agency: 2, 'Agency list': 1, Guide: 1, Category: 0 }
+    : { Agent: 3, Agency: 2, 'Agency list': 1, Guide: 1, Category: 1 }
+  // From an agency page the agency side gets the larger share.
+  if (opts.agenciesFirst) { caps.Agency += 1; caps['Agency list'] += 1; caps.Agent -= 1; caps.Category = 0; if (opts.compact) caps.Guide = 0 }
+  const order: SuggestKind[] = opts.agenciesFirst ? ['Agency', 'Agency list', 'Agent', 'Category', 'Guide'] : ['Agent', 'Agency', 'Category', 'Agency list', 'Guide']
 
   const scored = entries
     .map((e) => ({ e, s: suggestScore(e, q) }))
@@ -63,7 +66,7 @@ export function suggest(entries: SuggestEntry[], raw: string, opts: SuggestOptio
 
   const picked: SuggestEntry[] = []
   const left: typeof scored = []
-  const used: Record<SuggestKind, number> = { Agent: 0, Agency: 0, Guide: 0, Category: 0 }
+  const used: Record<SuggestKind, number> = { Agent: 0, Agency: 0, 'Agency list': 0, Guide: 0, Category: 0 }
   for (const x of scored) {
     if (used[x.e.kind] < caps[x.e.kind]) { used[x.e.kind]++; picked.push(x.e) } else left.push(x)
   }
