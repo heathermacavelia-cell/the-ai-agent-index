@@ -16,6 +16,7 @@ import type { Agency } from '@/types/agency'
 import { toPublicAgency, hasAgencyBadge, badgeName, paidAgencyLogo, primaryService } from '@/lib/agencyTier'
 import { SERVICE_LABELS, toSearchRow, searchAgencies, compareAgencies } from '@/lib/agencySearch'
 import { closeNames } from '@/lib/didYouMean'
+import SearchSuggest from '@/components/SearchSuggest'
 import { MATCH_PATH } from '@/lib/agencyMatch'
 
 // One grey line under each card: the real date of our last check, or "Not yet verified".
@@ -467,7 +468,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
           {!rawQuery && <p className="sp-sub">Find an agent by name, what it does or industry, or an agency to build one by service, city or tool. Guides and comparisons are included.</p>}
           <form action="/search" method="GET" className="sp-form">
             {agenciesFirst && <input type="hidden" name="from" value="agencies" />}
-            <input type="search" name="q" defaultValue={rawQuery} aria-label="Search agents, agencies and guides" placeholder="Try: cold email, voice agents" maxLength={200} enterKeyHint="search" className="sp-input" />
+            <SearchSuggest variant="page" agenciesFirst={agenciesFirst} defaultValue={rawQuery} ariaLabel="Search agents, agencies and guides" placeholder="Try: cold email, voice agents" className="sp-input" style={{ width: '100%' }} wrapStyle={{ flex: '1 1 auto', minWidth: 0 }} />
             <button type="submit" className="sp-btn">Search</button>
           </form>
           {!rawQuery && <div className="sp-links">

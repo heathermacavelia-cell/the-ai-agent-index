@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import McpMark from '@/components/McpMark'
+import SearchSuggest from '@/components/SearchSuggest'
 import { getTier, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { CATEGORIES } from '@/lib/categories'
 
@@ -84,17 +85,17 @@ export default function Header() {
 
           <form action="/search" method="GET" style={{ flex: 1, minWidth: 0, maxWidth: '280px' }} className="desktop-search">
             {fromAgencies && <input type="hidden" name="from" value="agencies" />}
-            <div style={{ position: 'relative' }}>
-              {/* The magnifying glass is the submit button (a search box needs one - NN/g, Baymard). */}
-              <button type="submit" aria-label="Search" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 0, padding: 0, color: '#9CA3AF', cursor: 'pointer' }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-                </svg>
-              </button>
-              <input type="search" name="q" placeholder="Search agents, agencies and guides" aria-label="Search agents, agencies and guides" enterKeyHint="search" maxLength={200}
-                style={{ width: '100%', padding: '0.375rem 0.75rem 0.375rem 2rem', backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '0.5rem', fontSize: '0.8125rem', color: 'white', outline: 'none', boxSizing: 'border-box' }}
-              />
-            </div>
+            <SearchSuggest variant="header" agenciesFirst={fromAgencies} placeholder="Search agents, agencies and guides" ariaLabel="Search agents, agencies and guides"
+              style={{ width: '100%', padding: '0.375rem 0.75rem 0.375rem 2rem', backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '0.5rem', fontSize: '0.8125rem', color: 'white', outline: 'none', boxSizing: 'border-box' }}
+              adornments={
+                /* The magnifying glass is the submit button (a search box needs one - NN/g, Baymard). */
+                <button type="submit" aria-label="Search" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 0, padding: 0, color: '#9CA3AF', cursor: 'pointer' }}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                  </svg>
+                </button>
+              }
+            />
           </form>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0, marginLeft: 'auto' }} className="desktop-actions">
@@ -180,17 +181,17 @@ export default function Header() {
         <div style={{ backgroundColor: '#0F172A', borderTop: '1px solid #1F2937', padding: '1rem 1.5rem', maxHeight: 'calc(100dvh - 3.5rem)', overflowY: 'auto' }} className="mobile-menu">
           <form action="/search" method="GET" style={{ marginBottom: '1rem' }}>
             {fromAgencies && <input type="hidden" name="from" value="agencies" />}
-            <div style={{ position: 'relative' }}>
-              <svg style={{ position: 'absolute', left: '0.625rem', top: '50%', transform: 'translateY(-50%)', color: '#6B7280', pointerEvents: 'none' }}
-                width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-              </svg>
-              <input type="search" name="q" placeholder="Search agents, agencies and guides" aria-label="Search agents, agencies and guides" enterKeyHint="search" maxLength={200}
-                style={{ width: '100%', padding: '0.625rem 5.25rem 0.625rem 2rem', backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '0.5rem', fontSize: '1rem', color: 'white', outline: 'none', boxSizing: 'border-box' }}
-              />
-              {/* A visible button beside the field: phone users look for it before the keyboard key (Baymard). */}
-              <button type="submit" style={{ position: 'absolute', right: '4px', top: '4px', bottom: '4px', padding: '0 0.875rem', backgroundColor: '#1D4ED8', color: 'white', border: 0, borderRadius: '0.375rem', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer' }}>Search</button>
-            </div>
+            <SearchSuggest variant="menu" agenciesFirst={fromAgencies} placeholder="Search agents, agencies and guides" ariaLabel="Search agents, agencies and guides"
+              style={{ width: '100%', padding: '0.625rem 5.25rem 0.625rem 2rem', backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '0.5rem', fontSize: '1rem', color: 'white', outline: 'none', boxSizing: 'border-box' }}
+              adornments={<>
+                <svg style={{ position: 'absolute', left: '0.625rem', top: '50%', transform: 'translateY(-50%)', color: '#6B7280', pointerEvents: 'none' }}
+                  width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                {/* A visible button beside the field: phone users look for it before the keyboard key (Baymard). */}
+                <button type="submit" style={{ position: 'absolute', right: '4px', top: '4px', bottom: '4px', padding: '0 0.875rem', backgroundColor: '#1D4ED8', color: 'white', border: 0, borderRadius: '0.375rem', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer' }}>Search</button>
+              </>}
+            />
           </form>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
             {navLinks.map(([href, label]) => (
