@@ -145,3 +145,13 @@ export function agencyPageLinks(rows: PageRow[]): AgencyPageLink[] {
   for (const s of SERVICE_PAGES) for (const c of COUNTRY_PAGES) add(s, c, `${s.label} in ${c.inName}`)
   return out
 }
+
+// The lines llms.txt and llms-full.txt print for these pages: the indexed ones only,
+// with their live counts, so a machine reader is never sent to a page we keep out of
+// search. Empty string when no page is indexed.
+export function agencyPageFeedLines(rows: PageRow[], site = 'https://theaiagentindex.com'): string {
+  return agencyPageLinks(rows)
+    .filter(l => l.indexed)
+    .map(l => `- ${agencyPageH1(l.service, l.country)}: ${l.count} agencies — ${site}${l.path}`)
+    .join('\n')
+}

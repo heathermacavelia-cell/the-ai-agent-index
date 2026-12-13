@@ -7,6 +7,7 @@ import { Resend } from 'resend'
 import { VERIFIED_AGENCY_PAYMENT_LINK, VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { unsubscribeUrl, SITE_URL } from '@/lib/queueReminders'
 import { LEAD_HOLD_DAYS, countryByCode } from '@/lib/agencyLeadForm'
+import { MATCH_MAX, matchServiceLabel } from '@/lib/agencyMatch'
 
 export const LEAD_FROM = 'The AI Agent Index <hello@theaiagentindex.com>'
 
@@ -15,7 +16,10 @@ export interface LeadRow {
   id: string
   agency_id: string
   parent_id: string | null
-  source: 'direct' | 'shared'
+  // direct = sent from one agency's page; shared = a copy of a held direct request;
+  // matched = a Get matched brief (2026-12-12): the first agency's row has no parent_id,
+  // the other agencies' rows point at it.
+  source: 'direct' | 'shared' | 'matched'
   status: 'delivered' | 'held' | 'released' | 'expired' | 'flagged'
   buyer_name: string | null
   buyer_email: string | null
@@ -30,6 +34,7 @@ export interface LeadRow {
   delivery_reason: 'verified' | 'first_free' | 'no_match' | 'released' | null
   flag_reason: string | null // set when status = 'flagged'
   checkin_sent_at: string | null // the 3-day "did an agency reply?" email
+  service?: string | null // Get matched only: the service the buyer picked (a service_tags value), null = not sure
   share_ok: boolean
   from_path: string | null
   created_at: string
@@ -62,9 +67,10 @@ export function countryName(code: string | null | undefined): string | null {
   return code ? countryByCode(code)?.name ?? code : null
 }
 
-function requestTable(l: Pick<LeadRow, 'buyer_name' | 'buyer_email' | 'buyer_company' | 'budget' | 'timeline' | 'need'> & Partial<Pick<LeadRow, 'buyer_phone' | 'buyer_country'>>, withContact: boolean): string {
+function requestTable(l: Pick<LeadRow, 'buyer_name' | 'buyer_email' | 'buyer_company' | 'budget' | 'timeline' | 'need'> & Partial<Pick<LeadRow, 'buyer_phone' | 'buyer_country' | 'service'>>, withContact: boolean): string {
   const rows: [string, string | null][] = [
     ...(withContact ? [['Name', l.buyer_name], ['Email', l.buyer_email], ['Phone', l.buyer_phone ?? null], ['Company', l.buyer_company]] as [string, string | null][] : []),
+    ['Service', matchServiceLabel(l.service)],
     ['Country', countryName(l.buyer_country)],
     ['Budget', l.budget],
     ['Timeline', l.timeline],
@@ -76,7 +82,7 @@ function requestTable(l: Pick<LeadRow, 'buyer_name' | 'buyer_email' | 'buyer_com
 }
 
 type AgencyRef = { name: string; slug: string }
-type Buyer = Pick<LeadRow, 'buyer_name' | 'buyer_email' | 'buyer_company' | 'budget' | 'timeline' | 'need' | 'buyer_phone' | 'buyer_country'>
+type Buyer = Pick<LeadRow, 'buyer_name' | 'buyer_email' | 'buyer_company' | 'budget' | 'timeline' | 'need' | 'buyer_phone' | 'buyer_country'> & { service?: string | null }
 
 /**
  * The full request, with the buyer's contact details. kind:
@@ -85,17 +91,27 @@ type Buyer = Pick<LeadRow, 'buyer_name' | 'buyer_email' | 'buyer_company' | 'bud
  *   released   - held, then the agency verified
  *   first_free - a free listing's first request, on us (2026-12-12)
  *   no_match   - a free listing; no Verified agency serves this buyer (2026-12-12)
+ *   matched      - Get matched, to a Verified agency (2026-12-12)
+ *   matched_free - Get matched, to a free listing: its first request from us, which is its free one
+ *   matched_fill - Get matched, to a free listing that has had a request before (too few Verified agencies fit)
  */
-export type LeadKind = 'direct' | 'shared' | 'released' | 'first_free' | 'no_match'
+export type LeadKind = 'direct' | 'shared' | 'released' | 'first_free' | 'no_match' | 'matched' | 'matched_free' | 'matched_fill'
 export function leadToAgency(to: string, agency: AgencyRef, l: Buyer & { created_at: string }, kind: LeadKind, viewedName?: string): Mail {
   const who = esc(l.buyer_name)
   const lead =
     kind === 'direct' || kind === 'first_free' || kind === 'no_match' ? who + ' asked ' + esc(agency.name) + ' for a quote through your listing on The AI Agent Index.'
+    : kind === 'matched' || kind === 'matched_free' || kind === 'matched_fill' ? who + ' used Get matched on The AI Agent Index to find an agency' + (matchServiceLabel(l.service) ? ' for ' + esc(lowerFirst(matchServiceLabel(l.service)!)) : '') + '. ' + esc(agency.name) + ' is among the closest fits on our list for the service, the buyer\'s country and the budget. The request went to up to ' + MATCH_MAX + ' agencies.'
     : kind === 'shared' ? who + ' was looking at ' + esc(viewedName ?? 'another agency') + ' on The AI Agent Index and asked us to also send their request to Verified agencies that do this kind of work. ' + esc(agency.name) + ' is one of up to three agencies that received it.'
     : who + ' asked ' + esc(agency.name) + ' for a quote on ' + longDate(l.created_at) + ', before your listing was verified. We held it for you, and now that your listing is verified, here it is.'
   const verifyPitch =
     kind === 'first_free'
       ? para('This first request is on us. ' + esc(agency.name) + ' has a free listing, and from now on we hold quote requests to free listings until the agency verifies. Verified agencies receive every request as it arrives, for ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + '.') +
+        button(VERIFIED_AGENCY_PAYMENT_LINK, 'Verify for ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD)
+    : kind === 'matched_free'
+      ? para('This first request is on us. ' + esc(agency.name) + ' has a free listing, and a free listing\'s first request is free. Verified agencies that fit a request always receive it first, and a free listing is added only when too few of them fit. Verified Agency is ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + '.') +
+        button(VERIFIED_AGENCY_PAYMENT_LINK, 'Verify for ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD)
+    : kind === 'matched_fill'
+      ? para(esc(agency.name) + ' has a free listing. We passed this request on because too few Verified agencies fit it. Verified agencies that fit a request always receive it first, for ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + '.') +
         button(VERIFIED_AGENCY_PAYMENT_LINK, 'Verify for ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD)
     : kind === 'no_match'
       ? para(esc(agency.name) + ' has a free listing. We passed this request on because no Verified agency serves ' + esc(countryName(l.buyer_country) ?? 'this buyer') + '. Verified agencies receive every request as it arrives, for ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + '.') +
@@ -106,7 +122,7 @@ export function leadToAgency(to: string, agency: AgencyRef, l: Buyer & { created
     para('Reply to this email to answer ' + who + ' directly. We do not take a fee or a share of any work that comes from it.') +
     verifyPitch +
     para('<a href="' + SITE_URL + '/agencies/' + agency.slug + '" style="color:#047857">Your listing</a>'),
-    kind === 'first_free' || kind === 'no_match' ? unsubscribeUrl('agency', agency.slug) : undefined)
+    kind === 'first_free' || kind === 'no_match' || kind === 'matched_free' || kind === 'matched_fill' ? unsubscribeUrl('agency', agency.slug) : undefined)
   return { to, subject: 'Quote request from ' + (l.buyer_name ?? 'a buyer') + ' via The AI Agent Index', html, replyTo: l.buyer_email ?? undefined }
 }
 
@@ -143,6 +159,31 @@ export function buyerConfirmation(l: Buyer & { expires_at: string | null }, agen
   return { to: l.buyer_email ?? '', subject: 'Your quote request to ' + agency.name, html }
 }
 
+/** To the buyer of a Get matched brief, straight after sending (2026-12-12). */
+export function buyerMatched(l: Buyer, agencies: AgencyRef[]): Mail {
+  const list = agencies.map(a => '<li style="margin:0 0 6px;font-size:15px;line-height:1.6;color:#334155"><a href="' + SITE_URL + '/agencies/' + a.slug + '" style="color:#047857">' + esc(a.name) + '</a></li>').join('')
+  const html = shell(
+    para('Hi ' + esc(firstName(l.buyer_name)) + ',') +
+    para('We sent your request to ' + (agencies.length === 1 ? 'the agency' : 'the ' + agencies.length + ' agencies') + ' on our list that ' + (agencies.length === 1 ? 'comes' : 'come') + ' closest to the service, your country and your budget:') +
+    '<ul style="margin:0 0 14px;padding-left:20px">' + list + '</ul>' +
+    para((agencies.length === 1 ? 'The agency replies' : 'Each agency replies') + ' to you directly at ' + esc(l.buyer_email) + '. We sent your request to no other agency, and we take no fee from you or from the agency you choose.') +
+    para('Your request:') + requestTable(l, false) +
+    para('If something is wrong, reply to this email.'))
+  return { to: l.buyer_email ?? '', subject: 'Your request went to ' + (agencies.length === 1 ? agencies[0].name : agencies.length + ' agencies'), html }
+}
+
+/** To the buyer of a Get matched brief that fits no agency we can send it to, or that we check by hand first. */
+export function buyerNoMatch(l: Buyer, mode: 'none' | 'flagged'): Mail {
+  const html = shell(
+    para('Hi ' + esc(firstName(l.buyer_name)) + ',') +
+    (mode === 'flagged'
+      ? para('We have received your request. We check some requests by hand before passing them on, and we will email you within a business day.')
+      : para('We could not match your request to an agency automatically: no agency on our list that we can send it to works in your part of the world. We have not sent your request to any agency.') +
+        para('You can browse every agency and contact one yourself at <a href="' + SITE_URL + '/ai-automation-agencies" style="color:#047857">theaiagentindex.com/ai-automation-agencies</a>. If you would like us to look by hand, reply to this email and say so.')) +
+    para('Your request:') + requestTable(l, false))
+  return { to: l.buyer_email ?? '', subject: mode === 'flagged' ? 'We received your request' : 'We could not match your request automatically', html }
+}
+
 /** To the buyer three days after their request reached an agency (2026-12-12). Replies come to hello@. */
 export function buyerCheckin(l: Pick<LeadRow, 'buyer_name' | 'buyer_email' | 'created_at'>, agencyNames: string[]): Mail {
   const html = shell(
@@ -168,6 +209,11 @@ export function buyerExpired(l: Pick<LeadRow, 'buyer_name' | 'buyer_email'>, age
     para(esc(agency.name) + ' did not verify its listing within ' + LEAD_HOLD_DAYS + ' days, so we did not pass on your quote request, and we have deleted your details from it.') +
     para('You can find other agencies that build AI agents and automations at <a href="' + SITE_URL + '/ai-automation-agencies" style="color:#047857">theaiagentindex.com/ai-automation-agencies</a>.'))
   return { to: l.buyer_email ?? '', subject: 'Your quote request to ' + agency.name, html }
+}
+
+// "Workflow automation" -> "workflow automation"; "AI agent development" and "RAG development" keep their capitals.
+function lowerFirst(s: string): string {
+  return /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s
 }
 
 function firstName(name: string | null): string {

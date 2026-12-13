@@ -9,6 +9,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import { toPublicAgency } from '@/lib/agencyTier'
 import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
 import { agencyPageLinks } from '@/lib/agencyPages'
+import { MATCH_PATH } from '@/lib/agencyMatch'
 
 const META_TITLE = `Best AI Automation Agencies (${new Date().getFullYear()})`
 const META_DESC = 'Compare AI automation agencies: vetted firms that build AI agents, workflows, and chatbots for your business. Independent directory. Not affiliated.'
@@ -111,6 +112,7 @@ export default async function AgencyCategoryPage() {
           <p className="ag-kicker">The companion directory to <Link href="/" className="ag-green">The AI Agent Index</Link></p>
           <h1 className="cp-h1">AI Automation Agencies</h1>
           <p className="cp-intro">Want an AI agent built for you instead of buying one off the shelf? Compare {agencyList.length} firms by what they build, the tools they use, where they work and the smallest project they take.</p>
+          <p className="ag-kicker" style={{ marginTop: '14px', marginBottom: 0 }}>Not sure which one to contact? <Link href={MATCH_PATH} prefetch={false} className="ag-green hp-strong">Get matched with up to three agencies closest to your project</Link></p>
         </div>
       </section>
 

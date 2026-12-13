@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase'
 import AgentLogo from '@/components/AgentLogo'
 import { paidAgencyLogo } from '@/lib/agencyTier'
 import { AGENCY_SPOTLIGHT_SLOTS, isSpotlightCategory } from '@/lib/vendorPlans'
+import { houseLinkAllowed, houseLinkTargets, type SponsorRow, type UpgradeFields } from '@/lib/agencyHouseLink'
 
 // AGENCY SPOTLIGHT, ruled 2026-10-08 (Heather). A small Sponsored box of up to
 // three agencies on an agent category's listing, comparison, alternatives and
@@ -13,6 +14,11 @@ import { AGENCY_SPOTLIGHT_SLOTS, isSpotlightCategory } from '@/lib/vendorPlans'
 // end_date inclusive and drops off the next day on its own. First bought,
 // first shown, except that an agency listing the tool this page is about moves
 // to the front.
+//
+// THE HOUSE LINK (2026-12-12): where no agency holds the category, the same slot
+// shows our own unpaid box that sends the reader to the agency directory and to Get
+// matched - unless lib/agencyHouseLink.ts says the page must not carry it (an upgraded
+// or affiliate listing, a category with a paying sponsor). The rule lives in that file.
 
 // Tool slugs agencies use, mapped to the agent slugs they mean. A tool also
 // matches an agent whose slug equals it or starts with it ('hubspot' matches
@@ -54,6 +60,47 @@ interface Props {
   agentSlugs?: string[]
 }
 
+// Our own box, not a paid placement: no "Sponsored" label. Whether it may show is
+// decided by houseLinkAllowed; any failed read means it does not.
+async function HouseLink({ categorySlug, agentSlugs, today }: { categorySlug: string; agentSlugs: string[]; today: string }) {
+  const supabase = createClient()
+  const { data: sponsorRows, error: sponsorError } = await supabase
+    .from('sponsors')
+    .select('tier, agent_slug')
+    .eq('category_slug', categorySlug)
+    .eq('is_active', true)
+    .lte('start_date', today)
+    .or(`end_date.is.null,end_date.gte.${today}`)
+  if (sponsorError || !sponsorRows) return null
+  const sponsors = sponsorRows as SponsorRow[]
+
+  const slugs = Array.from(new Set([...agentSlugs, ...sponsors.map(s => s.agent_slug).filter((s): s is string => !!s)]))
+  const agents = new Map<string, UpgradeFields>()
+  if (slugs.length > 0) {
+    const { data: agentRows, error: agentError } = await supabase
+      .from('agents')
+      .select('slug, is_featured, is_affiliate, vendor_managed')
+      .in('slug', slugs)
+    if (agentError || !agentRows) return null
+    for (const a of agentRows as (UpgradeFields & { slug: string })[]) agents.set(a.slug, a)
+  }
+  if (!houseLinkAllowed(agentSlugs, sponsors, agents)) return null
+
+  const to = houseLinkTargets(categorySlug)
+  return (
+    <aside aria-label="AI automation agencies" style={{ margin: '0 0 1.5rem', padding: '1.25rem', border: '1px solid #A7F3D0', borderRadius: '0.75rem', backgroundColor: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+      <div style={{ minWidth: 0, flex: '1 1 20rem' }}>
+        <p style={{ fontWeight: 700, fontSize: '0.9375rem', color: '#111827', margin: 0 }}>Prefer to have it built for you?</p>
+        <p style={{ fontSize: '0.8125rem', color: '#374151', lineHeight: 1.5, margin: '0.25rem 0 0' }}>AI automation agencies build and run this kind of system for businesses. Describe the job once and we send it to the three agencies on our list that come closest, or browse the directory yourself.</p>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <Link href={to.match} prefetch={false} style={{ display: 'inline-block', padding: '0.5rem 1rem', borderRadius: '0.5rem', backgroundColor: '#047857', color: 'white', fontWeight: 700, fontSize: '0.875rem', textDecoration: 'none' }}>Get matched</Link>
+        <Link href={to.browse} prefetch={false} style={{ fontSize: '0.875rem', fontWeight: 600, color: '#047857' }}>Browse agencies</Link>
+      </div>
+    </aside>
+  )
+}
+
 export default async function AgencySpotlight({ categorySlug, agentSlugs = [] }: Props) {
   if (!categorySlug || !isSpotlightCategory(categorySlug)) return null
   const supabase = createClient()
@@ -66,7 +113,7 @@ export default async function AgencySpotlight({ categorySlug, agentSlugs = [] }:
     .lte('start_date', today)
     .gte('end_date', today)
     .order('start_date', { ascending: true })
-  if (!spots || spots.length === 0) return null
+  if (!spots || spots.length === 0) return <HouseLink categorySlug={categorySlug} agentSlugs={agentSlugs} today={today} />
 
   const slugs = Array.from(new Set(spots.map(s => s.agency_slug as string)))
   const { data: rows } = await supabase
@@ -74,7 +121,7 @@ export default async function AgencySpotlight({ categorySlug, agentSlugs = [] }:
     .select('name, slug, website_url, favicon_domain, logo_url, listing_tier, verified_until, headquarters, short_description, tool_specializations')
     .in('slug', slugs)
     .eq('is_active', true)
-  if (!rows || rows.length === 0) return null
+  if (!rows || rows.length === 0) return <HouseLink categorySlug={categorySlug} agentSlugs={agentSlugs} today={today} />
 
   const order = new Map(slugs.map((s, i) => [s, i]))
   const agencies = rows

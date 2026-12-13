@@ -2,8 +2,10 @@
 //   - the agency has since become Verified -> send the request, tell the buyer
 //   - otherwise, past its hold date          -> tell the buyer, blank their details
 // Release is checked first, so an agency that verifies on the last day still gets it.
-// Then (2026-12-12): three days after a request reached an agency (directly or
-// as a copy), the buyer is asked "did an agency reply?"; replies come to hello@.
+// Then (2026-12-12): three days after a request reached an agency (directly, as a
+// copy, or through Get matched), the buyer is asked "did an agency reply?"; replies
+// come to hello@. A Get matched brief is one request: its first agency's row is the
+// parent (source 'matched', no parent_id) and the other agencies' rows point at it.
 // Add ?dry=1 to see what a run would do without sending or changing anything.
 import { NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase'
@@ -72,12 +74,12 @@ export async function GET(req: Request) {
   const cutoff = new Date(now - CHECKIN_DAYS * DAY).toISOString()
   const oldest = new Date(now - 30 * DAY).toISOString()
   const { data: due } = await db.from('agency_leads').select('*')
-    .eq('source', 'direct').in('status', ['delivered', 'released', 'held'])
+    .in('source', ['direct', 'matched']).is('parent_id', null).in('status', ['delivered', 'released', 'held'])
     .is('checkin_sent_at', null).not('buyer_email', 'is', null)
     .lte('created_at', cutoff).gte('created_at', oldest).limit(200)
   const parents = (due ?? []) as LeadRow[]
   if (parents.length > 0) {
-    const { data: copyRows } = await db.from('agency_leads').select('parent_id, agency_id, delivered_at').eq('source', 'shared').in('parent_id', parents.map(p => p.id))
+    const { data: copyRows } = await db.from('agency_leads').select('parent_id, agency_id, delivered_at').in('source', ['shared', 'matched']).in('parent_id', parents.map(p => p.id))
     const copies = (copyRows ?? []) as Pick<LeadRow, 'parent_id' | 'agency_id' | 'delivered_at'>[]
     const nameIds = Array.from(new Set([...parents.map(p => p.agency_id), ...copies.map(c => c.agency_id)]))
     const { data: nameRows } = await db.from('agencies').select('id, name').in('id', nameIds)

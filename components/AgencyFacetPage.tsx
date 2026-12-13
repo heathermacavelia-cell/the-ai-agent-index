@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { Agency } from '@/types/agency'
 import AgencyListClient from '@/components/AgencyListClient'
 import { VERIFIED_AGENCY_PRICE, VERIFIED_AGENCY_PERIOD } from '@/lib/vendorPlans'
+import { MATCH_PATH } from '@/lib/agencyMatch'
 import { AGENCY_HUB_PATH, agencyPageH1, agencyPageLinks, agencyPagePath, onPage, type ServicePage, type CountryPage, type AgencyPageLink } from '@/lib/agencyPages'
 
 const SITE = 'https://theaiagentindex.com'
@@ -39,6 +40,10 @@ export default function AgencyFacetPage({ all, service, country }: { all: Agency
     (country
       ? `Compare ${n} ${service ? firms : 'AI automation ' + (n === 1 ? 'agency' : 'agencies')} based in ${country.inName} by what they build, the tools they use and the smallest project they take.`
       : `Compare ${n} ${firms} by what they build, the tools they use, where they work and the smallest project they take.`)
+
+  // Get matched, with this page's service and country filled in on the form.
+  const matchQuery = [service ? 'service=' + service.slug : '', country ? 'country=' + country.slug : ''].filter(Boolean).join('&')
+  const matchHref = MATCH_PATH + (matchQuery ? '?' + matchQuery : '')
 
   const crumbs: { name: string; path: string }[] = [{ name: 'Home', path: '/' }, { name: 'AI Automation Agencies', path: AGENCY_HUB_PATH }]
   if (service) crumbs.push({ name: service.label, path: agencyPagePath(service, null) })
@@ -78,6 +83,7 @@ export default function AgencyFacetPage({ all, service, country }: { all: Agency
           <h1 className="cp-h1">{h1}</h1>
           <p className="cp-intro">{intro}</p>
           {country && <p className="ag-kicker" style={{ marginTop: '10px' }}>Agencies are placed by where their headquarters is. Many also work with clients in other countries.</p>}
+          <p className="ag-kicker" style={{ marginTop: '14px', marginBottom: 0 }}>Not sure which one to contact? <Link href={matchHref} prefetch={false} className="ag-green hp-strong">Get matched with up to three agencies closest to your project</Link></p>
         </div>
       </section>
 

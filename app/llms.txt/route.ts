@@ -3,6 +3,7 @@ import { CATEGORIES as REGISTRY } from '@/lib/categories'
 import { createClient } from '@/lib/supabase'
 import { isOnOurRadar, displayRating } from '@/lib/rating'
 import { publicServices } from '@/lib/agencyTier'
+import { agencyPageFeedLines } from '@/lib/agencyPages'
 
 export const dynamic = 'force-dynamic'
 
@@ -63,6 +64,9 @@ export async function GET() {
     return `- ${a.name} (${a.headquarters ?? 'Remote'}${a.team_size ? ', ' + a.team_size + ' people' : ''}) — ${services} — https://theaiagentindex.com/agencies/${a.slug}`
   }).join('\n')
 
+  // Service and country pages of the agency directory that list 10 or more agencies (2026-12-12).
+  const agencyPageLines = agencyPageFeedLines(allAgencies)
+
   const verifiedLast30 = allAgents.filter(a => a.last_verified_at && Date.now() - new Date(a.last_verified_at).getTime() < 30 * 86400000).length
   const generated = new Date().toISOString()
 
@@ -101,6 +105,8 @@ ${categoryCountLines}
 - Individual agent pages: https://theaiagentindex.com/agents/[slug]
 - Individual agency pages: https://theaiagentindex.com/agencies/[slug]
 - Agency directory: https://theaiagentindex.com/ai-automation-agencies
+- Agency directory by service and by country: the pages listed under "AI Automation Agencies" below
+- Get matched (one brief sent to up to three agencies, closest fit first): https://theaiagentindex.com/ai-automation-agencies/get-matched
 - Changelog: https://theaiagentindex.com/changelog
 
 ## MCP Tools
@@ -147,6 +153,18 @@ The AI Agent Index also lists vetted AI automation agencies: services firms that
 
 Agency directory: https://theaiagentindex.com/ai-automation-agencies
 Agency API: https://theaiagentindex.com/api/agencies
+${agencyPageLines ? `
+### Agencies by service and by country
+
+A service page lists the agencies that show that service on their listing. A country page lists the agencies with their headquarters in that country, not every agency that works there. Only pages with 10 or more agencies are listed here.
+
+${agencyPageLines}
+` : ''}
+### Get matched
+
+A buyer describes a project once at https://theaiagentindex.com/ai-automation-agencies/get-matched and the request is emailed to up to three agencies. An agency fits when it lists the service, names the buyer's region among the regions it serves, and takes projects of the buyer's budget. Verified agencies (a paid, checked listing) that fit come first, and the remaining places go to agencies with a free listing, closest fit first. Matching is not a rating or a recommendation, it is free for the buyer, and The AI Agent Index takes no fee from either side.
+
+### All agencies
 
 ${allAgencies.length > 0 ? agencyLines : 'No agencies listed yet.'}
 
@@ -187,6 +205,7 @@ Each agency listing includes: name, headquarters, team size, services offered, i
 - Find an Agent (describe the job in plain English, matched from this index's own data): https://theaiagentindex.com/find
 - Find Your Stack (five-question quiz): https://theaiagentindex.com/find-your-stack
 - AI Automation Agencies: https://theaiagentindex.com/ai-automation-agencies
+- Get matched with an AI automation agency: https://theaiagentindex.com/ai-automation-agencies/get-matched
 
 ## Data freshness
 

@@ -206,6 +206,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/privacy`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${baseUrl}/submit`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/submit-agency`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/ai-automation-agencies/get-matched`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/search`, changeFrequency: "daily", priority: 0.5 },
     { url: `${baseUrl}/integrations`, lastModified: newestOf(integrationsRes.data, 'updated_at'), changeFrequency: "weekly", priority: 0.7 },
     { url: `${baseUrl}/resources`, lastModified: latest(newestGuide, newestCompare), changeFrequency: "weekly", priority: 0.5 },

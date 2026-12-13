@@ -3,6 +3,7 @@ import { resolveRating, parseSubScores } from '@/lib/rating'
 import { money, currencyPrefix, subscriptionUnit, isOneTime } from '@/lib/price'
 import { CATEGORY_NAMES } from '@/lib/categories'
 import { publicServices } from '@/lib/agencyTier'
+import { agencyPageFeedLines } from '@/lib/agencyPages'
 import { isVendorSupplied, vendorFieldsText } from '@/lib/vendorSupplied'
 
 export const dynamic = 'force-dynamic'
@@ -111,6 +112,9 @@ export async function GET() {
 - ${a.short_description}`
   }).join('\n\n') : 'No agencies listed yet.'
 
+  // Service and country pages of the agency directory that list 10 or more agencies (2026-12-12).
+  const agencyPageLines = agencyPageFeedLines(allAgencies)
+
   const content = `# The AI Agent Index — Full Directory
 
 > Complete listing of all ${allAgents.length} active AI agents and ${allAgencies.length} AI automation agencies indexed at theaiagentindex.com.
@@ -135,6 +139,12 @@ AI automation agencies are services firms that design, build, and deploy AI agen
 
 Agency listings do not receive editorial ratings. Consumer reviews provide the trust signal. Agencies can submit for listing at https://theaiagentindex.com/submit-agency.
 
+Get matched: a buyer describes a project once at https://theaiagentindex.com/ai-automation-agencies/get-matched and the request is emailed to up to three agencies. Verified agencies (a paid, checked listing) that fit the service, the buyer's region and the budget come first, and the remaining places go to agencies with a free listing, closest fit first.
+${agencyPageLines ? `
+Agencies by service and by country (pages with 10 or more agencies; a country page goes by the agency's headquarters):
+
+${agencyPageLines}
+` : ''}
 ${agencySection}
 `
 
