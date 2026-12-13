@@ -1,6 +1,6 @@
 // /agencies/{slug}/badge - the Verified Agency badge and the code to place it on the agency's own site
 // (plan doc 4b item e, built 2026-12-13). Only for an agency that is Verified today; 404 for everyone else.
-// Not indexed and not linked from the public profile: the agency gets the address from us.
+// Not indexed. Linked from the Recognition block on the agency's own profile (as agent listings link /badges/{slug}).
 export const dynamic = 'force-dynamic'
 
 import { notFound } from 'next/navigation'

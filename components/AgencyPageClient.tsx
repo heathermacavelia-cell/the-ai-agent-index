@@ -8,7 +8,7 @@ import AgencyQuoteForm from '@/components/AgencyQuoteForm'
 import DemoVideo from '@/components/DemoVideo'
 import type { Agency, AgencyReview } from '@/types/agency'
 import { serviceFocus, FOCUS_COLORS } from '@/lib/agencyList'
-import { hasAgencyBadge, badgeName, hasReviewedLink, paidAgencyLogo, reviewedLabel, isThinListing, primaryService, showsSimilarAgencies, isPaidAgency, type SimilarAgency } from '@/lib/agencyTier'
+import { isVerified, hasAgencyBadge, badgeName, hasReviewedLink, paidAgencyLogo, reviewedLabel, isThinListing, primaryService, showsSimilarAgencies, isPaidAgency, type SimilarAgency } from '@/lib/agencyTier'
 import { outboundRel } from '@/lib/outboundRel'
 import type { LeadMatchCandidate } from '@/lib/agencyLeadForm'
 import { normalizeTools, toolLabel, TOOL_AGENT_LINKS } from '@/lib/agencyTools'
@@ -402,6 +402,17 @@ export default function AgencyPageClient({
               <p key={i} style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.7, margin: i < descriptionParagraphs.length - 1 ? '0 0 0.75rem' : 0 }}>{renderParagraph(p)}</p>
             ))}
             </div>
+          </div>
+        )}
+
+        {/* Recognition: the Verified Agency badge on the profile with a link to the embed code, as the agent
+            listings show their badges (Heather 2026-12-13). Only while the agency is Verified. */}
+        {isVerified(a) && (
+          <div style={{ padding: '1.75rem 0', borderBottom: '1px solid #E5E7EB' }}>
+            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', margin: '0 0 0.75rem' }}>Recognition</h2>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={'/api/agency-badge/' + a.slug + '?theme=light'} alt={a.name + ' is a Verified Agency on The AI Agent Index'} width={214} height={54} style={{ display: 'block', maxWidth: '100%', marginBottom: '0.75rem' }} />
+            <Link href={'/agencies/' + a.slug + '/badge'} prefetch={false} style={{ fontSize: '0.875rem', color: '#047857', textDecoration: 'none', fontWeight: 600 }}>Embed this on your site →</Link>
           </div>
         )}
 
