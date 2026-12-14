@@ -120,7 +120,7 @@ export function VendorSourcesBlock({ supplied, links, ours }: { supplied: string
           <div key={l.label}><span style={{ color: '#6B7280' }}>{l.label}: </span><span style={{ wordBreak: 'break-word' }}>{l.url.replace(/^https:\/\//, '')}</span></div>
         ))}
       </div>
-      <p style={{ fontSize: '0.6875rem', color: '#9CA3AF', margin: '0.5rem 0 0' }}>Page addresses given by the vendor. The AI Agent Index has not audited them.</p>
+      <p style={{ fontSize: '0.6875rem', color: '#9CA3AF', margin: '0.5rem 0 0' }}>{ours ? 'Pages on the vendor\'s own site. The AI Agent Index has not audited what they say.' : 'Page addresses given by the vendor. The AI Agent Index has not audited them.'}</p>
     </div>
   )
 }
