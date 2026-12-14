@@ -40,8 +40,9 @@ export async function GET(req: Request) {
     if (dry) return NextResponse.json({ dry, weekday: plan.weekday, due: summary, skipped: plan.skipped })
 
     // A preview build shares the live database: every email it sends goes to hello@ instead.
-    const host = (req.headers.get('host') ?? '').toLowerCase().replace(/^www\./, '')
-    const live = host === 'theaiagentindex.com'
+    // The scheduled run does NOT arrive on theaiagentindex.com (2026-12-14: the first run saw
+    // another host, so every email went to hello@ as a test). Ask Vercel which build this is instead.
+    const live = process.env.VERCEL_ENV === 'production'
     const resend = new Resend(process.env.RESEND_API_KEY)
     let sent = 0
     const failed: string[] = []
