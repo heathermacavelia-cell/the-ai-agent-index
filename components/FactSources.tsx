@@ -107,13 +107,13 @@ export default function FactSources({ raw }: { raw: unknown }) {
 /** The pages a vendor named on the free form (lib/vendorSupplied). PLAIN TEXT on purpose
  *  (Heather 2026-12-10): a vendor-supplied listing carries no link to the vendor, and the
  *  heading must never suggest we read these pages. */
-export function VendorSourcesBlock({ supplied, links }: { supplied: string | null; links: { label: string; url: string }[] }) {
+export function VendorSourcesBlock({ supplied, links, ours }: { supplied: string | null; links: { label: string; url: string }[]; ours?: boolean }) {
   if (!links.length) return null
   const when = fmtRead(supplied)
   return (
     <div style={{ marginTop: '1rem', paddingTop: '0.875rem', borderTop: '1px solid #E5E7EB' }}>
       <h3 style={{ fontSize: '0.75rem', fontWeight: 700, color: '#6B7280', margin: '0 0 0.5rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-        Sources supplied by the vendor{when ? ', ' + when : ''}
+        {ours ? 'Vendor pages these details came from' : 'Sources supplied by the vendor'}{when ? ', ' + when : ''}
       </h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', fontSize: '0.8125rem', color: '#374151', lineHeight: 1.5 }}>
         {links.map(l => (

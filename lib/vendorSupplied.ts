@@ -22,6 +22,14 @@ export function isVendorSupplied(a: Row | null | undefined): boolean {
   return !!a && a.vendor_supplied === true && !a.last_verified_at
 }
 
+/** A vendor-supplied listing that WE filled in from the vendor's own site (old-queue
+ *  rows, Heather 2026-12-14). Same rules as any vendor-supplied listing; only the
+ *  wording changes, because the vendor did not fill in a form. */
+export function builtByIndex(a: Row | null | undefined): boolean {
+  const f = obj(a?.vendor_sources)?.form
+  return isVendorSupplied(a) && typeof f === 'string' && f.startsWith('research')
+}
+
 /** Whether a listing may carry a link to the vendor's own site. */
 export function hasVendorLink(a: Row | null | undefined): boolean {
   return !isVendorSupplied(a)

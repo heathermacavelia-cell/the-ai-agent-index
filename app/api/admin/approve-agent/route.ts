@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { randomBytes } from 'crypto'
 import { isCompanyDomainMatch } from '@/lib/vendorDomain'
-import { isVendorSupplied } from '@/lib/vendorSupplied'
+import { builtByIndex, isVendorSupplied } from '@/lib/vendorSupplied'
 import { agentEmails, moveAgentContactOffRow } from '@/lib/privateContacts'
 import { getPlacement, getTier, EDITORIAL_REVIEW_PAYMENT_LINK, FEATURED_PAYMENT_LINK, CATEGORY_SPONSORS, TRAFFIC_PERIOD } from '@/lib/vendorPlans'
 
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
 
   const { data: agent, error: fetchError } = await supabase
     .from('agents')
-    .select('name, slug, submitter_email, short_description, website_url, favicon_domain, submitted_tier, editorial_rating, last_verified_at, primary_category, vendor_supplied, developer')
+    .select('name, slug, submitter_email, short_description, website_url, favicon_domain, submitted_tier, editorial_rating, last_verified_at, primary_category, vendor_supplied, vendor_sources, developer')
     .eq('id', id)
     .single()
 
@@ -130,7 +130,9 @@ export async function POST(req: NextRequest) {
       // A vendor-supplied listing (new free form, 2026-12-10) has NO link to the vendor's
       // site, so the rel="ugc" sentence does not apply to it.
       const vendorSupplied = isVendorSupplied(agent)
-      const freeLead = vendorSupplied
+      const freeLead = builtByIndex(agent)
+        ? 'Your listing is live. We filled it in from your own site. The page says the details come from the vendor and are not audited, and it has no rating and no link to your site. One way to make it more:'
+        : vendorSupplied
         ? 'Your listing is live with the details you supplied on our form. The page says they were supplied by the vendor and not audited, and it has no rating and no link to your site. One way to make it more:'
         : 'Your free listing is live. It has had a lighter check of the basics, not our full audit, and the page says so. One way to make it more:'
       const reviewDoes = vendorSupplied

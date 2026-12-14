@@ -14,7 +14,7 @@ import { outboundRel, visitHref } from '@/lib/outboundRel'
 import DemoVideo from '@/components/DemoVideo'
 import AgentTestStrip from '@/components/AgentTestStrip'
 import FactSources, { SourceLine, VendorSourcesBlock, fmtRead } from '@/components/FactSources'
-import { hasVendorDetails, isVendorSupplied, vendorClaims, vendorFields, vendorSourceList } from '@/lib/vendorSupplied'
+import { builtByIndex, hasVendorDetails, isVendorSupplied, vendorClaims, vendorFields, vendorSourceList } from '@/lib/vendorSupplied'
 import type { AgentTestSummary } from '@/lib/agentTests'
 import { resolveRating, ON_OUR_RADAR_REASON_NOT_RATED } from '@/lib/rating'
 import { splitIndustryTags, tagLabel, customerSegmentLabel } from '@/lib/taxonomy'
@@ -493,7 +493,9 @@ export default function AgentPageClient({
       {vendorSupplied && (
         <div className="agent-vs-note" style={{ fontSize: '0.8125rem', color: '#374151', backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', marginBottom: '1.25rem', lineHeight: 1.5 }}>
           <strong>Details supplied by the vendor, not audited.</strong>{' '}
-          {(agent.developer || 'The vendor') + ' filled in this listing' + (vsSources && vsSources.supplied ? ' on ' + fmtRead(vsSources.supplied) : '') + '. The AI Agent Index has not audited or rated it.'}
+          {builtByIndex(agent)
+            ? 'The AI Agent Index filled in this listing from the vendor\'s own site' + (vsSources && vsSources.supplied ? ' on ' + fmtRead(vsSources.supplied) : '') + '. It has not been audited or rated.'
+            : (agent.developer || 'The vendor') + ' filled in this listing' + (vsSources && vsSources.supplied ? ' on ' + fmtRead(vsSources.supplied) : '') + '. The AI Agent Index has not audited or rated it.'}
         </div>
       )}
 
@@ -941,7 +943,7 @@ export default function AgentPageClient({
               {agent.security_certifications && agent.security_certifications.length > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.625rem 0', gap: '1rem' }}><span style={{ fontSize: '0.875rem', color: '#6B7280', flexShrink: 0, whiteSpace: 'nowrap' }}>Security{vendorSupplied || vf.includes('security_certifications') ? ' (per the vendor)' : ''}</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', justifyContent: 'flex-end' }}>{agent.security_certifications.map(function(s: string) { return <span key={s} style={{ padding: '0.125rem 0.375rem', borderRadius: '0.25rem', fontSize: '0.75rem', backgroundColor: '#F0FDF4', color: '#16A34A' }}>{s}</span> })}</div></div>)}
             </div>
             <FactSources raw={agent.fact_sources} />
-            {vsSources && <VendorSourcesBlock supplied={vsSources.supplied} links={vsSources.links} />}
+            {vsSources && <VendorSourcesBlock supplied={vsSources.supplied} links={vsSources.links} ours={builtByIndex(agent)} />}
           </div>
           {similarAgents && similarAgents.length > 0 && (
             <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1.5rem' }}>
