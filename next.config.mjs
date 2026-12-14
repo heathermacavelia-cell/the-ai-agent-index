@@ -1,6 +1,13 @@
 import { withSentryConfig } from '@sentry/nextjs';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Skew Protection (2026-12-14): Vercel's setting is on, but Next.js 14.1.0 only
+  // tags its script files with the deployment ID when this flag is set (built in
+  // from 14.1.4). Without it, a page loaded just before a deploy asks for script
+  // files the new deploy no longer has (Ahrefs 14 Dec: 62 old chunks, 4,186 pages).
+  experimental: {
+    useDeploymentId: true,
+  },
   async headers() {
     return [
       {
