@@ -180,14 +180,14 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
     </div>
   )
 
-  if (err) return <div className="vsp"><style>{CSS}</style><p className="vsp-empty">{err}</p></div>
-  if (!data) return <div className="vsp"><style>{CSS}</style><p className="vsp-empty">Loading your stats...</p></div>
+  if (err) return <div className="vsp"><style dangerouslySetInnerHTML={{ __html: CSS }} /><p className="vsp-empty">{err}</p></div>
+  if (!data) return <div className="vsp"><style dangerouslySetInnerHTML={{ __html: CSS }} /><p className="vsp-empty">Loading your stats...</p></div>
 
   if (!data.paying) {
     const h = data.headline
     return (
       <div className="vsp">
-        <style>{CSS}</style>
+        <style dangerouslySetInnerHTML={{ __html: CSS }} />
         <div className="vsp-top">
           <div>
             <h2 className="vsp-h">How {data.name} is being found</h2>
@@ -235,7 +235,7 @@ export default function VendorStatsPanel({ slug, token, stats }: { slug: string;
   const sinceNote = new Date(d.human_since).getTime() > Date.now() - d.days * 86400000 + 3600000
   return (
     <div className="vsp">
-      <style>{CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
       {d.demo && <div className="vsp-demo">Preview only: this view shows every recorded view, including our own test visits.</div>}
       <div className="vsp-top">
         <div>

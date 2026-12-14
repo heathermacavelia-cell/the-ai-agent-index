@@ -370,7 +370,7 @@ export default function FeaturedListingBanner({
                   {priceLabel && hasG2 && <span className="premium-proof-dot">·</span>}
                   {hasG2 && <span>★ {Number(g2Rating).toFixed(1)}/5</span>}
                   {hasG2 && <span className="premium-proof-dot">·</span>}
-                  {hasG2 && <span>{g2Count.toLocaleString()} G2 {g2Count === 1 ? 'review' : 'reviews'}</span>}
+                  {hasG2 && <span>{g2Count.toLocaleString('en-US')} G2 {g2Count === 1 ? 'review' : 'reviews'}</span>}
                 </div>
               )}
             </div>

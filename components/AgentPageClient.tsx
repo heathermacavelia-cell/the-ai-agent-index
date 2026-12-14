@@ -272,7 +272,7 @@ function ReviewList({ reviews }: { reviews: Review[] }) {
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '0.75rem', color: '#9CA3AF' }}>{new Date(review.created_at).toLocaleDateString()}</span>
+                <span style={{ fontSize: '0.75rem', color: '#9CA3AF' }}>{new Date(review.created_at).toLocaleDateString('en-US', { timeZone: 'America/Toronto' })}</span>
                 {review.edited_at && (
                   <span style={{ fontSize: '0.75rem', color: '#9CA3AF', marginLeft: '0.25rem' }}>(edited)</span>
                 )}
@@ -558,7 +558,7 @@ export default function AgentPageClient({
                   return label ? <span className="feat-price">{label}</span> : null
                 })()}
                 {agent.g2_rating != null && agent.g2_review_count != null && agent.g2_review_count > 0 && (
-                  <span className="feat-g2">{'★ ' + Number(agent.g2_rating).toFixed(1) + '/5 · ' + Number(agent.g2_review_count).toLocaleString() + ' G2 reviews'}</span>
+                  <span className="feat-g2">{'★ ' + Number(agent.g2_rating).toFixed(1) + '/5 · ' + Number(agent.g2_review_count).toLocaleString('en-US') + ' G2 reviews'}</span>
                 )}
                 {linkOut && agent.website_url && (
                   <a href={visitHref(agent)} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="listing" className="feat-cta">
@@ -739,7 +739,7 @@ export default function AgentPageClient({
                 <div style={{ padding: '0.875rem 0.75rem', borderRight: '1px solid #F3F4F6', textAlign: 'center', cursor: g2Url ? 'pointer' : 'default' }}>
                   <p style={{ fontSize: '0.5625rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 0.3rem' }}>G2</p>
                   <p style={{ fontSize: '1.0625rem', fontWeight: 800, color: '#111827', margin: 0, lineHeight: 1.1 }}>{agent.g2_rating != null && agent.g2_rating > 0 ? Number(agent.g2_rating).toFixed(1) + ' / 5' : '—'}</p>
-                  <p style={{ fontSize: '0.6875rem', color: g2Url ? '#2563EB' : '#6B7280', margin: '0.2rem 0 0' }}>{agent.g2_review_count != null && agent.g2_review_count > 0 ? agent.g2_review_count.toLocaleString() + ' reviews ↗' : g2Url ? 'View on G2 ↗' : 'Rating'}</p>
+                  <p style={{ fontSize: '0.6875rem', color: g2Url ? '#2563EB' : '#6B7280', margin: '0.2rem 0 0' }}>{agent.g2_review_count != null && agent.g2_review_count > 0 ? agent.g2_review_count.toLocaleString('en-US') + ' reviews ↗' : g2Url ? 'View on G2 ↗' : 'Rating'}</p>
                 </div>
               )
               return g2Url ? <a key="g2" href={g2Url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>{content}</a> : content
@@ -754,7 +754,7 @@ export default function AgentPageClient({
                 <div style={{ padding: '0.875rem 0.75rem', textAlign: 'center', cursor: 'pointer' }}>
                   <p style={{ fontSize: '0.5625rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 0.3rem' }}>Reviews</p>
                   <p style={{ fontSize: '1.0625rem', fontWeight: 800, color: '#111827', margin: 0, lineHeight: 1.1 }}>{ratingAvg.toFixed(1) + ' / 5'}</p>
-                  <p style={{ fontSize: '0.6875rem', color: '#2563EB', margin: '0.2rem 0 0' }}>{ratingCount.toLocaleString() + (ratingCount === 1 ? ' review ↓' : ' reviews ↓')}</p>
+                  <p style={{ fontSize: '0.6875rem', color: '#2563EB', margin: '0.2rem 0 0' }}>{ratingCount.toLocaleString('en-US') + (ratingCount === 1 ? ' review ↓' : ' reviews ↓')}</p>
                 </div>
               </a>
             ) : (
@@ -1080,7 +1080,9 @@ export default function AgentPageClient({
         </div>
       </div>
 
-      <style>{`
+      {/* dangerouslySetInnerHTML, not {`...`}: React 18 writes '>' as '&gt;' inside a plain <style>, so the
+          server copy and the browser copy differ and the whole page is rebuilt (hydration error #425, 2026-12-14). */}
+      <style dangerouslySetInnerHTML={{ __html: `
         .agent-hero-top { flex-wrap: wrap; }
         .agent-score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
         .agent-snapshot-grid { display: grid; grid-template-columns: repeat(5, 1fr); }
@@ -1097,7 +1099,7 @@ export default function AgentPageClient({
           .agent-content-grid { grid-template-columns: 1fr !important; }
           .agent-pros-grid { grid-template-columns: 1fr !important; }
         }
-      `}</style>
+      ` }} />
     </div>
   )
 }
