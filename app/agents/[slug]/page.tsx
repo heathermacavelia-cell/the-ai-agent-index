@@ -21,7 +21,7 @@ import PartnerTip from '@/components/PartnerTip'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import AgencySpotlight from '@/components/AgencySpotlight'
 import { displayRating } from '@/lib/rating'
-import { money, currencyPrefix, isPercentOfSpend, isOneTime, subscriptionUnitWord, annualOnlyPrice } from '@/lib/price'
+import { money, currencyPrefix, isPercentOfSpend, isOneTime, subscriptionUnitWord, annualOnlyPrice, formatPrice } from '@/lib/price'
 import { SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { getAgentTestSummary } from '@/lib/agentTests'
 import { isVendorSupplied, vendorFieldsText, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient()
   const { data: agent } = await supabase
     .from('agents')
-    .select('name, short_description, developer, primary_category, pricing_model, starting_price, price_unit, price_currency, meta_title, meta_description, updated_at, vendor_supplied, last_verified_at')
+    .select('name, short_description, developer, primary_category, pricing_model, starting_price, billing_period, price_unit, price_currency, annual_price, meta_title, meta_description, updated_at, vendor_supplied, last_verified_at')
     .eq('slug', params.slug)
     .single()
   if (!agent) return {}
@@ -57,7 +57,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pricingStr = agent.starting_price != null && agent.starting_price > 0 && isOneTime(agent)
     ? `${currencyPrefix(agent)}${money(agent.starting_price)} one-time`
     : agent.starting_price != null && agent.starting_price > 0 && !isPercentOfSpend(agent)
-    ? `from ${currencyPrefix(agent)}${money(agent.starting_price)}/mo`
+    // The shared formatter, not a local '/mo' (2026-12-14): a usage price reads
+    // "$9 per run" and a yearly-only price "$2,000/yr (...)", never "/mo".
+    ? 'from ' + formatPrice(agent)
     : agent.pricing_model === 'free'
     ? 'free'
     : agent.pricing_model === 'freemium'
