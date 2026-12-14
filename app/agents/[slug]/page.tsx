@@ -21,7 +21,7 @@ import PartnerTip from '@/components/PartnerTip'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import AgencySpotlight from '@/components/AgencySpotlight'
 import { displayRating } from '@/lib/rating'
-import { money, currencyPrefix, isPercentOfSpend, isOneTime, subscriptionUnitWord } from '@/lib/price'
+import { money, currencyPrefix, isPercentOfSpend, isOneTime, subscriptionUnitWord, annualOnlyPrice } from '@/lib/price'
 import { SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { getAgentTestSummary } from '@/lib/agentTests'
 import { isVendorSupplied, vendorFieldsText, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
@@ -368,8 +368,20 @@ export default async function AgentPage({ params }: Props) {
   //              billingDuration/billingIncrement, which only apply to subscriptions.
   //   one-time -> a single payment (added 2026-11-22). A plain Offer price is
   //              already a one-off price in schema.org, so no priceSpecification.
+  //   annual_price -> billed yearly only (2026-12-14): the vendor's yearly figure,
+  //              P1Y, "per year". Set only when annualOnlyPrice() accepts the row.
+  const yearlyNum: number | null = priceNum === null ? null : annualOnlyPrice(agent)
   const priceSpecification = priceNum === null || isOneTime(agent)
     ? undefined
+    : yearlyNum !== null
+    ? {
+        '@type': 'UnitPriceSpecification',
+        price: money(yearlyNum),
+        priceCurrency,
+        billingDuration: 'P1Y',
+        billingIncrement: 1,
+        unitText: (subscriptionUnitWord(agent) ? 'per ' + subscriptionUnitWord(agent) + ', ' : '') + 'per year, billed yearly',
+      }
     : agent.billing_period === 'usage'
     ? {
         '@type': 'UnitPriceSpecification',
@@ -394,7 +406,7 @@ export default async function AgentPage({ params }: Props) {
       const offers = priceNum !== null
     ? {
         '@type': 'Offer',
-        price: money(priceNum),
+        price: money(yearlyNum ?? priceNum),
         priceCurrency,
         priceSpecification,
       }

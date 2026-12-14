@@ -28,6 +28,7 @@ const FULL_FIELDS = [
   "billing_period",
   "price_unit",
   "price_currency",
+  "annual_price",
   "pricing_url",
   "deployment_method",
   "deployment_difficulty",

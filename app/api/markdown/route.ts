@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase'
 import { resolveRating, parseSubScores } from '@/lib/rating'
-import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime } from '@/lib/price'
+import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime, annualOnlyPrice } from '@/lib/price'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { CATEGORIES, categoryBySlug } from '@/lib/categories'
 import { isVendorSupplied, vendorFieldsText } from '@/lib/vendorSupplied'
@@ -32,6 +32,11 @@ function selfPriceLine(agent: any): string {
   if (agent.billing_period === 'usage') {
     const unit = agent.price_unit ?? 'per unit'
     return `${agent.pricing_model} (from ${currencyPrefix(agent)}${money(agent.starting_price)} ${unit})`
+  }
+  // Billed yearly only (2026-12-14): the vendor's yearly figure first.
+  const yearly = annualOnlyPrice(agent)
+  if (yearly !== null) {
+    return `${agent.pricing_model} (from ${currencyPrefix(agent)}${money(yearly)}${subscriptionUnit(agent)}/yr, billed yearly; ${currencyPrefix(agent)}${money(agent.starting_price)}${subscriptionUnit(agent)}/mo equivalent)`
   }
   const qualifier = agent.billing_period === 'annual' ? ', billed annually' : ''
   return `${agent.pricing_model} (from ${currencyPrefix(agent)}${money(agent.starting_price)}${subscriptionUnit(agent)}/mo${qualifier})`
@@ -94,7 +99,7 @@ Learn more at [theaiagentindex.com](https://theaiagentindex.com)
     const slug = path.replace('/agents/', '')
     const { data: agent } = await supabase
       .from('agents')
-      .select('vendor_supplied, vendor_sources, vendor_about, name, developer, short_description, long_description, primary_category, pricing_model, starting_price, billing_period, price_unit, price_currency, website_url, editorial_rating, editorial_rating_notes, rating_avg, rating_count, best_for, pros, limitations, mcp_status, github_stars, g2_rating, g2_review_count, last_verified_at')
+      .select('vendor_supplied, vendor_sources, vendor_about, name, developer, short_description, long_description, primary_category, pricing_model, starting_price, billing_period, price_unit, price_currency, annual_price, website_url, editorial_rating, editorial_rating_notes, rating_avg, rating_count, best_for, pros, limitations, mcp_status, github_stars, g2_rating, g2_review_count, last_verified_at')
       .eq('slug', slug)
       .eq('is_active', true)
       .single()

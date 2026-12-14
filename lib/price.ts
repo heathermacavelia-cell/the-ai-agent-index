@@ -4,6 +4,7 @@ export interface PriceInfo {
   billing_period?: string | null
   price_unit?: string | null
   price_currency?: string | null
+  annual_price?: number | null
 }
 
 /**
@@ -95,6 +96,38 @@ export function isOneTime(info: PriceInfo): boolean {
 }
 
 /**
+ * The vendor's own YEARLY price, for a product that is billed once a year and
+ * cannot be paid monthly (added 2026-12-14, AgentRidge: EUR 2,000 a year).
+ *
+ * Heather's rule (2026-12-14): show a yearly price ONLY for agents that bill
+ * annually only. An annual rate that is billed monthly stays as it is.
+ *
+ * starting_price stays the MONTHLY EQUIVALENT (annual_price / 12), so every
+ * card, comparison, sort and stack total keeps comparing like with like.
+ * annual_price is only for showing the figure the vendor actually charges, on
+ * surfaces that describe ONE listing (its own page, its markdown, llms-full).
+ * Lists and side-by-side tables keep the monthly headline on purpose; the
+ * template resolver ({{slug.starting_price}}) is deliberately NOT given this
+ * column, because guide prose such as "{{x.starting_price}} a month" would
+ * read wrong with a yearly figure in it.
+ *
+ * Returns null - and every surface falls back to the monthly figure exactly as
+ * before - unless the row is consistent: billing_period 'annual', a positive
+ * starting_price, not usage / percent / one-time / discontinued, and
+ * annual_price within 1 unit (or 0.1%) of 12 x starting_price. The database
+ * enforces the same, plus contract_type 'annual-only' (agents_annual_price_check).
+ */
+export function annualOnlyPrice(info: PriceInfo): number | null {
+  const a = info.annual_price == null ? NaN : Number(info.annual_price)
+  const m = info.starting_price == null ? NaN : Number(info.starting_price)
+  if (!Number.isFinite(a) || a <= 0 || !Number.isFinite(m) || m <= 0) return null
+  if (info.billing_period !== 'annual') return null
+  if (isDiscontinued(info) || isOneTime(info) || isPercentOfSpend(info)) return null
+  if (Math.abs(a - m * 12) > Math.max(1, a * 0.001)) return null
+  return a
+}
+
+/**
  * The per-entity unit of a SUBSCRIPTION price, as a "/unit" slot that goes
  * before "/mo": "seat" -> "/seat", "per user/month" -> "/user". Returns ''
  * when there is nothing to show.
@@ -152,8 +185,24 @@ export function formatPrice(info: PriceInfo, opts?: { omitUnit?: boolean }): str
   }
   const unit = opts?.omitUnit ? '' : subscriptionUnit(info)
   const base = currencyPrefix(info) + displayMoney(info.starting_price) + unit + '/mo'
+  // Billed yearly only: lead with the vendor's yearly figure, keep the monthly
+  // equivalent beside it so the reader can still compare (2026-12-14).
+  const yearly = annualOnlyPrice(info)
+  if (yearly !== null) return currencyPrefix(info) + displayMoney(yearly) + unit + '/yr (' + base + ')'
   if (info.billing_period === 'annual') return base + ' billed annually'
   return base
+}
+
+/**
+ * Card form for a listing's OWN page (hero, quick stats): the vendor's yearly
+ * figure when the product is billed yearly only ("From EUR 2,000/yr"),
+ * otherwise exactly formatCardPrice. Never use this in a list or a
+ * side-by-side table: those compare monthly figures (2026-12-14).
+ */
+export function formatOwnCardPrice(info: PriceInfo, prefix = ''): string {
+  const yearly = annualOnlyPrice(info)
+  if (yearly === null) return formatCardPrice(info, prefix)
+  return prefix + currencyPrefix(info) + displayMoney(yearly) + subscriptionUnit(info) + '/yr'
 }
 
 /**
@@ -180,6 +229,13 @@ export function formatCardPrice(info: PriceInfo, prefix = ''): string {
 /** Small caption under a card price. e.g. "billed annually" | "" */
 export function priceCaption(info: PriceInfo): string {
   if (!info.starting_price || info.starting_price <= 0) return ''
+  // Billed yearly only: the card keeps the monthly headline, the caption names
+  // the yearly figure the vendor actually charges (2026-12-14).
+  const yearly = annualOnlyPrice(info)
+  if (yearly !== null) {
+    const word = subscriptionUnitWord(info)
+    return currencyPrefix(info) + displayMoney(yearly) + (word ? ' per ' + word : '') + ' billed yearly'
+  }
   if (info.billing_period === 'annual') return 'billed annually'
   return ''
 }

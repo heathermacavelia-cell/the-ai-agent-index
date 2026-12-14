@@ -13,7 +13,7 @@ import RelatedGuides from '@/components/RelatedGuides'
 import AgencySpotlight from '@/components/AgencySpotlight'
 import { resolveRating } from '@/lib/rating'
 import { customerSegmentLabel, dataTrainingLabel, SLUG_TO_CATEGORY } from '@/lib/taxonomy'
-import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime } from '@/lib/price'
+import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime, annualOnlyPrice } from '@/lib/price'
 import { ANY_VAR_REGEX, buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { auditStateLabel, hasVendorLink, isVendorSupplied, mcpClaimText, perVendor, vendorClaims, vendorFields, vendorFieldsText } from '@/lib/vendorSupplied'
 
@@ -52,6 +52,10 @@ function priceCellQualifier(ag: any): string {
   if (ag.starting_price == null || ag.starting_price === 0) return ''
   if (isOneTime(ag)) return 'one-time'
   if (ag.billing_period === 'usage') return ag.price_unit ?? 'usage-based'
+  // Billed yearly only: the cell keeps the monthly figure (it sits next to
+  // another product's price) and names the yearly charge (2026-12-14).
+  const yearly = annualOnlyPrice(ag)
+  if (yearly !== null) return subscriptionUnit(ag) + '/mo, billed yearly as ' + currencyPrefix(ag) + money(yearly)
   if (ag.billing_period === 'annual') return subscriptionUnit(ag) + '/mo, billed annually'
   return subscriptionUnit(ag) + '/mo'
 }
@@ -70,11 +74,21 @@ function priceSentence(ag: any): string {
       ? `${ag.name} has a free plan, and paid usage is charged at ${currencyPrefix(ag)}${money(ag.starting_price)} ${unit}.`
       : `${ag.name} uses a ${ag.pricing_model} model, charging ${currencyPrefix(ag)}${money(ag.starting_price)} ${unit}.`
   }
+  // "(month-to-month costs more)" is only true when a monthly plan exists:
+  // an annual-only contract has none (2026-12-14).
   const qualifier = ag.billing_period === 'annual'
-    ? ' per month on an annual commitment (month-to-month costs more)'
+    ? (ag.contract_type === 'annual-only'
+      ? ' per month on an annual commitment'
+      : ' per month on an annual commitment (month-to-month costs more)')
     : ' per month'
   const unit = subscriptionUnit(ag)
   const per = unit ? ' per ' + unit.slice(1) : ''
+  // Billed yearly only: state the yearly charge first (2026-12-14).
+  const yearly = annualOnlyPrice(ag)
+  if (yearly !== null) {
+    const lead = ag.pricing_model === 'freemium' ? `${ag.name} has a free plan, and paid plans start at ` : `${ag.name} uses a ${ag.pricing_model} model, starting at `
+    return `${lead}${currencyPrefix(ag)}${money(yearly)}${per} per year, billed yearly (${currencyPrefix(ag)}${money(ag.starting_price)}${per} per month).`
+  }
   if (ag.pricing_model === 'freemium') return `${ag.name} has a free plan, and paid plans start at ${currencyPrefix(ag)}${money(ag.starting_price)}${per}${qualifier}.`
   return `${ag.name} uses a ${ag.pricing_model} model, starting at ${currencyPrefix(ag)}${money(ag.starting_price)}${per}${qualifier}.`
 }

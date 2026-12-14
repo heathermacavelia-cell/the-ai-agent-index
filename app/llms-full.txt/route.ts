@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase'
 import { resolveRating, parseSubScores } from '@/lib/rating'
-import { money, currencyPrefix, subscriptionUnit, isOneTime } from '@/lib/price'
+import { money, currencyPrefix, subscriptionUnit, isOneTime, annualOnlyPrice } from '@/lib/price'
 import { CATEGORY_NAMES } from '@/lib/categories'
 import { publicServices, isVerifiedListing } from '@/lib/agencyTier'
 import { agencyPageFeedLines } from '@/lib/agencyPages'
@@ -24,7 +24,7 @@ export async function GET() {
 
   const { data: agents, error: agentsError } = await supabase
     .from('agents')
-    .select('name, slug, primary_category, editorial_rating, editorial_rating_notes, rating_avg, rating_count, pricing_model, starting_price, billing_period, price_unit, price_currency, short_description, mcp_status, mcp_compatible, pricing_transparency, contract_type, data_training, human_in_loop, supported_languages, vendor_supplied, vendor_sources, last_verified_at')
+    .select('name, slug, primary_category, editorial_rating, editorial_rating_notes, rating_avg, rating_count, pricing_model, starting_price, billing_period, price_unit, price_currency, annual_price, short_description, mcp_status, mcp_compatible, pricing_transparency, contract_type, data_training, human_in_loop, supported_languages, vendor_supplied, vendor_sources, last_verified_at')
     .eq('is_active', true)
     .order('primary_category', { ascending: true })
     .order('editorial_rating', { ascending: false, nullsFirst: false })
@@ -72,6 +72,8 @@ export async function GET() {
           ? `${currencyPrefix(a)}${money(a.starting_price)} one-time (paid once, not a subscription)`
           : a.billing_period === 'usage'
           ? `${currencyPrefix(a)}${money(a.starting_price)}${a.price_unit ? ' ' + a.price_unit : ' (usage-based)'}`
+          : annualOnlyPrice(a) !== null
+          ? `${currencyPrefix(a)}${money(annualOnlyPrice(a) as number)}${subscriptionUnit(a)}/yr (billed yearly; ${currencyPrefix(a)}${money(a.starting_price)}${subscriptionUnit(a)}/mo equivalent)`
           : `${currencyPrefix(a)}${money(a.starting_price)}${subscriptionUnit(a)}/mo${a.billing_period === 'annual' ? ' (billed annually)' : ''}`)
         : (a.pricing_model ?? 'custom')
       const mcp = a.mcp_status === 'server' ? ' | MCP server' : a.mcp_status === 'both' ? ' | MCP server+client' : a.mcp_status === 'client' ? ' | MCP client' : a.mcp_status === 'none' ? '' : (a.mcp_compatible === true ? ' | MCP-compatible' : '')

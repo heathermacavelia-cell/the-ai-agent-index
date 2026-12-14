@@ -7,7 +7,7 @@ import { categoryName } from '@/lib/categories'
 import { capabilityLabel } from '@/lib/tags'
 import McpMark from '@/components/McpMark'
 import CompareButton from '@/components/CompareButton'
-import { formatCardPrice, formatPrice, priceCaption, displayMoney, currencyPrefix, formatStars, isDiscontinued, isPercentOfSpend, isOneTime, subscriptionUnitWord } from '@/lib/price'
+import { formatCardPrice, formatOwnCardPrice, annualOnlyPrice, formatPrice, priceCaption, displayMoney, currencyPrefix, formatStars, isDiscontinued, isPercentOfSpend, isOneTime, subscriptionUnitWord } from '@/lib/price'
 import type { PreparedText } from '@/lib/templates'
 import FeaturedListingBanner from '@/components/FeaturedListingBanner'
 import { outboundRel, visitHref } from '@/lib/outboundRel'
@@ -554,7 +554,7 @@ export default function AgentPageClient({
               </div>
               <div className="feat-right">
                 {(() => {
-                  const label = agent.starting_price == null && agent.pricing_model === 'custom' ? 'Custom pricing' : formatCardPrice(agent, 'From ')
+                  const label = agent.starting_price == null && agent.pricing_model === 'custom' ? 'Custom pricing' : formatOwnCardPrice(agent, 'From ')
                   return label ? <span className="feat-price">{label}</span> : null
                 })()}
                 {agent.g2_rating != null && agent.g2_review_count != null && agent.g2_review_count > 0 && (
@@ -699,13 +699,15 @@ export default function AgentPageClient({
           <div className="agent-snapshot-grid" style={{ borderTop: '1px solid #F3F4F6', borderBottom: '1px solid #F3F4F6' }}>
             {(() => {
               const price = agent.starting_price
+              // Billed yearly only: the tile shows the vendor's yearly figure (2026-12-14).
+              const yearly = annualOnlyPrice(agent)
               const isFree = price === 0 || agent.pricing_model === 'free'
               const quoteOnly = price == null && agent.pricing_model === 'custom'
               const pct = isPercentOfSpend(agent) && price != null
               const oneTime = isOneTime(agent) && price != null && price > 0
               const priceLabel = pct ? 'Fee' : oneTime ? 'Price' : price != null && price > 0 ? 'From' : 'Pricing'
               const discontinued = isDiscontinued(agent)
-              const priceValue = pct ? displayMoney(price as number) + '%' : discontinued ? 'Discontinued' : isFree ? 'Free' : price != null ? currencyPrefix(agent) + displayMoney(price) : quoteOnly ? 'Custom' : '—'
+              const priceValue = pct ? displayMoney(price as number) + '%' : discontinued ? 'Discontinued' : isFree ? 'Free' : price != null ? currencyPrefix(agent) + displayMoney(yearly ?? price) : quoteOnly ? 'Custom' : '—'
               const priceModel = pct ? 'of ad spend' : discontinued ? '' : quoteOnly ? (pricingUrl ? 'See pricing' : '') : agent.pricing_model === 'free' ? '' : agent.pricing_model
               // What the big number buys (2026-11-27): "per user" on a subscription, the
               // usage unit on a usage row. Lower case, outside the capitalised caption.
@@ -717,7 +719,7 @@ export default function AgentPageClient({
                 <div style={{ padding: '0.875rem 0.75rem', borderRight: '1px solid #F3F4F6', textAlign: 'center', cursor: pricingUrl ? 'pointer' : 'default' }}>
                   <p style={{ fontSize: '0.5625rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 0.3rem' }}>{priceLabel}</p>
                   <p style={{ fontSize: discontinued ? '0.9375rem' : '1.25rem', fontWeight: 800, color: '#111827', margin: 0, lineHeight: 1.1 }}>{priceValue}</p>
-                  <p style={{ fontSize: '0.625rem', color: pricingUrl ? '#2563EB' : '#6B7280', margin: '0.2rem 0 0', textTransform: 'capitalize' }}>{priceModel}{priceUnitNote ? <span style={{ textTransform: 'none' }}>{' · ' + priceUnitNote}</span> : null}{agent.billing_period === 'annual' && price > 0 ? ' · annual' : ''}{pricingUrl ? ' ↗' : ''}</p>
+                  <p style={{ fontSize: '0.625rem', color: pricingUrl ? '#2563EB' : '#6B7280', margin: '0.2rem 0 0', textTransform: 'capitalize' }}>{priceModel}{priceUnitNote ? <span style={{ textTransform: 'none' }}>{' · ' + priceUnitNote}</span> : null}{agent.billing_period === 'annual' && price > 0 ? (yearly !== null ? ' · per year' : ' · annual') : ''}{pricingUrl ? ' ↗' : ''}</p>
                 </div>
               )
               return pricingUrl ? <a key="price" href={agent.affiliate_pricing_url || pricingUrl} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_pricing_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="pricing" style={{ textDecoration: 'none' }}>{content}</a> : content
@@ -803,14 +805,14 @@ export default function AgentPageClient({
           <a href={agent.affiliate_pricing_url || pricingUrl} target="_blank" rel={outboundRel({ affiliate: !!agent.affiliate_pricing_url, verified: !!agent.last_verified_at })} data-out={agent.slug} data-out-from="pricing" style={{ textDecoration: 'none' }}>
             <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1rem', textAlign: 'center' }}>
               <p style={{ fontSize: '0.6875rem', fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 0.25rem' }}>Pricing</p>
-              <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: '0 0 0.1rem' }}><span style={{ textTransform: 'capitalize' }}>{agent.pricing_model}</span>{agent.starting_price != null && agent.starting_price > 0 ? ' · ' + formatCardPrice(agent) : agent.starting_price === 0 ? ' · Free' : ''}</p>
+              <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: '0 0 0.1rem' }}><span style={{ textTransform: 'capitalize' }}>{agent.pricing_model}</span>{agent.starting_price != null && agent.starting_price > 0 ? ' · ' + formatOwnCardPrice(agent) : agent.starting_price === 0 ? ' · Free' : ''}</p>
               <p style={{ fontSize: '0.6875rem', color: '#2563EB', margin: 0 }}>View pricing ↗</p>
             </div>
           </a>
         ) : (
           <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1rem', textAlign: 'center' }}>
             <p style={{ fontSize: '0.6875rem', fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 0.25rem' }}>Pricing</p>
-            <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: 0 }}><span style={{ textTransform: 'capitalize' }}>{agent.pricing_model}</span>{agent.starting_price != null && agent.starting_price > 0 ? ' · ' + formatCardPrice(agent) : agent.starting_price === 0 ? ' · Free' : ''}</p>
+            <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', margin: 0 }}><span style={{ textTransform: 'capitalize' }}>{agent.pricing_model}</span>{agent.starting_price != null && agent.starting_price > 0 ? ' · ' + formatOwnCardPrice(agent) : agent.starting_price === 0 ? ' · Free' : ''}</p>
           </div>
         )}
         <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', border: '1px solid #E5E7EB', padding: '1rem', textAlign: 'center' }}>
