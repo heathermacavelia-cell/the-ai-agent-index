@@ -655,7 +655,7 @@ export default function AgentPageClient({
 
         <p style={{ fontSize: '1.0625rem', color: '#374151', lineHeight: 1.6, margin: '0 0 0.75rem' }}>{agent.short_description}</p>
         {/* The compare builder takes every listing again (Heather 2026-12-10). */}
-        {<CompareButton agent={{ slug: agent.slug, name: agent.name, websiteUrl: agent.website_url, faviconDomain: agent.favicon_domain }} />}
+        {<CompareButton agent={{ slug: agent.slug, name: agent.name, websiteUrl: agent.website_url, faviconDomain: agent.favicon_domain, logoUrl: agent.logo_url }} />}
         {testSummary && <AgentTestStrip test={testSummary} agentName={agent.name} />}
 
         {agent.demo_video_url && agent.demo_video_type && !hasPremiumBanner && (

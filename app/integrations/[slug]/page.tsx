@@ -68,7 +68,7 @@ export default async function IntegrationPage({ params }: Props) {
   const { data: agents } = await supabase
     .from('agents')
     .select(
-      'id, name, slug, developer, website_url, favicon_domain, short_description, primary_category, pricing_model, rating_avg, rating_count, editorial_rating, editorial_rating_notes, is_featured, is_verified'
+      'id, name, slug, developer, website_url, favicon_domain, logo_url, short_description, primary_category, pricing_model, rating_avg, rating_count, editorial_rating, editorial_rating_notes, is_featured, is_verified'
     )
     .eq('is_active', true)
     .contains('integrations', [integration.name])
@@ -292,6 +292,7 @@ export default async function IntegrationPage({ params }: Props) {
                       name={agent.name}
                       websiteUrl={agent.website_url}
                       faviconDomain={agent.favicon_domain}
+                      logoUrl={agent.logo_url}
                       size="sm"
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>

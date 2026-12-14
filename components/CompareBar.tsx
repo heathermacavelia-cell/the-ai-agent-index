@@ -106,7 +106,7 @@ export default function CompareBar() {
             {agents.map(agent => (
               <div key={agent.slug} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.625rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <AgentLogo name={agent.name} websiteUrl={agent.websiteUrl} faviconDomain={agent.faviconDomain} size="sm" />
+                  <AgentLogo name={agent.name} websiteUrl={agent.websiteUrl} faviconDomain={agent.faviconDomain} logoUrl={agent.logoUrl} size="sm" />
                   <span style={{ color: 'white', fontSize: '0.8125rem', fontWeight: 500 }}>{agent.name}</span>
                 </div>
                 <button

@@ -37,6 +37,7 @@ interface AgentDetail {
   integrations: string[] | null
   website_url: string | null
   favicon_domain: string | null
+  logo_url?: string | null
   customer_segment: string | null
   g2_rating: number | null
   g2_review_count: number | null
@@ -61,6 +62,7 @@ interface SearchResult {
   developer: string
   website_url: string | null
   favicon_domain: string | null
+  logo_url?: string | null
   primary_category: string
 }
 
@@ -104,6 +106,7 @@ function CompareBuildContent() {
             name: match.name,
             websiteUrl: match.website_url,
             faviconDomain: match.favicon_domain,
+            logoUrl: match.logo_url ?? null,
           })
         }
       })
@@ -187,6 +190,7 @@ function CompareBuildContent() {
       name: agent.name,
       websiteUrl: agent.website_url,
       faviconDomain: agent.favicon_domain,
+      logoUrl: agent.logo_url ?? null,
     })
     setSearchQuery('')
     setShowSearch(false)
@@ -519,7 +523,7 @@ function CompareBuildContent() {
                   onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#F9FAFB')}
                   onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} size="sm" />
+                  <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} size="sm" />
                   <div>
                     <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#111827' }}>{agent.name}</div>
                     <div style={{ fontSize: '0.75rem', color: '#6B7280' }}>{agent.developer}</div>
@@ -606,7 +610,7 @@ function CompareBuildContent() {
                   {agentDetails.map(agent => (
                     <th key={agent.slug} style={{ padding: '1rem 0.75rem', textAlign: 'center', borderBottom: '2px solid #E5E7EB', backgroundColor: '#F9FAFB', minWidth: '180px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
-                        <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} size="md" />
+                        <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} size="md" />
                         <Link href={'/agents/' + agent.slug} style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#111827', textDecoration: 'none' }}>
                           {agent.name}
                         </Link>
@@ -735,7 +739,7 @@ function CompareBuildContent() {
                     onMouseEnter={e => (e.currentTarget.style.borderColor = '#2563EB')}
                     onMouseLeave={e => (e.currentTarget.style.borderColor = '#D1D5DB')}
                   >
-                    <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} size="sm" />
+                    <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} size="sm" />
                     {agent.name}
                     <span style={{ color: '#2563EB', fontWeight: 600 }}>+</span>
                   </button>

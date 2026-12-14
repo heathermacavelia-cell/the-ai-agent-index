@@ -65,7 +65,7 @@ const QUESTIONS = [
 type Answer = { goal: string; size: string; integration: string; budget: string; technical: string }
 type AgentResult = {
   id: string; name: string; slug: string; short_description: string;
-  website_url: string | null; favicon_domain: string | null;
+  website_url: string | null; favicon_domain: string | null; logo_url?: string | null;
   pricing_model: string; editorial_rating: number | null; rating_avg: number | null;
   editorial_rating_notes: string | null; rating_count: number | null;
   capability_tags: string[]; integrations: string[] | null; deployment_difficulty: string | null;
@@ -179,7 +179,7 @@ export default function StackQuiz() {
                 <Link key={agent.id} href={`/agents/${agent.slug}`} style={{ display: 'block', background: 'white', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px', textDecoration: 'none', transition: 'border-color 0.15s' }} className="quiz-result-card">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
                     <div style={{ flexShrink: 0, width: '24px', height: '24px', borderRadius: '50%', background: '#2563EB', color: 'white', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</div>
-                    <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} size="sm" />
+                    <AgentLogo name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} size="sm" />
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 700, color: '#111827', fontSize: '15px' }}>{agent.name}</div>
                     </div>

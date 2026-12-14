@@ -153,6 +153,7 @@ interface FullRow extends CatalogRow {
   limitations: string[] | null
   github_stars: number | null
   updated_at: string | null
+  logo_url: string | null
 }
 
 const FULL_SELECT =
@@ -160,7 +161,7 @@ const FULL_SELECT =
   'customer_segment, best_for, use_cases, supported_workflows, integrations, starting_price, billing_period, price_unit, price_currency, ' +
   'contract_type, pricing_transparency, editorial_rating, editorial_rating_notes, rating_avg, rating_count, last_verified_at, ' +
   'deployment_method, deployment_difficulty, avg_setup_time, mcp_status, security_certifications, data_training, human_in_loop, ' +
-  'supported_languages, autonomous_rate, output_type, pros, limitations, github_stars, updated_at'
+  'supported_languages, autonomous_rate, output_type, pros, limitations, github_stars, updated_at, logo_url'
 
 interface MatchAgent {
   slug: string
@@ -174,6 +175,7 @@ interface MatchAgent {
   primary_category?: string
   website_url?: string | null
   favicon_domain?: string | null
+  logo_url?: string | null
 }
 
 interface Group {
@@ -1023,6 +1025,7 @@ function cardFor(r: FullRow, reason: string, fitScore: number): MatchAgent {
     primary_category: r.primary_category,
     website_url: r.website_url ?? null,
     favicon_domain: r.favicon_domain ?? null,
+    logo_url: r.logo_url ?? null,
   }
 }
 

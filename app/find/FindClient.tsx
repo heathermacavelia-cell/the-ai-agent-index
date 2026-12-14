@@ -19,6 +19,7 @@ interface Match {
   primary_category?: string
   website_url?: string | null
   favicon_domain?: string | null
+  logo_url?: string | null
 }
 
 interface Group {
@@ -269,7 +270,7 @@ function FindClientInner() {
         )}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <AgentLogo name={match.name} websiteUrl={match.website_url} faviconDomain={match.favicon_domain} size="md" />
+            <AgentLogo name={match.name} websiteUrl={match.website_url} faviconDomain={match.favicon_domain} logoUrl={match.logo_url} size="md" />
             <div>
               <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#111827', margin: '0 0 4px' }}>{match.name}</h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px' }}>
@@ -311,7 +312,7 @@ function FindClientInner() {
           >
             View {match.name} →
           </Link>
-          {<CompareButton agent={{ slug: match.slug, name: match.name, websiteUrl: match.website_url ?? null, faviconDomain: match.favicon_domain ?? null }} />}
+          {<CompareButton agent={{ slug: match.slug, name: match.name, websiteUrl: match.website_url ?? null, faviconDomain: match.favicon_domain ?? null, logoUrl: match.logo_url ?? null }} />}
         </div>
       </div>
     )

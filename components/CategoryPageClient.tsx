@@ -333,7 +333,7 @@ export default function CategoryPageClient({ agents, categorySlug }: { agents: A
                   )}
                   <div className="cp-compare-row" style={checked ? { justifyContent: 'space-between', alignItems: 'center', gap: '8px' } : undefined}>
                     {checked && <span style={{ fontSize: '12px', color: '#6B7280' }}>{checked}</span>}
-                    {<CompareCardButton slug={agent.slug} name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} />}
+                    {<CompareCardButton slug={agent.slug} name={agent.name} websiteUrl={agent.website_url} faviconDomain={agent.favicon_domain} logoUrl={agent.logo_url} />}
                   </div>
                 </div>
               </Link>

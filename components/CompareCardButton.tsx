@@ -6,9 +6,10 @@ interface Props {
   name: string
   websiteUrl?: string | null
   faviconDomain?: string | null
+  logoUrl?: string | null
 }
 
-export default function CompareCardButton({ slug, name, websiteUrl, faviconDomain }: Props) {
+export default function CompareCardButton({ slug, name, websiteUrl, faviconDomain, logoUrl }: Props) {
   const { addAgent, removeAgent, isOnBoard } = useCompare()
   const onBoard = isOnBoard(slug)
 
@@ -19,7 +20,7 @@ export default function CompareCardButton({ slug, name, websiteUrl, faviconDomai
         e.stopPropagation()
         onBoard
           ? removeAgent(slug)
-          : addAgent({ slug, name, websiteUrl, faviconDomain })
+          : addAgent({ slug, name, websiteUrl, faviconDomain, logoUrl })
       }}
       style={{
         background: 'none',

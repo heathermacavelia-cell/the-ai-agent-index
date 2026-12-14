@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
   const supabase = createClient()
   const { data: agents } = await supabase
     .from('agents')
-    .select('id, name, slug, short_description, website_url, favicon_domain, pricing_model, editorial_rating, editorial_rating_notes, rating_avg, rating_count, capability_tags, integrations, deployment_difficulty, customer_segment')
+    .select('id, name, slug, short_description, website_url, favicon_domain, logo_url, pricing_model, editorial_rating, editorial_rating_notes, rating_avg, rating_count, capability_tags, integrations, deployment_difficulty, customer_segment')
     .eq('is_active', true)
     .or('pricing_model.is.null,pricing_model.neq.discontinued')
 

@@ -70,6 +70,7 @@ export function AgentCard({ agent }: Props) {
               name={agent.name}
               websiteUrl={agent.website_url}
               faviconDomain={agent.favicon_domain}
+              logoUrl={agent.logo_url}
             />
           )}
         </div>

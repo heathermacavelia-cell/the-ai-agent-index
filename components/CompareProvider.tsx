@@ -6,6 +6,7 @@ export interface CompareAgent {
   name: string
   websiteUrl?: string | null
   faviconDomain?: string | null
+  logoUrl?: string | null
 }
 
 interface CompareContextType {
