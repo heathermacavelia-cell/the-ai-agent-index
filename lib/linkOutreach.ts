@@ -16,12 +16,15 @@ export const FOLLOW_UP_AFTER_DAYS = 7 // about five business days
 // cycle and they get the vendor stats email.
 export const CHECK_IN_AFTER_DAYS = 60
 
-// Vendors who already link to us (GSC Links, 2026-11-16) and listings with an
-// open dispute. Matched against the vendor's email domain and website domain.
-export const EXCLUDED_DOMAINS = new Set([
-  'looot.ai', 'superbot.gg', 'sales-label.com', 'eesel.ai', 'shouldiuse.io',
-])
-export const EXCLUDED_SLUGS = new Set(['dash'])
+// Addresses that must never get any of these emails, matched against the
+// vendor's email domain and website domain. EMPTIED 2026-12-15 (Heather): the
+// 2026-11-16 list held vendors already linking to us (looot, superbot,
+// sales-label, eesel - all now marked link_outreach_linked_at, so they skip
+// the badge emails and get only the check-in), shouldiuse.io (no listing) and
+// dash (the 2026-09-15 pricing request, settled; a correction was accepted
+// 2026-11-19). Add an entry only for a real reason, and write it here.
+export const EXCLUDED_DOMAINS = new Set<string>()
+export const EXCLUDED_SLUGS = new Set<string>()
 
 export function outreachSignature(slug: string): string {
   return createHmac('sha256', process.env.CRON_SECRET ?? '').update('link-outreach:' + slug).digest('hex').slice(0, 32)
