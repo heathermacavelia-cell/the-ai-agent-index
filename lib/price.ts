@@ -168,6 +168,23 @@ export function subscriptionUnitWord(info: PriceInfo): string {
 }
 
 /**
+ * A unit longer than one word on a MONTHLY or YEARLY price ("per 2,000 credits",
+ * "per WhatsApp number", "per 1,000 resolutions"), returned as stored so the
+ * listing's own page can show what the price buys (2026-12-14, qodo / yuma-ai).
+ * Returns '' for usage, percent, one-time and discontinued rows (they already
+ * print their unit), for single-word units (subscriptionUnitWord shows those),
+ * and for 'account' / 'business'. Cards, lists and comparisons do not use it.
+ */
+export function longUnitNote(info: PriceInfo): string {
+  if (info.starting_price == null || info.starting_price <= 0) return ''
+  if (info.billing_period === 'usage' || isPercentOfSpend(info) || isOneTime(info) || isDiscontinued(info)) return ''
+  if (subscriptionUnitWord(info)) return ''
+  const u = (info.price_unit ?? '').trim()
+  if (!u || /^(per\s+)?(account|business)$/i.test(u)) return ''
+  return u
+}
+
+/**
  * Full inline form, for prose and template variables.
  * e.g. "$7/mo billed annually", "$19/seat/mo billed annually".
  * opts.omitUnit: the surrounding prose already names the unit
