@@ -1,7 +1,7 @@
 'use client'
 import type { CSSProperties } from 'react'
 import DemoVideo from '@/components/DemoVideo'
-import { money, currencyPrefix, subscriptionUnit } from '@/lib/price'
+import { displayMoney, currencyPrefix, subscriptionUnit } from '@/lib/price'
 
 interface FeaturedListingBannerProps {
   featuredHook: string
@@ -128,11 +128,11 @@ export default function FeaturedListingBanner({
       }) as CSSProperties
 
   const priceLabel = startingPrice != null && startingPrice > 0 && pricingModel === 'one-time'
-    ? currencyPrefix({ price_currency: priceCurrency }) + money(startingPrice) + ' one-time'
+    ? currencyPrefix({ price_currency: priceCurrency }) + displayMoney(startingPrice) + ' one-time'
     : startingPrice != null && startingPrice > 0 && billingPeriod === 'usage'
-    ? currencyPrefix({ price_currency: priceCurrency }) + money(startingPrice) + (priceUnit ? ' ' + priceUnit : ' usage-based')
+    ? currencyPrefix({ price_currency: priceCurrency }) + displayMoney(startingPrice) + (priceUnit ? ' ' + priceUnit : ' usage-based')
     : startingPrice != null && startingPrice > 0
-    ? 'From ' + currencyPrefix({ price_currency: priceCurrency }) + money(startingPrice) + subscriptionUnit({ price_unit: priceUnit, billing_period: billingPeriod, pricing_model: pricingModel }) + '/mo'
+    ? 'From ' + currencyPrefix({ price_currency: priceCurrency }) + displayMoney(startingPrice) + subscriptionUnit({ price_unit: priceUnit, billing_period: billingPeriod, pricing_model: pricingModel }) + '/mo'
     : pricingModel === 'free'
     ? 'Free'
     : pricingModel === 'freemium'

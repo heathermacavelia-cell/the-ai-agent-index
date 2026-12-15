@@ -1,7 +1,7 @@
 'use client'
 import AgentLogo from '@/components/AgentLogo'
 import McpMark from '@/components/McpMark'
-import { formatCardPrice, money, currencyPrefix, isOneTime } from '@/lib/price'
+import { formatCardPrice, displayMoney, currencyPrefix, isOneTime } from '@/lib/price'
 import { CATEGORY_SHORT_LABELS } from '@/lib/categories'
 
 interface StackAgent {
@@ -70,7 +70,7 @@ export default function StackCard({ name, slug, tagline, workflow_goal, primary_
   const mixedCurrency = currencies.length > 1
 
   const priceLabel = combinedRounded > 0 && !mixedCurrency
-    ? `From ${currencyPrefix({ price_currency: currencies[0] })}${money(combinedRounded)}/mo combined`
+    ? `From ${currencyPrefix({ price_currency: currencies[0] })}${displayMoney(combinedRounded)}/mo combined`
     : null
 
     const priceCaveat =

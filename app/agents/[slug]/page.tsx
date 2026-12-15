@@ -21,7 +21,7 @@ import PartnerTip from '@/components/PartnerTip'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import AgencySpotlight from '@/components/AgencySpotlight'
 import { displayRating } from '@/lib/rating'
-import { money, currencyPrefix, isPercentOfSpend, isOneTime, subscriptionUnitWord, annualOnlyPrice, formatPrice } from '@/lib/price'
+import { money, displayMoney, currencyPrefix, isPercentOfSpend, isOneTime, subscriptionUnitWord, annualOnlyPrice, formatPrice } from '@/lib/price'
 import { SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { getAgentTestSummary } from '@/lib/agentTests'
 import { isVendorSupplied, vendorFieldsText, VENDOR_SUPPLIED_LABEL } from '@/lib/vendorSupplied'
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'America/Toronto' })
 
   const pricingStr = agent.starting_price != null && agent.starting_price > 0 && isOneTime(agent)
-    ? `${currencyPrefix(agent)}${money(agent.starting_price)} one-time`
+    ? `${currencyPrefix(agent)}${displayMoney(agent.starting_price)} one-time`
     : agent.starting_price != null && agent.starting_price > 0 && !isPercentOfSpend(agent)
     // The shared formatter, not a local '/mo' (2026-12-14): a usage price reads
     // "$9 per run" and a yearly-only price "$2,000/yr (...)", never "/mo".

@@ -13,7 +13,7 @@ import RelatedGuides from '@/components/RelatedGuides'
 import AgencySpotlight from '@/components/AgencySpotlight'
 import { resolveRating } from '@/lib/rating'
 import { customerSegmentLabel, dataTrainingLabel, SLUG_TO_CATEGORY } from '@/lib/taxonomy'
-import { money, currencyPrefix, formatStars, subscriptionUnit, isOneTime, annualOnlyPrice } from '@/lib/price'
+import { displayMoney, currencyPrefix, formatStars, subscriptionUnit, isOneTime, annualOnlyPrice } from '@/lib/price'
 import { ANY_VAR_REGEX, buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { auditStateLabel, hasVendorLink, isVendorSupplied, mcpClaimText, perVendor, vendorClaims, vendorFields, vendorFieldsText } from '@/lib/vendorSupplied'
 
@@ -45,7 +45,7 @@ function priceCellPrimary(ag: any): string {
   if (ag.pricing_model === 'discontinued') return 'Discontinued'
     if (ag.starting_price === 0 || ag.pricing_model === 'free') return 'Free'
   if (ag.starting_price == null) return 'Contact sales'
-  return currencyPrefix(ag) + money(ag.starting_price)
+  return currencyPrefix(ag) + displayMoney(ag.starting_price)
 }
 
 function priceCellQualifier(ag: any): string {
@@ -55,7 +55,7 @@ function priceCellQualifier(ag: any): string {
   // Billed yearly only: the cell keeps the monthly figure (it sits next to
   // another product's price) and names the yearly charge (2026-12-14).
   const yearly = annualOnlyPrice(ag)
-  if (yearly !== null) return subscriptionUnit(ag) + '/mo, billed yearly as ' + currencyPrefix(ag) + money(yearly)
+  if (yearly !== null) return subscriptionUnit(ag) + '/mo, billed yearly as ' + currencyPrefix(ag) + displayMoney(yearly)
   if (ag.billing_period === 'annual') return subscriptionUnit(ag) + '/mo, billed annually'
   return subscriptionUnit(ag) + '/mo'
 }
@@ -67,12 +67,12 @@ function priceSentence(ag: any): string {
   if (ag.starting_price == null) return ag.pricing_model === 'freemium'
     ? `${ag.name} has a free plan, and paid plans are priced on request.`
     : `${ag.name} uses a ${ag.pricing_model ?? 'custom'} model with pricing on request.`
-  if (isOneTime(ag)) return `${ag.name} is a one-time purchase at ${currencyPrefix(ag)}${money(ag.starting_price)}, not a subscription.`
+  if (isOneTime(ag)) return `${ag.name} is a one-time purchase at ${currencyPrefix(ag)}${displayMoney(ag.starting_price)}, not a subscription.`
   if (ag.billing_period === 'usage') {
     const unit = ag.price_unit ?? 'per unit'
     return ag.pricing_model === 'freemium'
-      ? `${ag.name} has a free plan, and paid usage is charged at ${currencyPrefix(ag)}${money(ag.starting_price)} ${unit}.`
-      : `${ag.name} uses a ${ag.pricing_model} model, charging ${currencyPrefix(ag)}${money(ag.starting_price)} ${unit}.`
+      ? `${ag.name} has a free plan, and paid usage is charged at ${currencyPrefix(ag)}${displayMoney(ag.starting_price)} ${unit}.`
+      : `${ag.name} uses a ${ag.pricing_model} model, charging ${currencyPrefix(ag)}${displayMoney(ag.starting_price)} ${unit}.`
   }
   // "(month-to-month costs more)" is only true when a monthly plan exists:
   // an annual-only contract has none (2026-12-14).
@@ -87,10 +87,10 @@ function priceSentence(ag: any): string {
   const yearly = annualOnlyPrice(ag)
   if (yearly !== null) {
     const lead = ag.pricing_model === 'freemium' ? `${ag.name} has a free plan, and paid plans start at ` : `${ag.name} uses a ${ag.pricing_model} model, starting at `
-    return `${lead}${currencyPrefix(ag)}${money(yearly)}${per} per year, billed yearly (${currencyPrefix(ag)}${money(ag.starting_price)}${per} per month).`
+    return `${lead}${currencyPrefix(ag)}${displayMoney(yearly)}${per} per year, billed yearly (${currencyPrefix(ag)}${displayMoney(ag.starting_price)}${per} per month).`
   }
-  if (ag.pricing_model === 'freemium') return `${ag.name} has a free plan, and paid plans start at ${currencyPrefix(ag)}${money(ag.starting_price)}${per}${qualifier}.`
-  return `${ag.name} uses a ${ag.pricing_model} model, starting at ${currencyPrefix(ag)}${money(ag.starting_price)}${per}${qualifier}.`
+  if (ag.pricing_model === 'freemium') return `${ag.name} has a free plan, and paid plans start at ${currencyPrefix(ag)}${displayMoney(ag.starting_price)}${per}${qualifier}.`
+  return `${ag.name} uses a ${ag.pricing_model} model, starting at ${currencyPrefix(ag)}${displayMoney(ag.starting_price)}${per}${qualifier}.`
 }
 
 async function buildResolver(
