@@ -8,6 +8,13 @@ import { createHmac } from 'crypto'
 
 export const SITE_URL = 'https://theaiagentindex.com'
 export const FOLLOW_UP_AFTER_DAYS = 7 // about five business days
+// 60-DAY CHECK-IN (Heather 2026-12-15): once the first email and its follow-up
+// are done, or the vendor already links to us, every free listing's address
+// gets a short "is your listing still right?" email every 60 days. The
+// follow-up's wording got vendors replying with corrections (Skillsize,
+// 12-15). Paying and affiliate listings are left out: we re-audit them on a
+// cycle and they get the vendor stats email.
+export const CHECK_IN_AFTER_DAYS = 60
 
 // Vendors who already link to us (GSC Links, 2026-11-16) and listings with an
 // open dispute. Matched against the vendor's email domain and website domain.
@@ -96,4 +103,20 @@ export function buildFollowUp(main: OutreachListing, firstSubject: string, unsub
     para('Hi ' + n + ' team,') +
     para('Quick check on this. If anything on ' + esc(possessive(main.name)) + ' listing is out of date, reply and I&rsquo;ll fix it: ' + link(SITE_URL + '/agents/' + main.slug))
   return { subject: 'Re: ' + firstSubject, html: shell(body, unsub, false) }
+}
+
+// emailedBefore: an outreach email already went to this address, so the
+// check-in replies in that thread ("Re: ..."). A vendor that linked to us
+// before we ever wrote gets the same check, introduced, under a new subject.
+export function buildCheckIn(main: OutreachListing, others: OutreachListing[], firstSubject: string, emailedBefore: boolean, unsub: string): { subject: string; html: string } {
+  const n = esc(main.name)
+  const check = 'If anything on ' + esc(possessive(main.name)) + ' listing is out of date, reply and I&rsquo;ll fix it: ' + link(SITE_URL + '/agents/' + main.slug)
+  const otherLine = others.length
+    ? para('Same for your other listing' + (others.length > 1 ? 's' : '') + ': ' +
+        others.map((o) => esc(o.name) + ' (' + link(SITE_URL + '/agents/' + o.slug) + ')').join(', ') + '.')
+    : ''
+  const body = emailedBefore
+    ? para('Hi ' + n + ' team,') + para('Quick check on this. ' + check) + otherLine
+    : para('Hi ' + n + ' team,') + para('I run The AI Agent Index. Thanks for linking to us.') + para('Quick check on your listing. ' + check) + otherLine
+  return { subject: emailedBefore ? 'Re: ' + firstSubject : firstSubject, html: shell(body, unsub, false) }
 }
