@@ -11,6 +11,7 @@ interface Review {
   reviewer_email: string
   created_at: string
   updated_at: string
+  is_approved?: boolean
   agent_id: string
   agents?: { name: string; slug: string }
 }
@@ -586,6 +587,7 @@ export default function AdminPage() {
                         <span style={{ fontWeight: 600, fontSize: '0.875rem', color: '#111827' }}>{review.reviewer_name}</span>
                         <span style={{ fontSize: '0.75rem', color: '#6B7280' }}>{review.reviewer_email}</span>
                         <span style={{ fontSize: '0.875rem', color: '#2563EB' }}>{'★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)}</span>
+                        {review.is_approved === false && <span title="The reviewer has not clicked the link in their confirmation email yet. The review is not on the site until they do." style={{ fontSize: '0.65rem', backgroundColor: '#FEF3C7', color: '#D97706', padding: '0.1rem 0.4rem', borderRadius: '9999px', fontWeight: 700 }}>Waiting for email confirmation</span>}
                       </div>
                       <p style={{ fontSize: '0.75rem', color: '#6B7280', marginBottom: '0.5rem' }}>On: <a href={'/agents/' + review.agents?.slug} target="_blank" style={{ color: '#2563EB', textDecoration: 'none' }}>{review.agents?.name ?? review.agent_id}</a>{' · '}{new Date(review.created_at).toLocaleDateString()}</p>
                       {review.comment && <p style={{ fontSize: '0.875rem', color: '#374151', lineHeight: 1.5 }}>{review.comment}</p>}
