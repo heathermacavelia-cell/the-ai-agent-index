@@ -181,7 +181,9 @@ function linkPieces(
   if (names.length === 0) return [processed]
   names.sort((a, b) => b.length - a.length)
   const escaped = names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const pattern = new RegExp('(?<![A-Za-z0-9_])(' + escaped.join('|') + ')(?![A-Za-z0-9_])', 'g')
+  // No lookbehind: Safari before 16.4 (older iPhones / iPads) throws on (?<!...). The
+  // character before a name is captured in group 1 instead and skipped (Sentry 1A/1R, 2026-12-20).
+  const pattern = new RegExp('(^|[^A-Za-z0-9_])(' + escaped.join('|') + ')(?![A-Za-z0-9_])', 'g')
   const parts: ReactNode[] = []
   // One Set for the WHOLE field: each agent is linked on its first mention only,
   // however many paragraphs the field is later split into.
@@ -189,10 +191,11 @@ function linkPieces(
   let lastIndex = 0
   let match: RegExpExecArray | null
   while ((match = pattern.exec(processed)) !== null) {
-    const name = match[1]
+    const name = match[2]
+    const start = match.index + match[1].length
     const slug = agentNameMap[name]
-    if (match.index > lastIndex) {
-      parts.push(processed.slice(lastIndex, match.index))
+    if (start > lastIndex) {
+      parts.push(processed.slice(lastIndex, start))
     }
     if (!slug || linked.has(name)) {
       parts.push(name)
@@ -200,7 +203,7 @@ function linkPieces(
       linked.add(name)
       parts.push(
         <Link
-          key={slug + '-' + match.index}
+          key={slug + '-' + start}
           href={'/agents/' + slug}
           style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}
         >
@@ -208,7 +211,7 @@ function linkPieces(
         </Link>
       )
     }
-    lastIndex = match.index + match[0].length
+    lastIndex = start + name.length
   }
   if (lastIndex < processed.length) {
     parts.push(processed.slice(lastIndex))

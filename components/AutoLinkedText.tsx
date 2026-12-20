@@ -48,30 +48,33 @@ export default function AutoLinkedText({
   if (names.length === 0) return <span style={style}>{text}</span>
 
   const escaped = names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const pattern = new RegExp('(?<![A-Za-z0-9_])(' + escaped.join('|') + ')(?![A-Za-z0-9_])', 'g')
+  // No lookbehind: Safari before 16.4 (older iPhones / iPads) throws on (?<!...). The
+  // character before a name is captured in group 1 instead and skipped (Sentry 1A/1R, 2026-12-20).
+  const pattern = new RegExp('(^|[^A-Za-z0-9_])(' + escaped.join('|') + ')(?![A-Za-z0-9_])', 'g')
   const parts: ReactNode[] = []
   const linked = new Set<string>()
   let lastIndex = 0
   let match: RegExpExecArray | null
 
   while ((match = pattern.exec(text)) !== null) {
-    const name = match[1]
+    const name = match[2]
+    const start = match.index + match[1].length
     const slug = agentNameMap[name]
     if (linked.has(name)) continue
     linked.add(name)
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index))
+    if (start > lastIndex) {
+      parts.push(text.slice(lastIndex, start))
     }
     parts.push(
       <Link
-        key={slug + '-' + match.index}
+        key={slug + '-' + start}
         href={'/agents/' + slug}
         style={LINK_STYLE}
       >
         {name}
       </Link>
     )
-    lastIndex = match.index + match[0].length
+    lastIndex = start + name.length
   }
 
   if (lastIndex < text.length) {
