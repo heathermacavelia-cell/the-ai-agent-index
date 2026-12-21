@@ -303,9 +303,10 @@ const SHOWN_NOTE = ' The second pair of numbers counts views of other pages that
 // "the AI Video Agents category page, 3 guides, 22 other listings in your category (your banner) and our homepage"
 function shownPlaces(s: Shown): string {
   const parts: string[] = []
-  for (const r of s.rows) if (r.path && r.label.includes('category page')) parts.push('the ' + esc(r.label.replace(/ \(your spotlight\)$/, '')))
+  for (const r of s.rows) if (r.path && r.label.includes('category page')) parts.push('the ' + esc(r.label.replace(/ \(your (spotlight|tip)\)$/, '')))
   if (s.guides > 0) parts.push(fmt(s.guides) + (s.guides === 1 ? ' guide' : ' guides'))
   if (s.strip_listings > 0) parts.push(fmt(s.strip_listings) + ' other ' + (s.strip_listings === 1 ? 'listing' : 'listings') + ' in your category (your banner)')
+  if (s.tip_listings > 0) parts.push(fmt(s.tip_listings) + ' other ' + (s.tip_listings === 1 ? 'listing' : 'listings') + ' (your tip)')
   if (s.rows.some((r) => r.path === '/')) parts.push('our homepage')
   if (parts.length === 0) return ''
   return parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1]

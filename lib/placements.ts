@@ -27,14 +27,16 @@ import { sameCompany } from '@/lib/sameCompany'
 //   strip          the sponsor's banner strip on the other listings in its category
 //   home-category  one of the three top-rated names on a homepage category card
 //   home-featured  the homepage Featured table, for a paying listing
+//   tip            a partner tip (components/PartnerTip.tsx) on the listing,
+//                  category page or integration page its row names (2026-12-21)
 // What is NOT recorded, because the page alone cannot say who was shown:
 //   - the homepage's rotating Featured and Recently Verified rows (random on every view)
 //   - the Similar agents box on a listing, the category page's grid and its
-//     Highest-rated box, search results, "Also consider" boxes and partner tips
+//     Highest-rated box, search results and "Also consider" boxes
 // A listing's own page, its comparison pages and its alternatives pages are
 // counted by vendor_stats() already and are never repeated here.
 
-export type PlacementKind = 'guide' | 'spotlight' | 'strip' | 'home-category' | 'home-featured'
+export type PlacementKind = 'guide' | 'spotlight' | 'strip' | 'home-category' | 'home-featured' | 'tip'
 
 export interface Placement {
   path: string
@@ -57,6 +59,9 @@ interface SponsorRow {
   tier: string | null
   category_slug: string | null
   agent_slug: string | null
+  target_agent_slugs: string[] | null
+  cta_url: string | null
+  tagline: string | null
 }
 
 type Supa = ReturnType<typeof createServiceClient>
@@ -99,7 +104,7 @@ export async function currentPlacements(svc: Supa): Promise<Placement[]> {
     getCategorySponsors(),
     svc
       .from('sponsors')
-      .select('tier, category_slug, agent_slug')
+      .select('tier, category_slug, agent_slug, target_agent_slugs, cta_url, tagline')
       .eq('is_active', true)
       .lte('start_date', today)
       .or(`end_date.is.null,end_date.gte.${today}`),
@@ -144,6 +149,30 @@ export async function currentPlacements(svc: Supa): Promise<Placement[]> {
       if (sameCompany(sponsor.developer, host.developer)) continue
       add('/agents/' + host.slug, sponsorSlug, 'strip')
     }
+  })
+
+  // Partner tips (components/PartnerTip.tsx). A tip row names its pages in
+  // target_agent_slugs: a listing slug, 'category:{slug}' or 'hub:{slug}'. The
+  // component needs cta_url and tagline, skips a tip for the page's own listing,
+  // and shows whichever qualifying row comes back first - so a page that two
+  // different vendors' tips qualify for cannot be credited to either.
+  const tipsByKey = new Map<string, Set<string>>()
+  for (const r of sponsors) {
+    if (r.tier !== 'partner-tip' || !r.agent_slug || !r.cta_url || !r.tagline || !Array.isArray(r.target_agent_slugs)) continue
+    for (const key of r.target_agent_slugs) {
+      if (typeof key !== 'string' || !key) continue
+      const pageSlug = key.startsWith('category:') ? key.slice(9) : key.startsWith('hub:') ? key.slice(4) : key
+      if (pageSlug === r.agent_slug) continue
+      tipsByKey.set(key, (tipsByKey.get(key) ?? new Set<string>()).add(r.agent_slug))
+    }
+  }
+  tipsByKey.forEach((tipSlugs, key) => {
+    if (tipSlugs.size !== 1) return
+    const tipSlug = Array.from(tipSlugs)[0]
+    if (!isActive(tipSlug)) return
+    if (key.startsWith('category:')) add('/' + key.slice(9), tipSlug, 'tip')
+    else if (key.startsWith('hub:')) add('/integrations/' + key.slice(4), tipSlug, 'tip')
+    else if (isActive(key)) add('/agents/' + key, tipSlug, 'tip')
   })
 
   // Homepage category cards: the same function, with the same inputs, the homepage calls.

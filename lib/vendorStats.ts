@@ -142,9 +142,11 @@ export interface Shown {
   // than the start of the period. Null when the whole period is covered.
   since: string | null
   rows: ShownRow[]
-  // Plain counts for a sentence: guides, other listings carrying the banner.
+  // Plain counts for a sentence: guides, other listings carrying the banner,
+  // other listings carrying a partner tip.
   guides: number
   strip_listings: number
+  tip_listings: number
 }
 
 type Svc = ReturnType<typeof createServiceClient>
@@ -165,25 +167,33 @@ export async function readShown(svc: Svc, slug: string, days: number, epoch: str
     for (const r of (rows ?? []) as { slug: string; title: string }[]) guideTitles.set(r.slug, r.title)
   }
   const categoryNames = new Map<string, string>()
-  if (raw.pages.some((p) => p.placements.includes('spotlight'))) {
+  if (raw.pages.some((p) => p.placements.includes('spotlight') || p.placements.includes('tip'))) {
     const { data: cats } = await svc.from('categories').select('slug, display_name')
     for (const r of (cats ?? []) as { slug: string; display_name: string }[]) categoryNames.set(r.slug, r.display_name)
   }
 
   const rows: ShownRow[] = []
   let stripHuman = 0, stripAi = 0, stripListings = 0, guides = 0
+  let tipHuman = 0, tipAi = 0, tipListings = 0
   for (const p of raw.pages) {
     const human = Number(p.human), ai = Number(p.ai)
     // The banner strip sits on many listings: one line for all of them.
     if (p.placements.length === 1 && p.placements[0] === 'strip') { stripHuman += human; stripAi += ai; stripListings++; continue }
+    // Partner tips on other listings: one line for all of them, like the strip.
+    if (p.placements.length === 1 && p.placements[0] === 'tip' && p.path.startsWith('/agents/')) { tipHuman += human; tipAi += ai; tipListings++; continue }
     let label = p.path
     if (p.path === '/') label = 'Homepage'
     else if (p.placements.includes('guide')) { guides++; const g = p.path.split('/')[3]; label = 'Guide: ' + (guideTitles.get(g) ?? g) }
     else if (p.placements.includes('spotlight')) { const c = p.path.slice(1); label = (categoryNames.get(c) ?? c) + ' category page (your spotlight)' }
+    else if (p.placements.includes('tip') && p.path.startsWith('/integrations/')) label = 'Integration page: ' + p.path.split('/')[2] + ' (your tip)'
+    else if (p.placements.includes('tip') && p.path.split('/').length === 2) { const c = p.path.slice(1); label = (categoryNames.get(c) ?? c) + ' category page (your tip)' }
     rows.push({ label, path: p.path, human, ai })
   }
   if (stripListings > 0) {
     rows.push({ label: 'Your banner on ' + stripListings + ' other ' + (stripListings === 1 ? 'listing' : 'listings') + ' in your category', path: null, human: stripHuman, ai: stripAi })
+  }
+  if (tipListings > 0) {
+    rows.push({ label: 'Your tip on ' + tipListings + ' other ' + (tipListings === 1 ? 'listing' : 'listings'), path: null, human: tipHuman, ai: tipAi })
   }
   rows.sort((a, b) => (b.human + b.ai) - (a.human + a.ai) || a.label.localeCompare(b.label))
 
@@ -196,6 +206,7 @@ export async function readShown(svc: Svc, slug: string, days: number, epoch: str
     rows,
     guides,
     strip_listings: stripListings,
+    tip_listings: tipListings,
   }
 }
 
