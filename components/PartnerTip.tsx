@@ -43,15 +43,30 @@ export default async function PartnerTip({ place, slug, flush = false }: { place
       backgroundColor: '#F8FAFC', borderRadius: '0.5rem',
       border: '1px solid #E2E8F0', padding: '1rem 1.25rem', margin: flush ? 0 : '1.5rem 0',
     }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.875rem', flexWrap: 'wrap' }}>
+      {/* Logo, text and button share one centre line (Heather 2026-12-21). A logo
+          we host fills an 80px square edge to edge, about the height of the text;
+          anything else falls back to the shared AgentLogo tile. */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <div style={{ flexShrink: 0, lineHeight: 0 }}>
-        <AgentLogo
-          name={agent.name}
-          websiteUrl={agent.website_url}
-          faviconDomain={agent.favicon_domain}
-          logoUrl={agent.logo_url}
-          size="md"
-        />
+        {agent.logo_url && (agent.logo_url.startsWith('/') || agent.logo_url.startsWith('https://theaiagentindex.com/')) ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={agent.logo_url}
+            alt={agent.name + ' logo'}
+            width={80}
+            height={80}
+            loading="lazy"
+            style={{ width: '5rem', height: '5rem', objectFit: 'cover', borderRadius: '0.625rem', border: '1px solid #E2E8F0', display: 'block', backgroundColor: 'white' }}
+          />
+        ) : (
+          <AgentLogo
+            name={agent.name}
+            websiteUrl={agent.website_url}
+            faviconDomain={agent.favicon_domain}
+            logoUrl={agent.logo_url}
+            size="lg"
+          />
+        )}
         </div>
         <div style={{ flex: 1, minWidth: '14rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
@@ -84,7 +99,7 @@ export default async function PartnerTip({ place, slug, flush = false }: { place
             padding: '0.45rem 0.875rem', borderRadius: '0.375rem',
             backgroundColor: '#2563EB', color: 'white',
             fontSize: '0.8125rem', fontWeight: 600, textDecoration: 'none',
-            whiteSpace: 'nowrap', flexShrink: 0, alignSelf: 'center',
+            whiteSpace: 'nowrap', flexShrink: 0,
           }}
         >
           {(tip.cta_text as string) ?? 'Learn more'} →
