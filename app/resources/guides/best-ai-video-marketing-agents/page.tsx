@@ -91,7 +91,7 @@ const comparisonRows = [
   { slug: 'descript', start: 'Free plan with 60 media minutes a month, no card', ai: 'Per editor, with monthly media minutes and AI credits for features such as Underlord, and media-minute top-ups' },
   { slug: 'creatify', start: 'Free plan with 10 credits a month, up to 2 watermarked video ads', ai: 'Monthly credits priced by model and output, shown before each generation. Unused credits roll over for one extra month' },
   { slug: 'adcreative-ai', start: 'Free trial with a card at sign-up, then paid plans', ai: 'Monthly credits. Ad videos, product videos and storytelling ads start on Professional, above the price on its card' },
-  { slug: 'superscale', start: 'Free plan with 3 credits a day, no card', ai: 'Credits from monthly packages, and a video costs 1 credit per 2 seconds' },
+  { slug: 'superscale', start: 'Free plan with 3 credits a day, no card', ai: 'Credits from monthly packages. A video costs 1 credit per second with Seedance, or per 2 seconds with HappyWan or Flux' },
   { slug: 'vidyard', start: 'Free plan with 15 AI videos, no card', ai: 'Per seat, with Video Agent as an add-on on paid plans' },
 ]
 
