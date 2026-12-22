@@ -228,7 +228,7 @@ export default function AgencySubmitForm() {
         <p style={{ fontSize: '1.5rem', fontWeight: 800, color: '#059669', marginBottom: '0.5rem' }}>Submission received!</p>
         <p style={{ fontSize: '1rem', color: '#065F46', lineHeight: 1.6, marginBottom: '1rem' }}>
           {/* 2026-12-01 (Heather): no week count, same as the agent form. */}
-          Your free listing is saved. We publish free agency listings in weekly batches, and will reach out if we need any additional details.
+          Your free submission is saved. We review free submissions as we reach them. There is no set date, and not every agency is listed. If yours qualifies, we will email you the day it goes live. If you have not heard from us, it is either still waiting or was not a fit.
         </p>
         {interestedInAds && (
           <p style={{ fontSize: '0.875rem', color: '#065F46' }}>

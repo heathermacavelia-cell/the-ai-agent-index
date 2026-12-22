@@ -218,11 +218,11 @@ export const AGENCY_TIERS: AgencyTierCard[] = [
     name: 'Free listing',
     price: 'Free',
     cadence: '',
-    tag: 'Published in weekly batches',
+    tag: 'No set date',
     summary: 'A basic listing: your name, main service, location and a link to your site.',
     points: [
       'A basic page: your name, your main service, location, team size, budget, tools and a link to your site',
-      'Published in our weekly batches after a short check, and we email you the day it goes live',
+      'Published if it qualifies, when we reach it. There is no set date, and we email you the day it goes live',
       'The link to your site is marked as unreviewed (rel="ugc")',
       'Verified agencies are shown on your page',
       'Open to client reviews',
@@ -274,15 +274,15 @@ export const TIERS: Tier[] = [
     name: 'Self-managed',
     price: 'Free',
     cadence: '',
-    // Since 2026-09-27 free listings have an ESTIMATED wait, calculated live in
-    // lib/freeQueue.ts. This string is only a fallback when the count is unreadable.
-    timeline: 'our weekly batches',
+    // 2026-12-21 (Heather): "weekly batches" was read as "mine is live within a
+    // week". Free listings have no set date, and not every submission is listed.
+    timeline: 'no set date',
     checkout: '',
     summary: 'Listed after a light check of the basics, with your data as you supply it.',
     points: [
       'A lighter check of the basics, and your listing says so',
       'The fields a reader needs: what it does, who it is for, category and pricing',
-      'Published in our weekly batches, oldest first, and we email you the day it goes live',
+      'Published if it qualifies, when we reach it. There is no set date, and we email you the day it goes live',
       'The link to your site is marked as unreviewed (rel="ugc")',
       'Open to community reviews',
     ],
@@ -675,7 +675,7 @@ export function isSpotlightCategory(category: string | null | undefined): boolea
 
 // --- FREE VS PAID TABLES, ruled 2026-12-09 (Heather: the tier is chosen FIRST) --
 // The rows of components/TierCompare on /submit and /submit-agency. true = a
-// tick, false = a dash, text = shown as written. EVERY ROW IS WHAT THE CODE DOES
+// tick, false = a cross, text = shown as written. EVERY ROW IS WHAT THE CODE DOES
 // FOR THAT TIER - change the code and the row together.
 export interface CompareRow { label: string; free: boolean | string; paid: boolean | string }
 export const AGENT_COMPARE_ROWS: CompareRow[] = [
@@ -689,7 +689,7 @@ export const AGENT_COMPARE_ROWS: CompareRow[] = [
   { label: 'Your logo on the listing', free: 'Your site icon', paid: true },
   { label: 'Eligible for our guides and alternatives pages', free: false, paid: true },
   { label: 'Marked "Editorially audited" in Find an Agent and placed first when the fit is equal', free: false, paid: true },
-  { label: 'Goes live', free: 'In weekly batches', paid: 'Within 3 business days' },
+  { label: 'Goes live', free: 'Only if it qualifies, no set date', paid: 'Within 3 business days' },
 ]
 // $99 a year shown by the month (Heather 2026-12-09). 99 / 12 = 8.25 exactly.
 export const VERIFIED_AGENCY_MONTHLY = '$8.25'
@@ -716,7 +716,7 @@ export const AGENCY_COMPARE_ROWS: CompareRow[] = [
   // live 30 days and read 25 times by 3 AI systems in 30 days. Change the rule and this row together.
   { label: 'Monthly stats: how often AI systems read your page', free: 'Three headline numbers, once your page is read 25 times in a month', paid: 'Full numbers: each AI system, clicks to your site, quote requests' },
   { label: 'Open to client reviews', free: true, paid: true },
-  { label: 'Goes live', free: 'In weekly batches', paid: 'Within ' + VERIFIED_AGENCY_TIMELINE },
+  { label: 'Goes live', free: 'Only if it qualifies, no set date', paid: 'Within ' + VERIFIED_AGENCY_TIMELINE },
 ]
 export interface SubmitFaq { q: string; a: string }
 export const AGENT_SUBMIT_FAQ: SubmitFaq[] = [

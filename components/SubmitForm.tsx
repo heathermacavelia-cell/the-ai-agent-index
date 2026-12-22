@@ -146,7 +146,7 @@ export default function SubmitForm({ aiReadsByCategory = {} }: { aiReadsByCatego
         Pay {chosen.price} to start your {chosen.name}
       </h2>
       <p style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.6, margin: '0 0 1.25rem' }}>
-        Your details for <strong>{form.name.trim()}</strong> are saved. Your {chosen.timeline} clock starts once payment clears. Changed your mind? You do not need to do anything. Without a payment, your listing moves to the free queue.
+        Your details for <strong>{form.name.trim()}</strong> are saved. Your {chosen.timeline} clock starts once payment clears. Changed your mind? You do not need to do anything. Without a payment, it is treated as a free submission, which has no set date.
       </p>
       {chosen.checkout ? (
         <>
@@ -199,7 +199,7 @@ export default function SubmitForm({ aiReadsByCategory = {} }: { aiReadsByCatego
               Thanks, {form.name.trim()} is saved.
             </p>
             <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>
-              We check that the product qualifies, then publish your details as you supplied them, marked as not audited. Free listings go live in weekly batches, and we will email you the day yours does.
+              Free submissions are reviewed as we reach them. There is no set date, and not every submission is listed. If yours qualifies, we publish your details as you supplied them, marked as not audited, and email you the day it goes live. If you have not heard from us, it is either still waiting or was not a fit.
             </p>
           </div>
           <div style={{ backgroundColor: '#0B1220', borderRadius: '0.75rem', padding: '1.25rem', marginTop: '0.875rem', color: 'white' }}>

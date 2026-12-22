@@ -77,20 +77,20 @@ export function buildReminder(args: {
         para('Hi,') +
         para('Thanks for submitting ' + n + ". It's saved. If you'd like " + offer + ', you can finish checkout here and be live within ' + (agent ? '3 business days' : VERIFIED_AGENCY_TIMELINE) + ':') +
         button(pay, payLabel) +
-        para("If you've already paid, thank you, and please ignore this. If you'd rather list for free, there's nothing to do. It moves to the free queue in a week, and I'll email you the day it goes live."),
+        para("If you've already paid, thank you, and please ignore this. If you'd rather list for free, there's nothing to do. It moves to the free submissions in a week. Those have no set date, and I'll email you the day it goes live if it qualifies."),
         unsub
       ),
     }
   }
 
   return {
-    subject: args.name + (plural ? ' are in line for free listings' : ' is in line for a free listing'),
+    subject: args.name + (plural ? ': your free submissions are saved' : ': your free submission is saved'),
     html: shell(
       para('Hi,') +
       para('Thanks for submitting ' + n + '. ' + (plural ? "They're" : "It's") + " saved and you don't need to do anything else.") +
-      // 2026-12-09 (Heather): a free listing is a basic page, published in weekly
-      // batches. The offer says what the paid listing adds, not that it is faster.
-      para('We publish free listings in weekly batches. I\'ll email you the day ' + (plural ? 'each one goes' : 'yours goes') + ' live.') +
+      // 2026-12-21 (Heather): no "weekly batches", it was read as a promise of a
+      // week. The offer says what the paid listing adds, not that it is faster.
+      para('We review free submissions as we reach them, so there is no set date, and not every submission is listed. ' + (plural ? 'If one qualifies, I\'ll email you the day it goes live.' : 'If yours qualifies, I\'ll email you the day it goes live.')) +
       para(agent
         ? "If you'd rather have the audited listing, the $39 Editorial Review gets you live within 3 business days. We collect the details from your own site, check your pricing, features and MCP status against it, and rate the listing."
         : "If you'd rather have the full profile, Verified Agency (" + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ') gets you live within ' + VERIFIED_AGENCY_TIMELINE + ' with every service you offer and your own description. We check your listing against your own site and add the Verified Agency badge.') +

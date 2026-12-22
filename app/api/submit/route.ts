@@ -345,7 +345,7 @@ export async function POST(req: NextRequest) {
       } else {
         // 2026-11-25 (Heather): no week count and no $129 pitch to a free submitter.
         nextSteps =
-          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Your free submission is saved. We check that the product qualifies, then publish the details you supplied as you wrote them, marked as supplied by the vendor and not audited. A free listing does not link to your site. Free listings go live in weekly batches, and we will email you the day yours does.</p>' +
+          '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">Your free submission is saved. We review free submissions as we reach them. There is no set date, and not every submission is listed. If yours qualifies, we publish the details you supplied as you wrote them, marked as supplied by the vendor and not audited, and email you the day it goes live. A free listing does not link to your site. If you have not heard from us, it is either still waiting or was not a fit.</p>' +
           '<p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6">If you would rather have the audited listing, a one-time Editorial Review is $39 and gets you live within 3 business days, with a link to your site. Our editors research and write it from your own site. Use the same agent name at checkout so we can match it.</p>' +
           button(EDITORIAL_REVIEW_PAYMENT_LINK, 'Get the Editorial Review: $39') +
           '<p style="margin:0;font-size:13px;color:#6B7280;line-height:1.6">Refunded in full if your agent does not qualify. Your free submission stands either way.</p>'

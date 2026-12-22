@@ -16,7 +16,7 @@ const PALETTE = {
 
 function Cell({ value, yes, no }: { value: boolean | string; yes: string; no: string }): ReactNode {
   if (value === true) return <span style={{ color: yes, fontWeight: 800 }} aria-label="Yes">&#10003;</span>
-  if (value === false) return <span style={{ color: no }} aria-label="No">&ndash;</span>
+  if (value === false) return <span style={{ color: no, fontWeight: 800 }} aria-label="Not included">&#10005;</span>
   return <span>{value}</span>
 }
 
@@ -73,7 +73,7 @@ export default function TierCompare({ rows, free, paid, title = 'Choose your lis
           {rows.map(r => (
             <tr key={r.label}>
               <th scope="row" style={{ ...td, textAlign: 'left', fontWeight: 500, padding: '0.625rem 0.75rem 0.625rem 1rem' }}>{r.label}</th>
-              <td style={td}><Cell value={r.free} yes={muted} no={dark ? '#4B5563' : '#D1D5DB'} /></td>
+              <td style={td}><Cell value={r.free} yes={muted} no={dark ? '#F87171' : '#DC2626'} /></td>
               <td style={{ ...td, backgroundColor: paidBg, borderLeft: paidEdge, borderRight: paidEdge, color: head, fontWeight: 600 }}><Cell value={r.paid} yes={c.strong} no={muted} /></td>
             </tr>
           ))}
