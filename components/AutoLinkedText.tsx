@@ -60,8 +60,9 @@ export default function AutoLinkedText({
     const name = match[2]
     const start = match.index + match[1].length
     const slug = agentNameMap[name]
-    if (linked.has(name)) continue
-    linked.add(name)
+    // Keyed on the slug: an old name and the new one share a page.
+    if (linked.has(slug)) continue
+    linked.add(slug)
     if (start > lastIndex) {
       parts.push(text.slice(lastIndex, start))
     }

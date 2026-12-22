@@ -256,7 +256,7 @@ export default async function BestAIAgentsForB2BProspecting() {
           <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#111827', marginBottom: '1.25rem' }}>Frequently asked questions</h2>
           <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '1rem' }}>
             {faqItems.map(({ q, a }) => (
-              <div key={q} style={{ border: '1px solid #E5E7EB', borderRadius: '0.5rem', padding: '1.25rem' }}>
+              <div key={t(q)} style={{ border: '1px solid #E5E7EB', borderRadius: '0.5rem', padding: '1.25rem' }}>
                 <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#111827', marginBottom: '0.5rem' }}>{t(q)}</h3>
                 <p style={{ fontSize: '0.875rem', color: '#4B5563', lineHeight: 1.7, margin: 0 }}>{t(a)}</p>
               </div>

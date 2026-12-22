@@ -6,6 +6,7 @@ import type { VendorBoxData } from '@/components/VendorListingBox'
 import { EDITOR_PERSON } from '@/lib/editor'
 import { canonicalPairSlug } from '@/lib/compareOrder'
 import { pickSimilarAgents } from '@/lib/similarAgents'
+import { addNameAliases } from '@/lib/nameAliases'
 import { headers } from 'next/headers'
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -138,7 +139,7 @@ export default async function AgentPage({ params }: Props) {
   // At ~5K listings this should move to a Supabase RPC for performance.
   const { data: candidatePool } = await supabase
     .from('agents')
-    .select('id, name, slug, short_description, rating_avg, capability_tags, primary_category, agent_type, last_verified_at, vendor_supplied')
+    .select('id, name, slug, short_description, rating_avg, capability_tags, primary_category, agent_type, pricing_model, last_verified_at, vendor_supplied')
     .eq('is_active', true)
     .neq('slug', params.slug)
 
@@ -169,6 +170,8 @@ export default async function AgentPage({ params }: Props) {
       agentNameMap[c.name] = c.slug
     }
   }
+  // Old names still link after a rename ('Cursor' -> Grok Build).
+  addNameAliases(agentNameMap)
 
   // ----- Price map for {{slug.starting_price}} template variables -----
   const textToScan = [

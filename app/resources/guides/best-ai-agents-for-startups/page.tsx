@@ -44,7 +44,7 @@ const GUIDE_GROUPS: GuideGroup[] = [
   },
   {
     heading: 'Engineering',
-    intro: 'An AI code editor and coding agent for technical founders. Turn on Privacy Mode: with it off, Cursor may use your code and prompts to train its models. The entry paid plan runs only Grok models and has no cloud agents. Third-party models and cloud agents start on Premium.',
+    intro: 'An AI code editor and coding agent for technical founders. Turn on Privacy Mode: with it off, the vendor may use your code and prompts to train its models. The entry paid plan runs only Grok models and has no cloud agents. Third-party models and cloud agents start on Premium.',
     slugs: ['cursor'],
   },
 ]
@@ -62,11 +62,11 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: '8 AI Agents for Lean Startup Teams (2026)',
-  description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Cursor for code. Chosen for startup budgets and setup speed. Independently researched.',
+  description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Grok Build for code. Chosen for startup budgets and setup speed. Independently researched.',
   openGraph: {
     images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],
     title: '8 AI Agents for Lean Startup Teams (2026)',
-    description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Cursor for code. Chosen for startup budgets and setup speed. Independently researched.',
+    description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Grok Build for code. Chosen for startup budgets and setup speed. Independently researched.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-startups',
     type: 'article',
     siteName: 'The AI Agent Index',
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     images: ['https://theaiagentindex.com/og-image-2026-11.png'],
     title: '8 AI Agents for Lean Startup Teams (2026)',
-    description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Cursor for code. Chosen for startup budgets and setup speed. Independently researched.',
+    description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Grok Build for code. Chosen for startup budgets and setup speed. Independently researched.',
   },
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-startups',
@@ -142,7 +142,7 @@ export default async function BestAIAgentsForStartupsPage() {
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
     headline: 'Best AI Agents for Startups (2026)',
-    description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Cursor for code. Chosen for startup budgets and setup speed.',
+    description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Grok Build for code. Chosen for startup budgets and setup speed.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-startups',
     ...(published ? { datePublished: published } : {}),
     ...(audited ? { dateModified: audited } : {}),

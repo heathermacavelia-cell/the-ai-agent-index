@@ -185,7 +185,8 @@ function linkPieces(
   // character before a name is captured in group 1 instead and skipped (Sentry 1A/1R, 2026-12-20).
   const pattern = new RegExp('(^|[^A-Za-z0-9_])(' + escaped.join('|') + ')(?![A-Za-z0-9_])', 'g')
   const parts: ReactNode[] = []
-  // One Set for the WHOLE field: each agent is linked on its first mention only,
+  // One Set of SLUGS for the WHOLE field: each agent is linked on its first mention only,
+  // whichever of its names is used (an old name and the new one share a page),
   // however many paragraphs the field is later split into.
   const linked = new Set<string>()
   let lastIndex = 0
@@ -197,10 +198,10 @@ function linkPieces(
     if (start > lastIndex) {
       parts.push(processed.slice(lastIndex, start))
     }
-    if (!slug || linked.has(name)) {
+    if (!slug || linked.has(slug)) {
       parts.push(name)
     } else {
-      linked.add(name)
+      linked.add(slug)
       parts.push(
         <Link
           key={slug + '-' + start}

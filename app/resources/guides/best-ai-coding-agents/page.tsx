@@ -45,7 +45,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-const DESCRIPTION = 'IDE, terminal and autonomous coding agents compared: Cursor, Claude Code, GitHub Copilot, Devin and more. SWE-bench context and tradeoffs.'
+const DESCRIPTION = 'IDE, terminal and autonomous coding agents compared: Grok Build (Cursor), Claude Code, GitHub Copilot, Devin and more. SWE-bench context and tradeoffs.'
 
 export const metadata: Metadata = {
   title: 'Best AI Coding Agents: IDE, Terminal and Autonomous (2026)',
@@ -281,7 +281,7 @@ export default async function BestAICodingAgentsPage() {
           <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: 0 }}>Technical explainer &#x2192;</p>
         </Link>
         <Link href="/alternatives/cursor-alternatives" style={{ backgroundColor: 'white', borderRadius: '0.75rem', border: '1px solid #E5E7EB', padding: '1rem', textDecoration: 'none', display: 'block' }}>
-          <p style={{ fontWeight: 600, fontSize: '0.875rem', color: '#111827', marginBottom: '0.25rem' }}>Cursor Alternatives</p>
+          <p style={{ fontWeight: 600, fontSize: '0.875rem', color: '#111827', marginBottom: '0.25rem' }}>Cursor (Grok Build) Alternatives</p>
           <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: 0 }}>Compare options &#x2192;</p>
         </Link>
         <Link href="/alternatives/github-copilot-alternatives" style={{ backgroundColor: 'white', borderRadius: '0.75rem', border: '1px solid #E5E7EB', padding: '1rem', textDecoration: 'none', display: 'block' }}>

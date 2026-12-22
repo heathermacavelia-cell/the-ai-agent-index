@@ -88,7 +88,7 @@ export default async function Footer() {
             <p style={{ color: 'white', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.875rem' }}>Compare</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {[
-                ['Cursor vs GitHub Copilot', '/compare/cursor-vs-github-copilot'],
+                ['Grok Build (Cursor) vs GitHub Copilot', '/compare/cursor-vs-github-copilot'],
                 ['Intercom Fin vs Zendesk AI', '/compare/intercom-fin-vs-zendesk-ai'],
                 ['Gong vs Clari', '/compare/gong-vs-clari'],
                 ['Jasper vs Copy.ai', '/compare/jasper-vs-copy-ai'],

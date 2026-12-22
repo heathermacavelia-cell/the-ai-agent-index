@@ -255,7 +255,7 @@ export default async function MultiAgentOrchestrationPage() {
               ['{{mastra.name}}', 'Agents and workflows in TypeScript; open-source framework with a hosted platform with paid tiers', 'Medium', 'Yes'],
               ['{{make.name}} / {{zapier.name}}', 'No-code visual workflows (both also offer agent products)', 'Low', 'No'],
             ].map(([framework, bestFor, level, oss]) => (
-              <tr key={framework} style={{ borderBottom: '1px solid #F3F4F6' }}>
+              <tr key={t(framework)} style={{ borderBottom: '1px solid #F3F4F6' }}>
                 <td style={{ padding: '0.75rem 1rem', color: '#111827', fontWeight: 600 }}>{t(framework)}</td>
                 <td style={{ padding: '0.75rem 1rem', color: '#4B5563' }}>{t(bestFor)}</td>
                 <td style={{ padding: '0.75rem 1rem', color: '#4B5563' }}>{level}</td>

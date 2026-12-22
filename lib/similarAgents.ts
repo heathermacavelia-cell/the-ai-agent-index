@@ -8,12 +8,19 @@
 //   1. Only audited listings are ever shown (ruling: free, unrated listings
 //      get no Similar Agents slot). This also covers vendor-supplied listings.
 //   2. Listings we have written a comparison against come first, so the
-//      Compare link lands on a written verdict. Two-way pages before three-way.
+//      Compare link lands on a written verdict. Two-way pages only: a three-way
+//      page is a small nudge, because it filled HubSpot Sales Hub's box with
+//      chat products and left out every other CRM (2026-12-22).
 //   3. Everything else is ranked by how alike the two products are: same agent
 //      type, shared capability tags, same category.
 //   4. A listing named in this page's own "best for" paragraph gets a small
 //      nudge. It can reorder close matches. It cannot beat rule 2 or a much
 //      closer match, so a sentence added to a listing cannot buy a slot.
+//   5. A product nobody new can buy is never shown (2026-12-22): it has shut
+//      down, or it is closed to new customers.
+//   6. A listing that shares only tags - different type, different category,
+//      never compared or named - comes last. Tags alone put a legal research
+//      tool in the box of an AI memory product (2026-12-22).
 //
 // What is deliberately NOT in the score: the community star rating, and the
 // number of tags a listing carries. Tag likeness is measured as a share of
@@ -26,7 +33,18 @@ const TAG_WEIGHT = 60
 const CATEGORY_WEIGHT = 8
 const NAMED_PEER_WEIGHT = 25
 const TWO_WAY_COMPARISON = 2000
-const THREE_WAY_COMPARISON = 1000
+const THREE_WAY_COMPARISON = 20
+const TAGS_ONLY_PENALTY = 100
+
+/**
+ * Still listed, but closed to anyone new. A shut-down product normally carries
+ * pricing_model = 'discontinued' and needs no entry here. These three do not:
+ * their pricing_model still describes the people who already have them.
+ *   roo-code                        shut down May 15, 2026, still installable
+ *   drift-conversational-marketing  closed to new customers, moved to 1mind
+ *   gemini-cli                      limited to existing customers and paid API keys
+ */
+const CLOSED_TO_NEW_USERS = new Set<string>(['roo-code', 'drift-conversational-marketing', 'gemini-cli'])
 
 export interface SimilarCandidate {
   id: string
@@ -37,6 +55,7 @@ export interface SimilarCandidate {
   capability_tags: string[] | null
   primary_category: string | null
   agent_type: string | null
+  pricing_model?: string | null
   last_verified_at: string | null
   vendor_supplied?: boolean | null
 }
@@ -110,6 +129,7 @@ export function pickSimilarAgents<C extends SimilarCandidate>(
   for (const c of pool) {
     if (c.slug === agent.slug) continue
     if (!c.last_verified_at) continue // rule 1
+    if (c.pricing_model === 'discontinued' || CLOSED_TO_NEW_USERS.has(c.slug)) continue // rule 5
 
     const candidateTags = new Set(c.capability_tags ?? [])
     let sharedSquares = 0
@@ -125,13 +145,17 @@ export function pickSimilarAgents<C extends SimilarCandidate>(
 
     if (!sameType && sharedCount === 0 && !sameCategory && !isNamed && comparison === 0) continue
 
+    const tagsOnly = !sameType && !sameCategory && !isNamed && comparison === 0 // rule 6
+
     const score =
-      comparison +
+      comparison -
+      (tagsOnly ? TAGS_ONLY_PENALTY : 0) +
       (sameType ? TYPE_WEIGHT : 0) +
       tagLikeness * TAG_WEIGHT +
       (sameCategory ? CATEGORY_WEIGHT : 0) +
       (isNamed ? NAMED_PEER_WEIGHT : 0)
-    scored.push({ c, score })
+    // Rounded so that two listings with the same tags in a different order really tie.
+    scored.push({ c, score: Math.round(score * 1e6) / 1e6 })
   }
 
   // Equal scores fall back to the slug, so a box never reshuffles between two loads.

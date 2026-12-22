@@ -1,3 +1,4 @@
+import { addNameAliases } from '@/lib/nameAliases'
 import { createClient } from '@/lib/supabase'
 import { EDITOR_PERSON } from '@/lib/editor'
 import Link from 'next/link'
@@ -128,6 +129,8 @@ export default async function DefinitionPage({ params }: Props) {
       agentNameMap[a.name] = a.slug
     }
   }
+  // Old names still link after a rename ('Cursor' -> Grok Build).
+  addNameAliases(agentNameMap)
   const linkedSlugs = new Set<string>()
   const linkify = buildLinkify(agentNameMap, linkedSlugs)
 

@@ -1,3 +1,4 @@
+import { addNameAliases } from '@/lib/nameAliases'
 import { trustLine } from '@/lib/trustLine'
 import { categoryLower } from '@/lib/categories'
 import { EDITOR_PERSON } from '@/lib/editor'
@@ -159,6 +160,8 @@ const getPageData = cache(async (slug: string) => {
       agentNameMap[a.name] = a.slug
     }
   }
+  // Old names still link after a rename ('Cursor' -> Grok Build).
+  addNameAliases(agentNameMap)
 
   // Resolve templates once, here, so every consumer below (page copy, visible
   // FAQ, and all three JSON-LD blocks) uses the same processed strings.
