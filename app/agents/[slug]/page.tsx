@@ -5,6 +5,7 @@ import { reviewedDate } from '@/lib/checkedLabel'
 import type { VendorBoxData } from '@/components/VendorListingBox'
 import { EDITOR_PERSON } from '@/lib/editor'
 import { canonicalPairSlug } from '@/lib/compareOrder'
+import { pickSimilarAgents } from '@/lib/similarAgents'
 import { headers } from 'next/headers'
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -30,13 +31,7 @@ interface Props {
   params: { slug: string }
 }
 
-// ============================================================
-// Similar Agents Algorithm — Tuning Knobs
-// ============================================================
-const AGENT_TYPE_WEIGHT = 50
-const IDF_SCALE = 6
-const SAME_CATEGORY_WEIGHT = 8
-const SIMILAR_AGENTS_LIMIT = 3
+// The Similar agents box is scored in lib/similarAgents.ts.
 
 
 
@@ -148,75 +143,21 @@ export default async function AgentPage({ params }: Props) {
     .neq('slug', params.slug)
 
   const pool = candidatePool ?? []
-  const currentTags: string[] = agent.capability_tags ?? []
-  const currentType: string | null = agent.agent_type ?? null
 
-  // ----- IDF computation -----
-  const tagDocFrequency = new Map<string, number>()
-  const allDocs = [agent, ...pool]
-  for (const doc of allDocs) {
-    const tags: string[] = doc.capability_tags ?? []
-    const uniqueTags = new Set(tags)
-    uniqueTags.forEach((t) => {
-      tagDocFrequency.set(t, (tagDocFrequency.get(t) ?? 0) + 1)
-    })
-  }
+  // Every active written comparison. They decide who leads the box
+  // (lib/similarAgents.ts) and which order a Compare link uses. If this read
+  // fails the box falls back to likeness alone; the page never fails on it.
+  const { data: writtenComparisons } = await supabase.from('comparisons').select('slug').eq('is_active', true)
+  const comparisonSlugs = (writtenComparisons ?? []).map((r: { slug: string }) => r.slug)
+  const editorialSet = new Set<string>(comparisonSlugs)
 
-  const totalDocs = allDocs.length
-  const idfWeight = (tag: string): number => {
-    const df = tagDocFrequency.get(tag) ?? 0
-    return Math.log((totalDocs + 1) / (df + 1)) + 1
-  }
-
-  // ----- Score each candidate -----
-  const currentTagSet = new Set(currentTags)
-
-  const scoredCandidates = pool.map((c) => {
-    const candidateTags: string[] = c.capability_tags ?? []
-    const sharedTags = candidateTags.filter((t) => currentTagSet.has(t))
-    const tagScore = sharedTags.reduce((sum, t) => sum + idfWeight(t), 0) * IDF_SCALE
-
-    const sameType = (currentType !== null && c.agent_type === currentType) ? 1 : 0
-    const typeScore = sameType * AGENT_TYPE_WEIGHT
-
-    const sameCategory = c.primary_category === agent.primary_category ? 1 : 0
-    const categoryScore = sameCategory * SAME_CATEGORY_WEIGHT
-
-    const score = typeScore + tagScore + categoryScore + (c.rating_avg ?? 0)
-    return {
-      ...c,
-      _score: score,
-      _sharedTagCount: sharedTags.length,
-      _sameType: sameType,
-    }
-  })
-
-  // Who may appear in the Similar agents box (Heather 2026-12-09 / 12-10):
-  //  - a vendor-supplied listing is never offered as a similar agent
-  //  - a listing we have not audited points only at audited ones
-  const similarAgents = scoredCandidates
-    .filter((c) => !isVendorSupplied(c) && (!!agent.last_verified_at || !!c.last_verified_at))
-    .filter((c) => c._sameType > 0 || c._sharedTagCount > 0 || c.primary_category === agent.primary_category)
-    .sort((a, b) => b._score - a._score)
-    .slice(0, SIMILAR_AGENTS_LIMIT)
-    .map(({ id, name, slug, short_description, rating_avg, capability_tags, last_verified_at }) => ({
-      id, name, slug, short_description, rating_avg, capability_tags, audited: !!last_verified_at
-    }))
-
-  // The compare links under the similar agents must point at the order the compare
-  // page serves, not the order it redirects (audit 2026-11-07).
-  const pairSlugs = similarAgents.flatMap((s) => [`${agent.slug}-vs-${s.slug}`, `${s.slug}-vs-${agent.slug}`])
-  const { data: editorialPairs } = pairSlugs.length
-    ? await supabase.from('comparisons').select('slug').in('slug', pairSlugs).eq('is_active', true)
-    : { data: [] as { slug: string }[] }
-  const editorialSet = new Set((editorialPairs ?? []).map((r: { slug: string }) => r.slug))
-  // Automatic comparison pages exist for every pair again (Heather 2026-12-10,
-  // reversing the 2026-12-07 audited-only rule), so every similar agent gets a
-  // Compare link. Who may appear in the box at all is decided above.
-  const similarWithCompare = similarAgents.map(({ audited, ...s }) => {
-    void audited
-    return { ...s, compare_slug: canonicalPairSlug(agent.slug, s.slug, editorialSet), can_compare: true }
-  })
+  // Who may appear, and in what order, is decided in lib/similarAgents.ts:
+  // audited listings only, written comparisons first, then likeness.
+  const similarWithCompare = pickSimilarAgents(agent, pool, comparisonSlugs).map(({ id, name, slug, short_description, rating_avg, capability_tags }) => ({
+    id, name, slug, short_description, rating_avg, capability_tags,
+    compare_slug: canonicalPairSlug(agent.slug, slug, editorialSet),
+    can_compare: true,
+  }))
 
   // ----- Agent name map for internal linking -----
   // Built from the already-fetched candidatePool — no extra query needed.
