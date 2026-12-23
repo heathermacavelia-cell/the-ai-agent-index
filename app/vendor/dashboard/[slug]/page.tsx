@@ -131,7 +131,7 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
           agent_slug: params.slug,
           token,
           vendor_notes: vendorNotes,
-          website_url: websiteUrl,
+          ...(agent?.can_edit_website === true ? { website_url: websiteUrl } : {}),
           logo_url: logoUrl,
           short_description: shortDescription,
           long_description: longDescription,
@@ -159,6 +159,9 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
       setSaving(false)
     }
   }
+
+  // Paid listings only (lib/vendorEditAccess.ts). The server enforces it too.
+  const canEditWebsite = agent?.can_edit_website === true
 
   if (loading) return <div style={{ maxWidth: '780px', margin: '4rem auto', padding: '0 1.5rem', textAlign: 'center', color: '#6B7280' }}>Loading your dashboard...</div>
   if (!token && statsToken) return (
@@ -213,7 +216,7 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1rem 1.25rem', marginBottom: '2rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', margin: 0 }}>
-        <strong>Your links and logo</strong> (website, logo, pricing page) update immediately. <strong>Everything else</strong> (descriptions, pricing details, tags, integrations) is reviewed by our team before going live to maintain data integrity.
+        <strong>Your {canEditWebsite ? 'links and logo' : 'logo and pricing page link'}</strong> {canEditWebsite ? '(website, logo, pricing page) ' : ''}update immediately. <strong>Everything else</strong> (descriptions, pricing details, tags, integrations) is reviewed by our team before going live to maintain data integrity.
         </p>
       </div>
 
@@ -229,8 +232,16 @@ export default function VendorDashboard({ params }: { params: { slug: string } }
 
         <div style={{ marginBottom: '1.25rem' }}>
           <label style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', color: '#374151', marginBottom: '0.375rem' }}>Website URL</label>
-          <input value={websiteUrl} onChange={e => setWebsiteUrl(e.target.value)}
-            style={{ width: '100%', padding: '0.625rem 0.875rem', border: '1px solid #D1D5DB', borderRadius: '0.5rem', fontSize: '0.875rem', boxSizing: 'border-box' as const }} />
+          {canEditWebsite ? (
+            <input value={websiteUrl} onChange={e => setWebsiteUrl(e.target.value)}
+              style={{ width: '100%', padding: '0.625rem 0.875rem', border: '1px solid #D1D5DB', borderRadius: '0.5rem', fontSize: '0.875rem', boxSizing: 'border-box' as const }} />
+          ) : (
+            <>
+              <input value={websiteUrl} readOnly aria-label="Website URL (locked)"
+                style={{ width: '100%', padding: '0.625rem 0.875rem', border: '1px solid #E5E7EB', borderRadius: '0.5rem', fontSize: '0.875rem', boxSizing: 'border-box' as const, backgroundColor: '#F3F4F6', color: '#6B7280' }} />
+              <p style={{ fontSize: '0.75rem', color: '#6B7280', marginTop: '0.25rem' }}>Changing this link is part of our paid listings. If your website has moved, tell us in the notes at the bottom of this page and we will correct it.</p>
+            </>
+          )}
         </div>
 
         <div style={{ marginBottom: '1.25rem' }}>

@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { canEditWebsite } from '@/lib/vendorEditAccess'
 
 // Vendor-owned facts apply immediately. Everything editorial or structural
 // goes through the review queue, per the propose-changes policy.
@@ -41,11 +42,15 @@ export async function POST(req: NextRequest) {
       .eq('id', claim.agent_id)
       .single()
 
+    // The website link is locked unless the listing is paid (lib/vendorEditAccess.ts).
+    const websiteUnlocked = canEditWebsite(currentAgent)
+
     const immediateUpdates: Record<string, unknown> = {}
     const approvalUpdates: Record<string, unknown> = {}
 
     for (const [key, value] of Object.entries(fields)) {
       if (value === null || value === undefined || value === '') continue
+      if (key === 'website_url' && !websiteUnlocked) continue
       const current = currentAgent?.[key]
       const isDifferent = Array.isArray(value)
         ? JSON.stringify(value.slice().sort()) !== JSON.stringify((Array.isArray(current) ? current.slice().sort() : []))

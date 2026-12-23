@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
 import { getEligibleBadges } from '@/lib/badges'
+import { canEditWebsite } from '@/lib/vendorEditAccess'
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
 
     const { data: agent } = await supabase
       .from('agents')
-      .select('name, slug, is_active, primary_category, mcp_status, pricing_transparency, editorial_rating, editorial_rating_notes, rating_avg, rating_count, website_url, logo_url, short_description, long_description, pricing_url, vendor_hook, vendor_managed, demo_video_url, pricing_model, starting_price, customer_segment, deployment_difficulty, deployment_method, integrations, capability_tags, industry_tags, supported_languages, security_certifications')
+      .select('name, slug, is_active, primary_category, mcp_status, pricing_transparency, editorial_rating, editorial_rating_notes, rating_avg, rating_count, website_url, logo_url, short_description, long_description, pricing_url, vendor_hook, vendor_managed, submitted_tier, last_verified_at, demo_video_url, pricing_model, starting_price, customer_segment, deployment_difficulty, deployment_method, integrations, capability_tags, industry_tags, supported_languages, security_certifications')
       .eq('id', claim.agent_id)
       .single()
 
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
 
     const badges = await getEligibleBadges(agent)
 
-    return NextResponse.json({ ...agent, earned_badges: badges.map(b => ({ type: b.type, label: b.label })) })
+    return NextResponse.json({ ...agent, can_edit_website: canEditWebsite(agent), earned_badges: badges.map(b => ({ type: b.type, label: b.label })) })
   } catch (err) {
     console.error(err)
     return NextResponse.json({ error: 'Failed' }, { status: 500 })
