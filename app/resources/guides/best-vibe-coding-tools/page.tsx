@@ -82,7 +82,7 @@ const faqItems = [
   },
   {
     q: 'What is the best vibe coding tool in 2026?',
-    a: 'It depends on what you are building. {{lovable.name}} and {{replit-agent.name}} suit full web apps, {{bolt-new.name}} suits starting from a Figma file or a design system, {{v0-vercel.name}} suits teams on Next.js and Vercel, and {{catdoes.name}} suits people who want iOS and Android apps. All of them have a free way to start, so build the same small app in two and compare.',
+    a: 'It depends on what you are building. {{lovable.name}} and {{replit-agent.name}} suit full web apps, {{bolt-new.name}} suits starting from a Figma file or a design system, {{v0-vercel.name}} suits teams on Next.js and Vercel, and {{catdoes.name}} and {{lovable.name}} suit people who want iOS and Android apps. All of them have a free way to start, so build the same small app in two and compare.',
   },
   {
     q: 'Do I need to know how to code?',
@@ -189,7 +189,7 @@ export default async function BestVibeCodingToolsPage() {
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '2.5rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
-          <strong>Quick recommendation:</strong> For a full web app, try <A s="lovable" r={refs} /> or <A s="replit-agent" r={refs} />. To start from a Figma file or a design system, try <A s="bolt-new" r={refs} />. For an iOS or Android app, look at <A s="catdoes" r={refs} />.
+          <strong>Quick recommendation:</strong> For a full web app, try <A s="lovable" r={refs} /> or <A s="replit-agent" r={refs} />. To start from a Figma file or a design system, try <A s="bolt-new" r={refs} />. For an iOS or Android app, look at <A s="catdoes" r={refs} />, or at <A s="lovable" r={refs} />, which added mobile apps in December 2026.
         </p>
       </div>
 
@@ -229,7 +229,7 @@ export default async function BestVibeCodingToolsPage() {
           <strong>Where the app lives.</strong> Check whether you can export the code and host it elsewhere before you build anything important. Each listing notes its own limits on hosting and code ownership. On <A s="catdoes" r={refs} />, public projects default to open licenses, so check that first.
         </p>
         <p style={para}>
-          <strong>App store rules.</strong> Mobile apps must pass Apple and Google review, and that is separate from getting the app to run. <A s="catdoes" r={refs} /> offers iOS and Android deploys from its Starter plan, which costs more than the starting price on its card; its Free and Core plans deploy to the web. You also need Apple and Google developer accounts. <A s="replit-agent" r={refs} /> can also build a native iOS app, and App Store submission needs an Apple Developer account there too.
+          <strong>App store rules.</strong> Mobile apps must pass Apple and Google review, and that is separate from getting the app to run. <A s="catdoes" r={refs} /> offers iOS and Android deploys from its Starter plan, which costs more than the starting price on its card; its Free and Core plans deploy to the web. You also need Apple and Google developer accounts. <A s="lovable" r={refs} /> builds iOS and Android apps on every plan, in beta, and you upload the Android build to Google Play yourself. <A s="replit-agent" r={refs} /> can also build a native iOS app, and App Store submission needs an Apple Developer account there too.
         </p>
         <p style={para}>
           <strong>Data training.</strong> Policies differ by plan, and your prompts can include business details. Each listing shows its data training status.
@@ -243,7 +243,7 @@ export default async function BestVibeCodingToolsPage() {
             { condition: 'you want a full web app with a backend', recommendation: <><A s="lovable" r={refs} /> or <A s="replit-agent" r={refs} /></> },
             { condition: 'you want to start from a Figma file or a design system', recommendation: <A s="bolt-new" r={refs} /> },
             { condition: 'you build on Next.js and deploy to Vercel', recommendation: <A s="v0-vercel" r={refs} /> },
-            { condition: 'you want an iOS or Android app', recommendation: <><A s="catdoes" r={refs} />, or <A s="replit-agent" r={refs} /> for iOS</> },
+            { condition: 'you want an iOS or Android app', recommendation: <><A s="catdoes" r={refs} /> or <A s="lovable" r={refs} />, or <A s="replit-agent" r={refs} /> for iOS</> },
             { condition: 'you already write code and want an AI editor', recommendation: <Link href="/resources/guides/best-ai-coding-agents" style={AGENT_LINK_STYLE}>Best AI coding agents</Link> },
           ].map((row, i) => (
             <div key={i} style={{ display: 'flex', gap: '1rem', padding: '0.875rem 1rem', backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.5rem', alignItems: 'flex-start', flexWrap: 'wrap' as const }}>
