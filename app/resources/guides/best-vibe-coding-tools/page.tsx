@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 // Prices are not shown here: the cards carry live pricing.
 const comparisonRows = [
   { slug: 'lovable', start: 'Free plan, no card', ai: 'Monthly credits, with rollover and top-ups on Pro' },
-  { slug: 'replit-agent', start: 'Free Starter plan with daily Agent credits', ai: 'Monthly credits on paid plans, then pay as you go' },
+  { slug: 'replit-agent', start: '3-day Core trial for eligible new builders', ai: 'Monthly credits on paid plans, then pay as you go' },
   { slug: 'bolt-new', start: 'Free plan with daily limits, no card', ai: 'Monthly tokens, and unused tokens roll over on Pro' },
   { slug: 'v0-vercel', start: 'Free plan with a daily message limit', ai: 'Monthly credits per user on paid plans, then buy more' },
   { slug: 'catdoes', start: 'Free plan with starter credits', ai: 'Monthly credits. Free and Core deploy to the web; iOS and Android deploys start on Starter, above the price on the card' },
@@ -82,7 +82,7 @@ const faqItems = [
   },
   {
     q: 'What is the best vibe coding tool in 2026?',
-    a: 'It depends on what you are building. {{lovable.name}} and {{replit-agent.name}} suit full web apps, {{bolt-new.name}} suits starting from a Figma file or a design system, {{v0-vercel.name}} suits teams on Next.js and Vercel, and {{catdoes.name}} and {{lovable.name}} suit people who want iOS and Android apps. All of them have a free way to start, so build the same small app in two and compare.',
+    a: 'It depends on what you are building. {{lovable.name}} and {{replit-agent.name}} suit full web apps, {{bolt-new.name}} suits starting from a Figma file or a design system, {{v0-vercel.name}} suits teams on Next.js and Vercel, and {{catdoes.name}} and {{lovable.name}} suit people who want iOS and Android apps. Most have a free plan, and Replit offers eligible new builders a short trial, so build the same small app in two and compare.',
   },
   {
     q: 'Do I need to know how to code?',
