@@ -2,26 +2,41 @@ export const dynamic = 'force-dynamic'
 
 import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { pageParam, pageHref, pageNumbers } from '@/lib/agencyList'
 
-export const metadata: Metadata = {
-  title: 'Changelog',
-  description: 'Recent updates, new agents, pricing changes and new integrations tracked across the AI Agent Index.',
-  alternates: {
-    canonical: 'https://theaiagentindex.com/changelog',
-  },
-  openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],
-    title: 'Changelog',
-    description: 'Recent updates, new agents, pricing changes and new integrations tracked across the AI Agent Index.',
-    url: 'https://theaiagentindex.com/changelog',
-    type: 'website',
-    siteName: 'The AI Agent Index',
-  },
-  twitter: { images: ['https://theaiagentindex.com/og-image-2026-11.png'],
-    card: 'summary',
-    title: 'Changelog',
-    description: 'Recent updates, new agents, pricing changes and new integrations tracked across the AI Agent Index.',
-  },
+const PAGE_URL = 'https://theaiagentindex.com/changelog'
+const META_DESC = 'Recent updates, new agents, pricing changes and new integrations tracked across the AI Agent Index.'
+
+// The database returns at most 1,000 rows per request, so one long page silently dropped the
+// oldest entries once the log passed 1,000. The log is read a page at a time: page 1 is
+// /changelog, older pages are /changelog?page=N, each with its own canonical. (2026-12-26)
+const PER_PAGE = 200
+
+type ChangelogProps = { searchParams?: { page?: string | string[] } }
+
+export async function generateMetadata({ searchParams }: ChangelogProps): Promise<Metadata> {
+  const page = pageParam(searchParams?.page)
+  const title = page > 1 ? `Changelog - Page ${page}` : 'Changelog'
+  const url = pageHref(PAGE_URL, page)
+  return {
+    title,
+    description: META_DESC,
+    alternates: { canonical: url },
+    openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }],
+      title,
+      description: META_DESC,
+      url,
+      type: 'website',
+      siteName: 'The AI Agent Index',
+    },
+    twitter: { images: ['https://theaiagentindex.com/og-image-2026-11.png'],
+      card: 'summary',
+      title,
+      description: META_DESC,
+    },
+  }
 }
 
 const TYPE_STYLES: Record<string, { label: string; color: string; bg: string }> = {
@@ -43,18 +58,48 @@ const TYPE_STYLES: Record<string, { label: string; color: string; bg: string }> 
   delisted: { label: 'Delisted', color: '#DC2626', bg: '#FEF2F2' },
 }
 
-export default async function ChangelogPage() {
+const PAGE_LINK = {
+  fontSize: '14px',
+  fontWeight: 600,
+  color: '#374151',
+  background: '#FFFFFF',
+  border: '1px solid #E5E7EB',
+  borderRadius: '8px',
+  padding: '8px 14px',
+  textDecoration: 'none',
+}
+
+export default async function ChangelogPage({ searchParams }: ChangelogProps) {
   const supabase = createClient()
+  const page = pageParam(searchParams?.page)
+  const from = (page - 1) * PER_PAGE
+
+  // The count is read first: asking for rows past the end of the table is an error, not an empty list.
+  const { count, error: countError } = await supabase
+    .from('changelog')
+    .select('id', { count: 'exact', head: true })
+  const total = count ?? 0
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE))
+  if (!countError && page > pages) notFound()
+
+  // Many entries share a date, so the id settles their order. Without it an entry could show on
+  // two pages, or on none.
   const { data: entries } = await supabase
     .from('changelog')
     .select('*')
     .order('published_at', { ascending: false })
+    .order('id', { ascending: true })
+    .range(from, from + PER_PAGE - 1)
 
   const items = entries ?? []
 
   // Only link entries whose listing is live. A delisted or deactivated agent's page
   // redirects or 404s, and a link to it wastes a crawl (audit 2026-11-07).
-  const { data: activeRows } = await supabase.from('agents').select('slug').eq('is_active', true)
+  // Only the slugs on this page are looked up, so the 1,000-row limit cannot drop a live listing.
+  const slugsHere = Array.from(new Set(items.map((e) => e.agent_slug as string | null).filter((s): s is string => !!s)))
+  const { data: activeRows } = slugsHere.length > 0
+    ? await supabase.from('agents').select('slug').eq('is_active', true).in('slug', slugsHere)
+    : { data: [] as { slug: string }[] }
   const activeSlugs = new Set((activeRows ?? []).map((r: { slug: string }) => r.slug))
   const liveSlug = (slug: string | null) => (slug && activeSlugs.has(slug) ? slug : null)
 
@@ -62,14 +107,15 @@ export default async function ChangelogPage() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'AI Agent Index Changelog',
+    numberOfItems: total,
     itemListElement: items.map((entry, i) => ({
       '@type': 'ListItem',
-      position: i + 1,
+      position: from + i + 1,
       name: entry.agent_name,
       description: entry.description,
       url: liveSlug(entry.agent_slug)
         ? `https://theaiagentindex.com/agents/${entry.agent_slug}`
-        : 'https://theaiagentindex.com/changelog',
+        : pageHref(PAGE_URL, page),
     })),
   }
 
@@ -98,7 +144,7 @@ export default async function ChangelogPage() {
         <div style={{ position: 'relative', paddingLeft: '24px', borderLeft: '2px solid #F3F4F6' }}>
           {items.map((entry) => {
             const typeStyle = TYPE_STYLES[entry.change_type] ?? { label: String(entry.change_type ?? '').replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase()) || 'Update', color: '#6B7280', bg: '#F9FAFB' }
-            const date = new Date(entry.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            const date = new Date(entry.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
             return (
               <div key={entry.id} style={{ marginBottom: '40px', position: 'relative' }}>
                 <div style={{ position: 'absolute', left: '-33px', top: '4px', width: '8px', height: '8px', borderRadius: '50%', background: typeStyle.color, border: '2px solid white' }} />
@@ -124,6 +170,18 @@ export default async function ChangelogPage() {
             )
           })}
         </div>
+      )}
+
+      {pages > 1 && (
+        <nav aria-label="Changelog pages" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '48px', paddingTop: '24px', borderTop: '1px solid #F3F4F6' }}>
+          {page > 1 && <Link href={pageHref('/changelog', page - 1)} rel="prev" prefetch={false} style={PAGE_LINK}>Newer</Link>}
+          {pageNumbers(page, pages).map((n, i) => n === 0
+            ? <span key={'gap' + i} aria-hidden="true" style={{ color: '#6B7280' }}>...</span>
+            : n === page
+              ? <span key={n} aria-current="page" style={{ ...PAGE_LINK, color: '#FFFFFF', background: '#2563EB', border: '1px solid #2563EB' }}>{n}</span>
+              : <Link key={n} href={pageHref('/changelog', n)} prefetch={false} aria-label={`Page ${n}`} style={PAGE_LINK}>{n}</Link>)}
+          {page < pages && <Link href={pageHref('/changelog', page + 1)} rel="next" prefetch={false} style={PAGE_LINK}>Older</Link>}
+        </nav>
       )}
     </div>
   )
