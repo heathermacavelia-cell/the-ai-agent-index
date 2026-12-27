@@ -51,7 +51,7 @@ export default function MethodologyPage() {
         How we research each listing at the vendor&apos;s own pages, what the rating measures, how often we re-check, and how paid placements are kept apart from all three. Everything here describes what we do now.
       </p>
       <p style={{ fontSize: '0.875rem', color: '#9CA3AF', marginBottom: '3rem' }}>
-        Last updated: November 2026
+        Last updated: December 2026
       </p>
 
       {/* Table of contents */}
@@ -102,7 +102,7 @@ export default function MethodologyPage() {
               <li>The changelog, release notes, blog, newsroom and investor releases, where launches, price changes, acquisitions and certifications are often announced first</li>
               <li>Security and trust pages, including trust, security and compliance subdomains, and the legal documents: terms, privacy policy and data processing addendum</li>
             </ul>
-            <p>Review sites (G2, Capterra, Trustpilot, Product Hunt and app stores) are read for their review counts and ratings, which feed the Independent Evidence score. They are never the source of a product fact: a feature, price or language that appears only on a third-party profile is not published.</p>
+            <p>Review sites (G2, Capterra, Trustpilot, Product Hunt, the Apple App Store and the Chrome Web Store) are read for their review counts and ratings, which feed the Independent Evidence score. They are never the source of a product fact: a feature, price or language that appears only on a third-party profile is not published.</p>
             <p>Each audit keeps a source record that ties every published fact to the page it was read on and the date it was read. Three rules govern what gets published:</p>
             <ul style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
               <li>Nothing is inferred. If a vendor does not publish a detail, we leave the field empty or say it is not published, rather than estimating it.</li>
@@ -226,15 +226,15 @@ export default function MethodologyPage() {
                     <span style={{ fontWeight: 700, color: '#111827', fontSize: '0.9375rem' }}>Independent evidence</span>
                     <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '0.2rem 0.5rem', borderRadius: '0.25rem' }}>30%</span>
                   </div>
-                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0.25rem 0 0' }}>Third-party validation beyond vendor claims. G2, analyst coverage, GitHub activity, Product Hunt signal, funding, documented deployments, and community reviews on The AI Agent Index. For specialized professional tools, institutional adoption signals also apply.</p>
+                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0.25rem 0 0' }}>Third-party validation beyond vendor claims. G2, app and extension store ratings, analyst coverage, GitHub activity, Product Hunt signal, funding, documented deployments, and community reviews on The AI Agent Index. For specialized professional tools, institutional adoption signals also apply.</p>
                 </div>
                 <div style={{ padding: '1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   {[
-                    ['5', '200+ verified reviews at 4.0+ on G2, Capterra, or Gartner Peer Insights, OR GitHub 100k+ stars, OR PH Product of the Year with 50+ verified reviews at 4.5+, OR Gartner Magic Quadrant Leader, OR 20+ individually named institutional customers confirmed in official press materials'],
-                    ['4', '50 to 199 reviews at 4.0+ on G2/Capterra/Gartner, Gartner MQ Leader or Challenger, GitHub 50k+ stars, 25+ reviews AND 200+ Product Hunt upvotes, $500M+ institutional funding, 10+ individually named institutional customers confirmed in official press, OR 5+ community reviews on The AI Agent Index'],
+                    ['5', '200+ reviews at 4.0+ or 100+ reviews at 4.8+ on G2, Capterra, Gartner Peer Insights, the Apple App Store, or the Chrome Web Store, OR GitHub 100k+ stars, OR PH Product of the Year with 50+ reviews at 4.5+, OR Gartner Magic Quadrant Leader, OR 20+ individually named institutional customers confirmed in official press materials'],
+                    ['4', '50 to 199 reviews at 4.0+ on the same review sites and stores, Gartner MQ Leader or Challenger, GitHub 50k+ stars, 25+ reviews AND 200+ Product Hunt upvotes, $500M+ institutional funding, 10+ individually named institutional customers confirmed in official press, OR 5+ community reviews on The AI Agent Index'],
                     ['3', 'G2 profile with under 25 reviews at 4.0+, Product Hunt 50 to 200 upvotes, GitHub 10k to 50k stars, $100M to $499M in confirmed funding, 3 to 9 individually named Fortune 500, government agency, or Tier-1 academic institution customers confirmed in official press, OR 1 to 4 community reviews on The AI Agent Index'],
                     ['2', 'Under 10 reviews across all platforms, Product Hunt under 50 upvotes, GitHub 500 to 10k stars, OR 1 to 2 individually named institutional customers confirmed in official press materials'],
-                    ['1', 'No independent evidence found across G2, Capterra, Gartner Peer Insights, Product Hunt, GitHub, Trustpilot, and The AI Agent Index, and no named institutional customers'],
+                    ['1', 'No independent evidence found across G2, Capterra, Gartner Peer Insights, the Apple App Store, the Chrome Web Store, Product Hunt, GitHub, Trustpilot, and The AI Agent Index, and no named institutional customers'],
                   ].map(([score, desc]) => (
                     <div key={score} style={{ display: 'flex', gap: '0.75rem', fontSize: '0.8125rem' }}>
                       <span style={{ fontWeight: 700, color: '#111827', flexShrink: 0, width: '1rem' }}>{score}</span>
@@ -244,12 +244,13 @@ export default function MethodologyPage() {
                 </div>
                 <div style={{ padding: '0 1.25rem 0.75rem' }}>
                   <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>A large review base rated below 4.0 is real evidence but not positive validation. It clears the bottom tiers and caps this score at 3, because the 4 and 5 tiers require reviews at 4.0 or above. Where that applies, we surface the low rating in the listing rather than hiding it behind vendor-reported statistics.</p>
+                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: '0.625rem 0 0' }}>Review counts from different sites can be added together. Apple App Store and Chrome Web Store ratings count only when the app or extension is the listed product itself and its seller is the vendor. Most store ratings are one-tap stars rather than written reviews. Google Play ratings are not counted.</p>
                 </div>
                 {/* Institutional signals callout */}
                 <div style={{ padding: '0 1.25rem 1.25rem' }}>
                   <div style={{ backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '0.5rem', padding: '0.875rem 1rem' }}>
                     <p style={{ fontSize: '0.8125rem', color: '#92400E', fontWeight: 600, marginBottom: '0.375rem' }}>Note: institutional signals for specialized professional tools</p>
-                    <p style={{ fontSize: '0.8125rem', color: '#78350F', lineHeight: 1.6, margin: 0 }}>For life sciences AI, legal AI, academic research platforms, and government-facing products, public review platforms structurally under-represent real adoption. Enterprise pharma teams, research institutions, government agencies, and major law firms operate under procurement constraints and NDAs that prevent public vendor reviews. For these tools, named customers confirmed in official vendor press releases or case studies count as qualifying evidence, but only after all standard signals (G2, Capterra, Gartner, Product Hunt, GitHub, Trustpilot) have been checked. Qualifying institutional categories: Fortune 500 companies, government agencies (FDA, NIH, EMA, NHS, etc.), Tier-1 research universities (top 50 globally by research output), AmLaw 100 law firms, and top 20 global financial institutions. Vendor claims of customer counts without individual names do not qualify on their own.</p>
+                    <p style={{ fontSize: '0.8125rem', color: '#78350F', lineHeight: 1.6, margin: 0 }}>For life sciences AI, legal AI, academic research platforms, and government-facing products, public review platforms structurally under-represent real adoption. Enterprise pharma teams, research institutions, government agencies, and major law firms operate under procurement constraints and NDAs that prevent public vendor reviews. For these tools, named customers confirmed in official vendor press releases or case studies count as qualifying evidence, but only after all standard signals (G2, Capterra, Gartner, the Apple App Store, the Chrome Web Store, Product Hunt, GitHub, Trustpilot) have been checked. Qualifying institutional categories: Fortune 500 companies, government agencies (FDA, NIH, EMA, NHS, etc.), Tier-1 research universities (top 50 globally by research output), AmLaw 100 law firms, and top 20 global financial institutions. Vendor claims of customer counts without individual names do not qualify on their own.</p>
                   </div>
                 </div>
               </div>
@@ -356,7 +357,7 @@ export default function MethodologyPage() {
               <li>Company website is live, accessible, and the product is generally available (not waitlist-only)</li>
               <li>The domain resolves to a real product, not a landing page or a coming-soon page</li>
               <li>Pricing is read from a live vendor source. Where a vendor publishes no pricing, we record that honestly as quote-only rather than guessing a number, and the Pricing Transparency sub-score reflects it</li>
-              <li>The product is discoverable on G2, Capterra, Gartner Peer Insights, Product Hunt, or GitHub with at least one independent signal, or, for specialized professional tools, through named institutional customers in official press materials</li>
+              <li>The product is discoverable on G2, Capterra, Gartner Peer Insights, the Apple App Store, the Chrome Web Store, Product Hunt, or GitHub with at least one independent signal, or, for specialized professional tools, through named institutional customers in official press materials</li>
               <li>MCP status is classified as server, client, both, or none against official company documentation only. Community-built servers and third-party wrappers do not count, and we default to the lower claim when the evidence is thin</li>
               <li>All data fields are sourced from the company&apos;s own documentation or a named third party, never inferred or assumed</li>
             </ol>

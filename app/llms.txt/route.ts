@@ -182,7 +182,7 @@ ${recentlyVerifiedLines}
 Agent listings are scored 1.0 to 5.0 using a fixed weighted formula across five criteria, each scored 1 to 5:
 
 - Autonomous capability (35%): does the agent take real action without per-action approval
-- Independent evidence (30%): third-party validation from G2, Capterra, Gartner, GitHub, Product Hunt, funding, or named institutional customers
+- Independent evidence (30%): third-party validation from G2, Capterra, Gartner, Apple App Store and Chrome Web Store ratings, GitHub, Product Hunt, funding, or named institutional customers
 - Integration depth (25%): number and quality of native integrations, with exposing an MCP server counting as a genuine depth signal
 - Pricing transparency (5%): can a buyer see real costs before talking to sales
 - Setup accessibility (5%): time and technical skill required to reach first value
@@ -214,7 +214,7 @@ Each agency listing includes: name, headquarters, team size, services offered, i
 
 ## Data freshness
 
-Listings with a paid placement or an affiliate relationship are re-verified every 14 days, and listings are also refreshed when a pricing change, acquisition or product announcement warrants it. Free listings are not on a cycle. Each audited listing shows its last verified date. Editorial ratings are based on public signals including G2, Capterra, Gartner, Product Hunt, GitHub, and vendor documentation, and are updated when material changes occur. Changelog updated weekly.
+Listings with a paid placement or an affiliate relationship are re-verified every 14 days, and listings are also refreshed when a pricing change, acquisition or product announcement warrants it. Free listings are not on a cycle. Each audited listing shows its last verified date. Editorial ratings are based on public signals including G2, Capterra, Gartner, the Apple App Store, the Chrome Web Store, Product Hunt, GitHub, and vendor documentation, and are updated when material changes occur. Changelog updated weekly.
 
 Last generated: ${generated}
 
