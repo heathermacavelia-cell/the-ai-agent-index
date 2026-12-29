@@ -415,7 +415,7 @@ export default function AgentPageClient({
       'annual-only': 'Plans are billed annually only.',
       'both': 'Monthly and annual billing are both offered.',
       'minimum-term': 'Plans carry a minimum term.',
-      'not-published': 'The vendor does not publish its contract terms.',
+      'not-published': 'The vendor does not publish its contract length.',
     }
     if (agent.contract_type && contract[agent.contract_type]) parts.push(contract[agent.contract_type])
     return parts.join(' ')
