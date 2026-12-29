@@ -419,6 +419,10 @@ export default function SubmitForm({ aiReadsByCategory = {} }: { aiReadsByCatego
           style={{ width: '100%', padding: '0.875rem', backgroundColor: submitting ? '#93C5FD' : '#2563EB', color: 'white', border: 'none', borderRadius: '0.625rem', fontSize: '1rem', fontWeight: 700, cursor: submitting ? 'not-allowed' : 'pointer' }}>
           {submitting ? 'Submitting...' : (isPaid ? 'Submit agent and continue to payment' : 'Submit agent')}
         </button>
+        {/* New tab, so a filled-in form is not lost. */}
+        <p style={{ fontSize: '0.75rem', color: '#6B7280', textAlign: 'center', lineHeight: 1.5, margin: 0 }}>
+          By submitting, you agree to our <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: '#2563EB', textDecoration: 'underline' }}>terms</a>.
+        </p>
       </div>
     </div>
       )}
