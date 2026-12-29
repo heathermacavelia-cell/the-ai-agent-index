@@ -477,6 +477,10 @@ export default function AgencySubmitForm() {
           ? 'You are not charged yet. Submit, then pay ' + VERIFIED_AGENCY_PRICE + ' ' + VERIFIED_AGENCY_PERIOD + ' on Stripe\'s secure checkout on the next screen.'
           : 'Free listings are never charged. Submissions are checked before publishing.'}
       </p>
+      {/* 2026-12-28 (Heather): the terms let a free listing change later, link included. New tab, so a filled-in form is not lost. */}
+      <p style={{ fontSize: '0.75rem', color: '#6B7280', textAlign: 'center', margin: 0 }}>
+        By submitting, you agree to our <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: '#2563EB', textDecoration: 'underline' }}>terms</a>.{isFree ? ' What a free listing includes, such as the link to your site, can change.' : ''}
+      </p>
     </div>
       )}
     </div>

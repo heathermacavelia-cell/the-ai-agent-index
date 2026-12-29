@@ -61,7 +61,8 @@ export async function sendAgencyLiveEmail(agency: AgencyEmailRow): Promise<boole
   // (paidAgencyLogo), plain website link (hasReviewedLink) and the Similar
   // verified agencies box on other pages (pickSimilarAgencies).
   const basicLine = basic
-    ? 'Your free listing shows your name, main service, location and a link to your site. '
+    // 2026-12-28 (Heather): never promise the link for good. /terms says the same.
+    ? 'Your free listing currently shows your name, main service, location and a link to your site. What a free listing includes can change (see theaiagentindex.com/terms). '
     : ''
   const verifiedWhat = 'we check your agency against your live site within ' + VERIFIED_AGENCY_TIMELINE + ', and your listing ' + (basic ? 'becomes a full profile page with all your services and your description, ' : 'gets ') + 'the Verified Agency badge with the date we checked, your own logo, a plain link to your site, a place above free listings, and a place in the "Similar verified agencies" box on other agencies\' pages. It renews yearly and you can cancel any time.'
   const reviewOfferText =
