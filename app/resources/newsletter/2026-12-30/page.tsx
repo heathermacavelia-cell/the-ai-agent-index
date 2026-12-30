@@ -71,7 +71,7 @@ export default function NewsletterIssue12() {
         <span>2027 dates <span style={{ fontFamily: MONO, color: '#64748B' }}>6</span></span>
         <span>Prices <span style={{ fontFamily: MONO, color: '#64748B' }}>9</span></span>
         <span>Ownership <span style={{ fontFamily: MONO, color: '#64748B' }}>3</span></span>
-        <span>Launches <span style={{ fontFamily: MONO, color: '#64748B' }}>11</span></span>
+        <span>Launches <span style={{ fontFamily: MONO, color: '#64748B' }}>10</span></span>
         <span>Spotlight</span>
         <span>New listings <span style={{ fontFamily: MONO, color: '#64748B' }}>16</span></span>
       </div>
@@ -85,13 +85,17 @@ export default function NewsletterIssue12() {
         <div style={{ padding: '0.375rem 1.5rem 1.25rem' }}>
           <div style={{ fontFamily: MONO, fontSize: '0.8125rem', letterSpacing: '0.15em', color: '#93C5FD', textAlign: 'center', marginBottom: 6 }}>2026 &rarr; 2027</div>
           <h2 style={{ fontSize: '2.125rem', lineHeight: 1.15, fontWeight: 700, color: '#FFFFFF', textAlign: 'center', margin: '0 0 1.125rem' }}>Happy New Year!</h2>
-          <p style={{ ...body, color: '#E2E8F0', marginBottom: '0.75rem' }}>We added our first agents to the index in March. Today there are 822 of them, and keeping up with what they cost and what they do has kept me busy.</p>
+          <p style={{ ...body, color: '#E2E8F0', marginBottom: '0.75rem' }}>We added our first agents to the index in March. Today there are 822, plus 218 <a href="/ai-automation-agencies" style={{ ...link, color: '#93C5FD' }}>agencies</a> that build AI agents for clients. Keeping up with all of them has kept me busy.</p>
           <p style={{ ...body, color: '#E2E8F0', marginBottom: '0.75rem' }}>Thank you for reading along. I hope you get a proper break, and that 2027 is a good one for you.</p>
           <p style={{ ...body, fontWeight: 700, color: '#FFFFFF', marginBottom: '1rem' }}>Heather, The AI Agent Index</p>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', borderTop: '1px solid #334155' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1px solid #334155' }}>
           <div style={{ textAlign: 'center', padding: '0.875rem 0.375rem' }}>
             <div style={{ fontFamily: MONO, fontSize: '1.5rem', fontWeight: 700, color: '#FBBF24' }}>822</div>
             <div style={{ fontSize: '0.75rem', lineHeight: 1.4, color: '#CBD5E1', marginTop: 4 }}>agents on the index</div>
+          </div>
+          <div style={{ textAlign: 'center', padding: '0.875rem 0.375rem' }}>
+            <div style={{ fontFamily: MONO, fontSize: '1.5rem', fontWeight: 700, color: '#FBBF24' }}>218</div>
+            <div style={{ fontSize: '0.75rem', lineHeight: 1.4, color: '#CBD5E1', marginTop: 4 }}>agencies on the index</div>
           </div>
           <div style={{ textAlign: 'center', padding: '0.875rem 0.375rem' }}>
             <div style={{ fontFamily: MONO, fontSize: '1.5rem', fontWeight: 700, color: '#FBBF24' }}>1,151</div>
@@ -336,21 +340,20 @@ export default function NewsletterIssue12() {
         <p style={{ ...body, marginBottom: '0.75rem' }}><a href="/agents/sierra" style={strongLink}>Sierra</a> launched Browser Tasks on December 15, so its agents can log in and do work in systems that were built only for people.</p>
         <p style={{ ...body, marginBottom: '0.75rem' }}><a href="/agents/intercom-fin" style={strongLink}>Fin</a> introduced Apex 3 on December 17, the first model it has trained from scratch for customer service.</p>
         <p style={{ ...body, marginBottom: '0.75rem' }}><a href="/agents/workable" style={strongLink}>Workable</a> added an Interview Notetaker that records and transcribes interviews. Candidates are told and can decline.</p>
-        <p style={{ ...body, marginBottom: '0.75rem' }}><a href="/agents/capsule" style={strongLink}>Capsule</a> opened Workflows to everyone, so a video you set up once can be made again by hand or on a schedule.</p>
         <p style={body}><a href="/agents/close-crm" style={strongLink}>Close</a> released a plugin for Microsoft 365 Copilot that can research leads, review your pipeline and draft follow-ups.</p>
       </div>
 
       {/* SPOTLIGHT */}
-      <div style={sec}>Spotlight</div>
+      <div style={sec}>Agent spotlight</div>
       <div style={item}>
-        <div style={kick('#475569')}>Spotlight &middot; Affiliate</div>
+        <div style={kick('#475569')}>Video agent</div>
         <div style={{ ...row, marginBottom: '0.75rem' }}>
-          <img src="/logos/granola.png" alt="Granola logo" width={24} height={24} style={logo} />
-          <h3 style={h3}><a href="/agents/granola" style={nameLink}>Granola</a> could be an easy January habit</h3>
+          <img src="/logos/capsule.png" alt="Capsule logo" width={24} height={24} style={logo} />
+          <h3 style={h3}><a href="/agents/capsule" style={nameLink}>Capsule</a> can keep making your videos while you do something else</h3>
         </div>
-        <p style={{ ...body, marginBottom: '0.75rem' }}>If better meeting notes are on your list for the new year, Granola writes them without a bot joining the call. Basic is free and includes voice typing in any app. Business is $14 per user per month and adds unlimited meeting history plus Salesforce, HubSpot, Notion and Zapier.</p>
-        <a href="https://go.granola.ai/aai-newsletter" rel="sponsored noopener" style={{ display: 'inline-block', margin: '0.25rem 0 0.75rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 700, fontSize: '0.9375rem', padding: '0.6875rem 1.25rem', borderRadius: 8, textDecoration: 'none' }}>Try Granola free</a>
-        <p style={{ fontSize: '0.75rem', lineHeight: 1.5, color: '#64748B', margin: 0 }}>Affiliate link: we may earn a commission if you sign up. It does not change our review or rating.</p>
+        <p style={{ ...body, marginBottom: '0.75rem' }}>Capsule is a video agent for work: you tell it what you need, and it makes the video. On December 21 it opened Workflows to everyone. You set one up once, then run it by hand, on a schedule, or whenever a connected app has something new.</p>
+        <p style={{ ...body, marginBottom: '0.75rem' }}>It can also record a walkthrough of a website, up to 90 seconds in one take. And since December 28, a workflow can send its finished videos to Wistia. Your first video is free, with no credit card needed.</p>
+        <a href="/agents/capsule" style={{ display: 'inline-block', margin: '0.25rem 0 0.75rem', background: '#2563EB', color: '#FFFFFF', fontWeight: 700, fontSize: '0.9375rem', padding: '0.6875rem 1.25rem', borderRadius: 8, textDecoration: 'none' }}>See Capsule&rsquo;s listing</a>
       </div>
 
       {/* NEW TO THE INDEX */}
