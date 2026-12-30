@@ -12,7 +12,7 @@ import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
 // GUIDE_SLUGS lists every agent the prose names. A name that is renamed in the database
 // updates here automatically. A slug that does not exist renders its raw template, loudly.
-const GUIDE_SLUGS = ['aisdr', 'apollo-io', 'artisan-ava', 'avina', 'clay', 'cognism-v2', 'common-room', 'instantly-ai', 'lavender', 'lemlist', 'orange-slice', 'seamless-ai', 'warmly', 'zoominfo']
+const GUIDE_SLUGS = ['aisdr', 'apollo-io', 'artisan-ava', 'avina', 'clay', 'cognism-v2', 'common-room', 'firecrawl', 'instantly-ai', 'lavender', 'lemlist', 'orange-slice', 'seamless-ai', 'warmly', 'zoominfo']
 
 // The agents this guide lists, in this order, under the guide's own groups.
 // Chosen by hand (Heather, 2026-10-29) - never by tag. Order is editorial, not a ranking.
@@ -244,6 +244,9 @@ export default async function BestAIAgentsForB2BProspecting() {
           <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '1.75rem' }}>Also worth exploring</h3>
           <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.75, marginBottom: '0.75rem' }}>
             Beyond the four tools in the framework above, several other agents in the index are relevant to B2B prospecting: <A s="zoominfo" r={refs} /> for verified contact and company data with org charts and technographics, with intent signals starting at Copilot Advanced, AI agents on quoted plans and an MCP server that needs a ZoomInfo license; <A s="cognism-v2" r={refs} /> for B2B data with phone-verified mobiles and, on its Pro package, intent signals; <A s="warmly" r={refs} /> for website visitor de-anonymization, with an autonomous outbound TAM Agent that has no published price; <A s="common-room" r={refs} /> for community and buyer-intent signals in product-led and developer-led sales; <A s="avina" r={refs} /> for custom buying signals, with AI Outbound and CRM sync from its Team plan and account scoring from Growth (Avina does not send email itself, it works through your sequencer); <A s="orange-slice" r={refs} /> for building prospecting workflows in plain English, from finding and enriching leads to pushing them to a CRM; and <A s="lavender" r={refs} /> for improving the quality of individual rep emails before they send.
+          </p>
+          <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.75, marginBottom: '0.75rem' }}>
+            For teams building their own prospecting agent, <A s="firecrawl" r={refs} /> is a developer API whose Alexandria library lets an agent look up company and people data, job postings and company filings through one account, with the price of each call listed in credits before it runs.
           </p>
 
           <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '1.75rem' }}>Rules to check before you send</h3>
