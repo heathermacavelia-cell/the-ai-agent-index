@@ -32,6 +32,12 @@ export default async function NewsletterPage() {
 
       <div style={{ marginTop: '3rem' }}>
         <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>Issues</p>
+        <a href="/resources/newsletter/2026-12-30" style={{ display: 'block', textDecoration: 'none', border: '1px solid #E5E7EB', borderRadius: '10px', padding: '1.25rem 1.5rem', transition: 'border-color 0.15s', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '0.8125rem', color: '#6B7280', marginBottom: '0.375rem' }}>Issue #12 &middot; December 30, 2026</div>
+          <div style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', lineHeight: 1.35, marginBottom: '0.5rem' }}>Happy New Year: Replit bought Cline, and 2026 in AI agents</div>
+          <div style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.55 }}>Our year-end issue. Replit bought Cline, Devin Teams went flat at $80 a month, Claude Opus 5.6 arrived, and we look back at 2026 and ahead to the dates to know for 2027.</div>
+          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#2563EB', marginTop: '0.75rem' }}>Read issue #12 &rarr;</div>
+        </a>
         <a href="/resources/newsletter/2026-12-16" style={{ display: 'block', textDecoration: 'none', border: '1px solid #E5E7EB', borderRadius: '10px', padding: '1.25rem 1.5rem', transition: 'border-color 0.15s', marginBottom: '1rem' }}>
           <div style={{ fontSize: '0.8125rem', color: '#6B7280', marginBottom: '0.375rem' }}>Issue #11 &middot; December 16, 2026</div>
           <div style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', lineHeight: 1.35, marginBottom: '0.5rem' }}>Atlassian and CodeRabbit started billing AI agents by use</div>
