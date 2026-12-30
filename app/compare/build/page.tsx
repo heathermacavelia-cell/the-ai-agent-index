@@ -24,6 +24,7 @@ interface AgentDetail {
       pricing_transparency: number
       independent_evidence: number
       setup_accessibility: number
+      security_and_data?: number
     } | null
     total: number | string
     note?: string

@@ -296,7 +296,7 @@ export default async function HomePage() {
         <div className="hp-wrap hp-split hp-center">
           <div>
             <h2 className="hp-h2 hp-mb">How a rating is built</h2>
-            <p className="hp-body-lg">Five criteria, one fixed formula, and the same formula for every listing. Scores cannot be purchased or influenced by vendor relationships.</p>
+            <p className="hp-body-lg">Six criteria, one fixed formula, and the same formula for every listing. Scores cannot be purchased or influenced by vendor relationships.</p>
             <p className="hp-body">Re-audits check pricing, feature changes, G2 review counts, MCP status, security certifications, and product positioning against live vendor sources.</p>
             <Link href="/methodology" className="hp-link hp-strong">Read the methodology</Link>
           </div>
@@ -311,9 +311,10 @@ export default async function HomePage() {
                 <Link href={'/agents/' + example.slug} className="hp-score-num" aria-label={example.name + ' listing, rated ' + exampleRating}>{exampleRating}</Link>
               </div>
               <div className="hp-score-grid">
-                <span>Autonomous capability</span><span className="hp-weight">35%</span><Ticks score={exampleScores.autCap} />
+                <span>Autonomous capability</span><span className="hp-weight">25%</span><Ticks score={exampleScores.autCap} />
                 <span>Independent evidence</span><span className="hp-weight">30%</span><Ticks score={exampleScores.indEvid} />
                 <span>Integration depth</span><span className="hp-weight">25%</span><Ticks score={exampleScores.intDepth} />
+                {exampleScores.secData != null && <><span>Security and data</span><span className="hp-weight">10%</span><Ticks score={exampleScores.secData} /></>}
                 <span>Pricing transparency</span><span className="hp-weight">5%</span><Ticks score={exampleScores.priceTrans} />
                 <span>Setup accessibility</span><span className="hp-weight">5%</span><Ticks score={exampleScores.setupAcc} />
               </div>

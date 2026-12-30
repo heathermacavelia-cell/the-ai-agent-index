@@ -123,7 +123,7 @@ Learn more at [theaiagentindex.com](https://theaiagentindex.com)
 
       const subs = parseSubScores(agent.editorial_rating_notes)
       const subScores = subs
-        ? `**Sub-scores:** AutCap ${subs.autCap} · IntDepth ${subs.intDepth} · PriceTrans ${subs.priceTrans} · IndEvid ${subs.indEvid} · SetupAcc ${subs.setupAcc}`
+        ? `**Sub-scores:** AutCap ${subs.autCap} · IntDepth ${subs.intDepth} · PriceTrans ${subs.priceTrans} · IndEvid ${subs.indEvid} · SetupAcc ${subs.setupAcc}${subs.secData != null ? ` · SecData ${subs.secData}` : ''}`
         : ''
 
       const mcpLine = agent.mcp_status

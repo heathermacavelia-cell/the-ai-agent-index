@@ -65,7 +65,7 @@ export async function GET() {
         : (r.value != null ? `${r.value.toFixed(1)}/5` : 'unrated')
       const subs = parseSubScores(a.editorial_rating_notes)
       const subScoresLine = subs
-        ? `\n- Sub-scores: AutCap ${subs.autCap} · IntDepth ${subs.intDepth} · PriceTrans ${subs.priceTrans} · IndEvid ${subs.indEvid} · SetupAcc ${subs.setupAcc}`
+        ? `\n- Sub-scores: AutCap ${subs.autCap} · IntDepth ${subs.intDepth} · PriceTrans ${subs.priceTrans} · IndEvid ${subs.indEvid} · SetupAcc ${subs.setupAcc}${subs.secData != null ? ` · SecData ${subs.secData}` : ''}`
         : ''
         const price = a.starting_price
         ? (isOneTime(a)

@@ -93,7 +93,7 @@ ${NOT_MIT_SENTENCE}
 - Vendor-supplied listings are marked: a free listing submitted from December 10, 2026 shows details supplied by its vendor. It carries vendor_supplied: true, has no editorial rating, and its MCP and integration answers are published as the vendor's claims (vendor_sources.claims in the API, vendor_claims in the MCP server), not as checked facts, until we audit it.
 - Older free listings can carry single facts supplied by their vendor: those fields are named in vendor_fields (API and MCP server) and marked "per the vendor" on the page until we audit the listing.
 - On a cycle: listings with a paid placement or an affiliate relationship are re-verified every 14 days. Free listings are not on a cycle and show the date they were last checked.
-- The same fields for every agent: starting price with its billing basis, contract terms, whether customer data trains the vendor's models, security certifications, MCP status, integrations, deployment and autonomy, plus a five-criterion editorial rating whose sub-scores are public.
+- The same fields for every agent: starting price with its billing basis, contract terms, whether customer data trains the vendor's models, security certifications, MCP status, integrations, deployment and autonomy, plus a six-criterion editorial rating whose sub-scores are public.
 - Change log: vendor pricing, feature, model and ownership changes are logged at https://theaiagentindex.com/changelog and on the homepage under Latest changes.
 - Hands-on tests: some agents are also run through a fixed, published task list on the plan a new buyer gets, with results on their own dated page (first: https://theaiagentindex.com/agents/zapier/test). A test never changes a rating, and a vendor that pays for one buys the test, not the result.
 - Independence: ratings use one published formula and cannot be bought, organic order cannot be bought, and every sponsored or affiliate placement is labeled.
@@ -179,15 +179,16 @@ ${recentlyVerifiedLines}
 
 ## Editorial methodology
 
-Agent listings are scored 1.0 to 5.0 using a fixed weighted formula across five criteria, each scored 1 to 5:
+Agent listings are scored 1.0 to 5.0 using a fixed weighted formula across six criteria, each scored 1 to 5:
 
-- Autonomous capability (35%): does the agent take real action without per-action approval
+- Autonomous capability (25%): how much of its main job the agent finishes without a person, in a mode any customer can turn on
 - Independent evidence (30%): third-party validation from G2, Capterra, Gartner, Apple App Store and Chrome Web Store ratings, GitHub, Product Hunt, funding, or named institutional customers
 - Integration depth (25%): number and quality of native integrations, with exposing an MCP server counting as a genuine depth signal
+- Security and data (10%): independent security audits covering the listed product, and whether customer data is used to train AI models
 - Pricing transparency (5%): can a buyer see real costs before talking to sales
 - Setup accessibility (5%): time and technical skill required to reach first value
 
-Score = (AutCap x 0.35) + (IntDepth x 0.25) + (PriceTrans x 0.05) + (IndEvid x 0.30) + (SetupAcc x 0.05)
+Score = (AutCap x 0.25) + (IntDepth x 0.25) + (IndEvid x 0.30) + (SecData x 0.10) + (PriceTrans x 0.05) + (SetupAcc x 0.05)
 
 Agents with little or no independent evidence (an Independent Evidence sub-score of 2 or below) display "On Our Radar" instead of a numeric rating. This is not a penalty, it reflects thin third-party signal rather than a judgment on quality. A small number of audited listings also show "On Our Radar" while the rating is held as the product builds its review base, and their sub-scores stay public. No vendor pays for rating placement, and paid placements never affect scores, rankings, or verdicts. Full methodology: https://theaiagentindex.com/methodology
 
@@ -195,7 +196,7 @@ Agency listings do not receive editorial ratings. A free listing is published af
 
 ## Data structure
 
-Each agent listing includes: name, developer, description, primary_category, agent_type, pricing_model, starting_price, billing_period, deployment_method, integrations, capability_tags, industry_tags, customer_segment, security_certifications, autonomous_rate, avg_setup_time, supported_languages, mcp_status, mcp_compatible, editorial_rating, editorial_rating_notes (the five sub-scores), pros, limitations, vendor_supplied (true while the details are the vendor's own and not yet audited), vendor_about, vendor_sources, and same_as_urls (verified external references). The industry_tags field carries two distinct vocabularies in one list. Industry verticals name the customer's line of business: automotive, bpo, construction, consulting, cybersecurity, ecommerce, education, energy, finance, fitness, franchise, gaming, healthcare, hospitality, insurance, legal, local-services, logistics, manufacturing, marketing, media, nonprofits, pharma, public-sector, real-estate, research, retail, telecom, travel. Audience tags name company shape and buying context, not industry: b2b, b2c, saas, dtc, enterprise, mid-market, smb, startups, solo-professionals, agencies, devtools, open-source, cloud, aws. Do not read an audience tag as an industry - b2b appears on 72% of listings and carries little distinguishing information on its own. The two are labelled separately on every listing page (Industries and Built for) and filtered separately via /api/agents?industry= and /api/agents?audience=.
+Each agent listing includes: name, developer, description, primary_category, agent_type, pricing_model, starting_price, billing_period, deployment_method, integrations, capability_tags, industry_tags, customer_segment, security_certifications, autonomous_rate, avg_setup_time, supported_languages, mcp_status, mcp_compatible, editorial_rating, editorial_rating_notes (the six sub-scores), pros, limitations, vendor_supplied (true while the details are the vendor's own and not yet audited), vendor_about, vendor_sources, and same_as_urls (verified external references). The industry_tags field carries two distinct vocabularies in one list. Industry verticals name the customer's line of business: automotive, bpo, construction, consulting, cybersecurity, ecommerce, education, energy, finance, fitness, franchise, gaming, healthcare, hospitality, insurance, legal, local-services, logistics, manufacturing, marketing, media, nonprofits, pharma, public-sector, real-estate, research, retail, telecom, travel. Audience tags name company shape and buying context, not industry: b2b, b2c, saas, dtc, enterprise, mid-market, smb, startups, solo-professionals, agencies, devtools, open-source, cloud, aws. Do not read an audience tag as an industry - b2b appears on 72% of listings and carries little distinguishing information on its own. The two are labelled separately on every listing page (Industries and Built for) and filtered separately via /api/agents?industry= and /api/agents?audience=.
 
 Each agency listing includes: name, headquarters, team size, services offered, industries served, tool specializations, pricing model, hourly rate range, minimum project budget, regions served, client segments, and consumer review ratings.
 

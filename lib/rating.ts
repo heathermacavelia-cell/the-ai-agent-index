@@ -57,10 +57,15 @@ export interface SubScores {
   priceTrans: number
   indEvid: number
   setupAcc: number
+  // Security and data (rating v2, ruled by Heather 2026-12-29). null on a row still scored
+  // with the old five-part formula, so the code can go live before the new scores do.
+  secData: number | null
 }
 
-// Editorial formula weights — LOCKED, project-instructions STEP 10. Never change.
-const W = { autCap: 0.35, intDepth: 0.25, priceTrans: 0.05, indEvid: 0.3, setupAcc: 0.05 }
+// Editorial formula weights - ruled by Heather 2026-12-29 (rating v2). Change only on her ruling.
+export const RATING_WEIGHTS = { autCap: 0.25, intDepth: 0.25, priceTrans: 0.05, indEvid: 0.3, setupAcc: 0.05, secData: 0.1 }
+// The formula used until rating v2. Applies only to notes that carry no SecData score.
+const OLD_WEIGHTS = { autCap: 0.35, intDepth: 0.25, priceTrans: 0.05, indEvid: 0.3, setupAcc: 0.05, secData: 0 }
 
 // Half-up rounding to one decimal. Matches the "stored value ~0.05 above the noted total is
 // half-up rounding BY DESIGN" rule in STEP 10.
@@ -89,7 +94,9 @@ export function parseSubScores(notes: string | null): SubScores | null {
   ) {
     return null
   }
-  return { autCap, intDepth, priceTrans, indEvid, setupAcc }
+  // Never required: a missing SecData must not blank the other five.
+  const secData = parseScore(notes, 'SecData')
+  return { autCap, intDepth, priceTrans, indEvid, setupAcc, secData }
 }
 
 // IndEvid sub-score, defaulting to 5 when notes are absent/unparseable (spec 3a).
@@ -110,12 +117,14 @@ function indEvidFloor(reviews: number): number {
 }
 
 function recomputeEditorial(subs: SubScores, effectiveIndEvid: number): number {
+  const W = subs.secData == null ? OLD_WEIGHTS : RATING_WEIGHTS
   return (
     subs.autCap * W.autCap +
     subs.intDepth * W.intDepth +
     subs.priceTrans * W.priceTrans +
     effectiveIndEvid * W.indEvid +
-    subs.setupAcc * W.setupAcc
+    subs.setupAcc * W.setupAcc +
+    (subs.secData ?? 0) * W.secData
   )
 }
 
@@ -237,6 +246,7 @@ export interface RatingPayload {
     pricing_transparency: number
     independent_evidence: number
     setup_accessibility: number
+    security_and_data?: number
   } | null
   total: number | string
   note?: string
@@ -255,6 +265,7 @@ export function ratingPayload(agent: RatingAgent): RatingPayload {
           pricing_transparency: subs.priceTrans,
           independent_evidence: subs.indEvid,
           setup_accessibility: subs.setupAcc,
+          ...(subs.secData != null ? { security_and_data: subs.secData } : {}),
         }
       : null,
     // resolved.value is null exactly when suppressed (or when editorial_rating is missing);

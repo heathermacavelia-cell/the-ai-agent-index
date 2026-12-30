@@ -123,13 +123,15 @@ function RadarMark({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
 // pages published a different star count from the rest of the site. Heather
 // ruled 2026-08-20 to align on the shared one. Do not reintroduce a local copy.
 
-// Parse the five sub-scores from editorial_rating_notes.
+// Parse the sub-scores from editorial_rating_notes, in display order. Security (SecData) is
+// optional: a row without it shows the other five boxes.
 // Regex per key so the known separator encoding issues never break parsing.
 const SCORE_KEYS: Array<[string, string]> = [
   ['AutCap', 'Autonomy'],
+  ['SecData', 'Security'],
   ['IntDepth', 'Integrations'],
-  ['PriceTrans', 'Pricing clarity'],
   ['IndEvid', 'Evidence'],
+  ['PriceTrans', 'Pricing'],
   ['SetupAcc', 'Setup'],
 ]
 
@@ -138,7 +140,10 @@ function parseSubScores(notes: string | null): Record<string, number> | null {
   const out: Record<string, number> = {}
   for (const [key] of SCORE_KEYS) {
     const m = notes.match(new RegExp(key + '\\s+(\\d)'))
-    if (!m) return null
+    if (!m) {
+      if (key === 'SecData') continue
+      return null
+    }
     out[key] = parseInt(m[1])
   }
   return out
@@ -672,8 +677,8 @@ export default function AgentPageClient({
         {subScores && (
           <div style={{ marginTop: '1.25rem' }}>
             <p style={{ fontSize: '0.5625rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 0.5rem' }}>How we scored it</p>
-            <div className="agent-score-grid">
-              {SCORE_KEYS.map(([key, label]) => {
+            <div className={'agent-score-grid' + (subScores.SecData == null ? ' five' : '')}>
+              {SCORE_KEYS.filter(([key]) => subScores[key] != null).map(([key, label]) => {
                 const value = subScores[key]
                 if (key === 'IndEvid' && isEmerging) {
                   return (
@@ -1090,7 +1095,8 @@ export default function AgentPageClient({
           server copy and the browser copy differ and the whole page is rebuilt (hydration error #425, 2026-12-14). */}
       <style dangerouslySetInnerHTML={{ __html: `
         .agent-hero-top { flex-wrap: wrap; }
-        .agent-score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+        .agent-score-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+        .agent-score-grid.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .agent-snapshot-grid { display: grid; grid-template-columns: repeat(5, 1fr); }
         .agent-stats-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem; }
         .agent-content-grid { display: grid; grid-template-columns: 1fr 320px; gap: 1.5rem; align-items: start; }
@@ -1098,7 +1104,7 @@ export default function AgentPageClient({
         @media (max-width: 768px) {
           .agent-hero-top { flex-direction: column !important; align-items: flex-start !important; }
           .agent-visit-btn { align-self: center !important; width: 100% !important; text-align: center !important; justify-content: center !important; }
-          .agent-score-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .agent-score-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
           .agent-snapshot-grid { grid-template-columns: repeat(2, 1fr) !important; }
           .agent-snapshot-grid > div, .agent-snapshot-grid > a > div { border-right: none !important; border-bottom: 1px solid #F3F4F6; }
           .agent-stats-cards { grid-template-columns: 1fr 1fr !important; }

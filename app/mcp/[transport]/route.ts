@@ -41,7 +41,7 @@ async function buildResolver(
 // Editorial rating shape (shared)
 // ============================================================
 // Every tool emits the SAME structured editorial rating as /api/agents and /llms-full.txt:
-// the five sub-scores plus a total that is the number when scored or the string "On Our Radar"
+// the six sub-scores plus a total that is the number when scored or the string "On Our Radar"
 // when suppressed (never a suppressed number). Community reviews are a separate object.
 const editorialRatingSchema = z.object({
   sub_scores: z.object({
@@ -50,7 +50,8 @@ const editorialRatingSchema = z.object({
     pricing_transparency: z.number(),
     independent_evidence: z.number(),
     setup_accessibility: z.number(),
-  }).nullable().describe('The five 1-5 editorial sub-scores behind the rating.'),
+    security_and_data: z.number().optional(),
+  }).nullable().describe('The 1-5 editorial sub-scores behind the rating.'),
   total: z.union([z.number(), z.string()]).describe('Editorial rating out of 5 when scored, or the string "On Our Radar" when the agent is not yet rated (little or no independent third-party evidence, a rating below our publication threshold, or a rating held while the product builds its review base). Never a number for an On Our Radar agent.'),
   note: z.string().optional().describe('Present only for On Our Radar agents: the reason the numeric rating is withheld.'),
 })

@@ -130,13 +130,13 @@ export default function MethodologyPage() {
           <p style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>05</p>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#111827', marginBottom: '1rem' }}>How we score agents</h2>
           <div style={{ fontSize: '0.9375rem', color: '#374151', lineHeight: 1.8, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <p>Editorial scores are calculated using a fixed weighted formula across five criteria. Scores are not paid assessments and cannot be purchased. The same formula applies to every listing.</p>
+            <p>Editorial scores are calculated using a fixed weighted formula across six criteria. Scores are not paid assessments and cannot be purchased. The same formula applies to every listing.</p>
 
             {/* Formula box */}
             <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '0.75rem', padding: '1.5rem' }}>
               <p style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1D4ED8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1rem' }}>Scoring formula</p>
               <code style={{ fontSize: '0.9375rem', color: '#1E40AF', fontFamily: 'monospace', display: 'block', marginBottom: '1rem', lineHeight: 1.6 }}>
-                Score = (AutCap x 0.35) + (IntDepth x 0.25) + (PriceTrans x 0.05) + (IndEvid x 0.30) + (SetupAcc x 0.05)
+                Score = (AutCap x 0.25) + (IntDepth x 0.25) + (IndEvid x 0.30) + (SecData x 0.10) + (PriceTrans x 0.05) + (SetupAcc x 0.05)
               </code>
               <p style={{ fontSize: '0.8125rem', color: '#3B82F6', margin: 0 }}>Each criterion is scored 1 to 5. Maximum score: 5.0.</p>
             </div>
@@ -148,23 +148,47 @@ export default function MethodologyPage() {
                 <div style={{ backgroundColor: '#F9FAFB', padding: '0.875rem 1.25rem', borderBottom: '1px solid #E5E7EB' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontWeight: 700, color: '#111827', fontSize: '0.9375rem' }}>Autonomous capability</span>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '0.2rem 0.5rem', borderRadius: '0.25rem' }}>35%</span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '0.2rem 0.5rem', borderRadius: '0.25rem' }}>25%</span>
                   </div>
-                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0.25rem 0 0' }}>Does it execute multi-step tasks autonomously, without constant human input?</p>
+                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0.25rem 0 0' }}>How much of its main job does it finish without a person? We name the main job first, then score the documented modes any customer can use. Beta, waitlisted and planned features do not count.</p>
                 </div>
                 <div style={{ padding: '1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   {[
-                    ['5', 'Fully autonomous multi-step execution, handles edge cases, proven at scale'],
-                    ['4', 'Autonomous with optional human checkpoints, strong execution record'],
-                    ['3', 'Partially autonomous, requires per-workflow configuration or approval'],
-                    ['2', 'Primarily AI-assisted with human driving each major decision'],
-                    ['1', 'AI-enhanced but essentially manual, agent label is marketing'],
+                    ['5', 'Finishes its whole main job without approval, in a mode any customer can turn on. Stopping for a spending cap, a missing login or a real exception still counts'],
+                    ['4', 'Does most of the job, and a person handles one regular step, such as a final review'],
+                    ['3', 'A person approves each action'],
+                    ['2', 'Drafts or suggests, and a person does the work'],
+                    ['1', 'Helps while a person works'],
                   ].map(([score, desc]) => (
                     <div key={score} style={{ display: 'flex', gap: '0.75rem', fontSize: '0.8125rem' }}>
                       <span style={{ fontWeight: 700, color: '#111827', flexShrink: 0, width: '1rem' }}>{score}</span>
                       <span style={{ color: '#374151' }}>{desc}</span>
                     </div>
                   ))}
+                </div>
+                <div style={{ padding: '0 1.25rem 1.25rem' }}>
+                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>For tools that other agents call, the main job is what the tool was called to do. Handling a job with several steps by itself, such as signing in, retrying or researching, scores 5. One request in and one result out scores 4.</p>
+                  <details style={{ marginTop: '0.875rem' }}>
+                    <summary style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#111827', cursor: 'pointer' }}>What the main job means in each category</summary>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', marginTop: '0.625rem' }}>
+                      {[
+                      ['Customer support', 'The job is to resolve the issue. Handing a hard case to a person still scores 5. Needing approval for one kind of reply or refund every time scores 4.'],
+                      ['Sales', 'The job is the agent\u2019s part of the sale, up to a booked meeting, a qualified lead or a finished forecast. Meetings, prices and contracts stay with a person and are not counted against it. An outreach tool that sends by itself but leaves every reply to a person scores 4.'],
+                      ['Marketing', 'The job runs from idea to live. Setting goals, brand rules and budgets is not counted against a product. Leaving the final approval to a person every time scores 4.'],
+                      ['Coding', 'The job is a finished, tested change or a working app. Reviewing and merging it stays with the team and is not counted. Approving each edit or command is counted, unless any customer can switch that off.'],
+                      ['HR', 'The job is all the work up to a decision about a person. Who is hired or what they are paid stays with a person and is not counted. Regular approval of the work itself, such as sending messages or running payroll, is counted. A suite is scored on its whole process.'],
+                      ['Research', 'The job runs from the question to a finished, sourced result. Setting the question, checking the plan once and reading the result are not counted. A tool that finds sources but leaves the reading to a person scores lower.'],
+                      ['Workflow', 'The job is a workflow that runs from trigger to result. Setting it up, and approval steps a customer chooses to add, are not counted. A tool that only repeats steps a person laid out scores 4, even when it runs unattended.'],
+                      ['Customer success', 'The job is to watch customer accounts and act on them. A person taking the step with the customer scores 4. Playbooks that hand the work to a person score 3.'],
+                      ['Assistant', 'The job is to finish the task it was given. A setting that lets it send, book or change things without asking scores 5. Always asking first scores 4.'],
+                      ['Meeting', 'The job is to capture and write up the meeting, or to plan the calendar. A person starting each recording scores 4. A person confirming each plan scores 3.'],
+                      ['Video', 'The job is a finished video. Building the whole video and leaving the review or export to a person scores 4. A person directing or editing it step by step scores 3.'],
+                      ['Voice', 'The job is to handle the call. Passing a call to a person when needed still scores 5.'],
+                      ].map(([cat, text]) => (
+                        <p key={cat} style={{ fontSize: '0.8125rem', color: '#374151', lineHeight: 1.6, margin: 0 }}><strong>{cat}:</strong> {text}</p>
+                      ))}
+                    </div>
+                  </details>
                 </div>
               </div>
 
@@ -216,6 +240,51 @@ export default function MethodologyPage() {
                 </div>
                 <div style={{ padding: '0 1.25rem 1.25rem' }}>
                   <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>A single sales-gated tier caps this score at 4, even when every other tier is public. Only a product with zero sales-gated plans scores a 5.</p>
+                </div>
+              </div>
+
+              <div style={{ border: '1px solid #E5E7EB', borderRadius: '0.625rem', overflow: 'hidden' }}>
+                <div style={{ backgroundColor: '#F9FAFB', padding: '0.875rem 1.25rem', borderBottom: '1px solid #E5E7EB' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontWeight: 700, color: '#111827', fontSize: '0.9375rem' }}>Security and data</span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '0.2rem 0.5rem', borderRadius: '0.25rem' }}>10%</span>
+                  </div>
+                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', margin: '0.25rem 0 0' }}>Has an outside auditor checked the product, and is customer data used to train AI models? Audits that count: SOC 2 Type II, ISO 27001, ISO 27701, ISO 42001, FedRAMP, BSI C5, AIUC-1 and IRAP. The audit has to cover the listed product. GDPR, CCPA and HIPAA are laws rather than audits, so we list them but they do not raise this score.</p>
+                </div>
+                <div style={{ padding: '1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {[
+                    ['5', 'Two or more audits, and customer data is not used for training unless the customer turns it on'],
+                    ['4', 'One audit and data not used for training, or two or more audits with an opt-out'],
+                    ['3', 'One audit with an opt-out, two or more audits where training is permitted or not disclosed, or SOC 2 Type I and data not used for training'],
+                    ['2', 'One audit where training is permitted or not disclosed, or no audit but data is not used for training or can be opted out'],
+                    ['1', 'No audit, and training is permitted or not disclosed'],
+                  ].map(([score, desc]) => (
+                    <div key={score} style={{ display: 'flex', gap: '0.75rem', fontSize: '0.8125rem' }}>
+                      <span style={{ fontWeight: 700, color: '#111827', flexShrink: 0, width: '1rem' }}>{score}</span>
+                      <span style={{ color: '#374151' }}>{desc}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ padding: '0 1.25rem 0.75rem' }}>
+                  <p style={{ fontSize: '0.8125rem', color: '#111827', fontWeight: 600, margin: 0 }}>Software you run on your own machine</p>
+                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: '0.25rem 0 0' }}>When the maker never holds your data, a company audit is the wrong question, so these products use their own scale. A product whose main version is a hosted service uses the scale above, even if it can also be self-hosted.</p>
+                </div>
+                <div style={{ padding: '1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {[
+                    ['5', 'Open code, nothing sent to the maker by default, and a published way to report and fix security problems or an outside security review'],
+                    ['4', 'Open code, and nothing sent to the maker by default'],
+                    ['3', 'Usage data is sent by default but can be switched off, or the code is closed and the vendor documents that data stays on your machine'],
+                    ['2', 'The vendor does not make clear what is sent'],
+                    ['1', 'Your content is sent to the maker or used for training with no choice'],
+                  ].map(([score, desc]) => (
+                    <div key={score} style={{ display: 'flex', gap: '0.75rem', fontSize: '0.8125rem' }}>
+                      <span style={{ fontWeight: 700, color: '#111827', flexShrink: 0, width: '1rem' }}>{score}</span>
+                      <span style={{ color: '#374151' }}>{desc}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ padding: '0 1.25rem 1.25rem' }}>
+                  <p style={{ fontSize: '0.8125rem', color: '#6B7280', lineHeight: 1.6, margin: 0 }}>A confirmed breach that exposed customer data or keys takes 1 point off this score for 6 months from the day it was disclosed. A breach that was hidden, denied or left unfixed takes 2 points off for 12 months. The score never goes below 1, and a flaw found with no sign that anyone used it does not lower it.</p>
                 </div>
               </div>
 
@@ -300,7 +369,8 @@ export default function MethodologyPage() {
               </div>
             </div>
 
-            <p>Scores reflect a point-in-time assessment based on public evidence and are updated when material changes occur. Every score is calculated using the formula above, and its five sub-scores are shown on the listing. Scores cannot be purchased or influenced by vendor relationships.</p>
+            <p>Scores reflect a point-in-time assessment based on public evidence and are updated when material changes occur. Every score is calculated using the formula above, and its six sub-scores are shown on the listing. Scores cannot be purchased or influenced by vendor relationships.</p>
+            <p><strong>Formula changed on December 30, 2026.</strong> Security and data became the sixth criterion at 10%, and Autonomous capability went from 35% to 25%. Autonomy no longer depends on published success rates or popularity, which belong to Independent evidence. Every rated listing was rescored on the same day.</p>
           </div>
         </section>
 
@@ -343,7 +413,7 @@ export default function MethodologyPage() {
 
             <p>Community reviews can only raise the Independent Evidence sub-score, never lower it. If external signals such as G2 reviews or GitHub stars already place the sub-score higher than the community review floor, the higher value applies.</p>
             <p>This system ensures that newer tools are not permanently penalized for lacking reviews on platforms like G2 or Capterra. A handful of genuine user reviews on The AI Agent Index is enough to move a listing out of &quot;On Our Radar&quot; and display a competitive score. At the same time, the editorial component anchors the rating so it cannot be manipulated by a small number of extreme ratings.</p>
-            <p>On a small number of listings we hold the numeric rating back while the product builds its review base, even when its editorial score is 3.0 or higher. This is an editorial choice, not a finding. Those listings show &quot;On Our Radar&quot; with the reason &quot;rating held while the product builds its review base&quot;, their five sub-scores stay public, and the hold ends with the first community review on The AI Agent Index or when we lift it.</p>
+            <p>On a small number of listings we hold the numeric rating back while the product builds its review base, even when its editorial score is 3.0 or higher. This is an editorial choice, not a finding. Those listings show &quot;On Our Radar&quot; with the reason &quot;rating held while the product builds its review base&quot;, their six sub-scores stay public, and the hold ends with the first community review on The AI Agent Index or when we lift it.</p>
           </div>
         </section>
 
