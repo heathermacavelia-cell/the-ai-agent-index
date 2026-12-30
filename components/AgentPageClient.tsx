@@ -1105,6 +1105,8 @@ export default function AgentPageClient({
           .agent-hero-top { flex-direction: column !important; align-items: flex-start !important; }
           .agent-visit-btn { align-self: center !important; width: 100% !important; text-align: center !important; justify-content: center !important; }
           .agent-score-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+          .agent-score-grid div { padding-left: 0.125rem !important; padding-right: 0.125rem !important; }
+          .agent-score-grid p:first-child { font-size: 0.5625rem !important; letter-spacing: 0.02em !important; }
           .agent-snapshot-grid { grid-template-columns: repeat(2, 1fr) !important; }
           .agent-snapshot-grid > div, .agent-snapshot-grid > a > div { border-right: none !important; border-bottom: 1px solid #F3F4F6; }
           .agent-stats-cards { grid-template-columns: 1fr 1fr !important; }
