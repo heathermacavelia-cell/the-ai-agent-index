@@ -35,7 +35,7 @@ export default function TermsPage() {
         Terms of Service
       </h1>
       <p style={{ fontSize: '0.875rem', color: '#9CA3AF', marginBottom: '3rem' }}>
-        Last updated: December 28, 2026
+        Last updated: December 31, 2026
       </p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', color: '#374151', fontSize: '0.9375rem', lineHeight: 1.8 }}>
@@ -66,7 +66,7 @@ export default function TermsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', paddingLeft: '1rem', borderLeft: '3px solid #E5E7EB', marginTop: '0.75rem' }}>
             <div>
               <p style={{ fontWeight: 600, color: '#111827', marginBottom: '0.25rem' }}>Free AI agent listing</p>
-              <p>Your listing shows the details you supply on our form, marked as supplied by the vendor and not audited, with no rating and no link to your site. We check only that the product belongs on the index. A free listing submitted before December 10, 2026 had a lighter check of the basics and says so. It currently includes a link to your site.</p>
+              <p>Your listing shows the details you supply on our form, marked as supplied by the vendor and not audited, with no rating and no link to your site. We check only that the product belongs on the index. An older free listing that we wrote ourselves had a lighter check of the basics and says so. It currently includes a link to your site. A listing built from the vendor&apos;s own details has no link, whatever date it was submitted.</p>
             </div>
             <div>
               <p style={{ fontWeight: 600, color: '#111827', marginBottom: '0.25rem' }}>Free agency listing</p>
