@@ -141,7 +141,7 @@ This is an area where purpose-built legal AI tools are still developing. Many cu
 
 AI agents process large document sets, apply relevance classifications, flag privileged communications for attorney review, identify high-priority documents, and generate review summaries for human counsel. The result is that attorney review time is concentrated on the documents that actually matter rather than being diluted across everything in the set.
 
-Large-scale e-discovery is primarily an enterprise market with significant integration requirements, and much of its AI is embedded within established review platforms rather than available as standalone agents. For plaintiff firms, {{eve-legal.name}} includes discovery alongside intake and demand letters, and for large document sets {{harvey-ai.name}}'s Vault stores and analyzes up to 100,000 documents at a time. Legal teams evaluating this space should look at established platform vendors alongside newer standalone agent approaches.`,
+Large-scale e-discovery is primarily an enterprise market with significant integration requirements, and much of its AI is embedded within established review platforms rather than available as standalone agents. For plaintiff firms, {{eve-legal.name}} includes discovery alongside intake and demand letters, and for large document sets {{harvey-ai.name}}'s Vault stores up to 100,000 documents per vault and runs bulk analysis on them. Legal teams evaluating this space should look at established platform vendors alongside newer standalone agent approaches.`,
     categoryLink: { href: '/ai-research-agents', label: 'Browse AI Research Agents' },
   },
 ]
