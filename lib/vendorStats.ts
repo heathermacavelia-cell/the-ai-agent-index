@@ -1,3 +1,4 @@
+import { withAuditYear } from '@/lib/titleYear'
 import { createServiceClient } from '@/lib/supabase'
 
 // Vendor stats: the numbers behind the stats panel in the vendor dashboard and
@@ -163,8 +164,8 @@ export async function readShown(svc: Svc, slug: string, days: number, epoch: str
   const guideSlugs = raw.pages.filter((p) => p.path.startsWith('/resources/guides/')).map((p) => p.path.split('/')[3])
   const guideTitles = new Map<string, string>()
   if (guideSlugs.length > 0) {
-    const { data: rows } = await svc.from('guides').select('slug, title').in('slug', guideSlugs)
-    for (const r of (rows ?? []) as { slug: string; title: string }[]) guideTitles.set(r.slug, r.title)
+    const { data: rows } = await svc.from('guides').select('slug, title, last_audited_at').in('slug', guideSlugs)
+    for (const r of (rows ?? []) as { slug: string; title: string; last_audited_at: string | null }[]) guideTitles.set(r.slug, withAuditYear(r.title, r.last_audited_at))
   }
   const categoryNames = new Map<string, string>()
   if (raw.pages.some((p) => p.placements.includes('spotlight') || p.placements.includes('tip'))) {
@@ -316,8 +317,8 @@ export async function getVendorStats(agent: VendorAgent, daysIn: number, demo: b
   if (sourcePaths.length > 0) {
     const guideSlugs = sourcePaths.filter((p) => p.startsWith('/resources/guides/')).map((p) => p.split('/')[3])
     if (guideSlugs.length > 0) {
-      const { data: rows } = await svc.from('guides').select('slug, title').in('slug', guideSlugs)
-      for (const r of (rows ?? []) as { slug: string; title: string }[]) guideTitles.set(r.slug, r.title)
+      const { data: rows } = await svc.from('guides').select('slug, title, last_audited_at').in('slug', guideSlugs)
+      for (const r of (rows ?? []) as { slug: string; title: string; last_audited_at: string | null }[]) guideTitles.set(r.slug, withAuditYear(r.title, r.last_audited_at))
     }
     const { data: cats } = await svc.from('categories').select('slug, display_name')
     for (const r of (cats ?? []) as { slug: string; display_name: string }[]) categoryNames.set(r.slug, r.display_name)

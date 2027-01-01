@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
@@ -23,7 +23,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'HubSpot vs AI Agents: Do You Need Both? (2026)',
   description: 'HubSpot stores your data. AI agents act on it. How the two differ, which agents integrate with HubSpot, and the workflow that combines them.',
   openGraph: { images: [{ url: 'https://theaiagentindex.com/og-image-2026-11.png', width: 1200, height: 630 }], title: 'HubSpot vs AI Agents: Do You Need Both? (2026)', description: 'HubSpot stores your data. AI agents act on it. How the two differ, which agents integrate with HubSpot, and the workflow that combines them.', url: 'https://theaiagentindex.com/resources/guides/hubspot-vs-ai-agents', type: 'article', siteName: 'The AI Agent Index' },
@@ -31,11 +31,17 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/hubspot-vs-ai-agents' },
 }
 
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('hubspot-vs-ai-agents', baseMetadata)
+}
+
 export default async function HubSpotVsAIAgentsPage() {
   const meta = await getGuideMeta('hubspot-vs-ai-agents')
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const refs = await buildRefMap(supabase, GUIDE_SLUGS)
@@ -45,7 +51,7 @@ export default async function HubSpotVsAIAgentsPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'HubSpot vs AI Agents: Do You Need Both? (2026)',
+    headline: yr('HubSpot vs AI Agents: Do You Need Both? (2026)'),
     description: 'HubSpot stores your data. AI agents act on it. How the two differ, which agents integrate with HubSpot, and the workflow that combines them.',
     url: 'https://theaiagentindex.com/resources/guides/hubspot-vs-ai-agents',
     ...(published ? { datePublished: published } : {}),

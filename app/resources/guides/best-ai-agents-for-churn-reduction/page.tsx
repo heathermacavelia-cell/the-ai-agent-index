@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -40,7 +40,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'ChurnZero vs Gainsight vs Planhat: Churn Reduction Compared (2026)',
   description: 'ChurnZero, Gainsight Customer Success, Planhat, Odie and Staircase AI compared on who each is built for, time to go live, MCP and starting price.',
   openGraph: {
@@ -58,6 +58,11 @@ export const metadata: Metadata = {
     description: 'ChurnZero, Gainsight Customer Success, Planhat, Odie and Staircase AI compared on who each is built for, time to go live, MCP and starting price.',
   },
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-churn-reduction' },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-agents-for-churn-reduction', baseMetadata)
 }
 
 const faqItems = [
@@ -92,6 +97,7 @@ export default async function ChurnReductionGuidePage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -104,7 +110,7 @@ export default async function ChurnReductionGuidePage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Agents for Churn Reduction 2026',
+    headline: yr('Best AI Agents for Churn Reduction 2026'),
     description: t('AI agents that help predict and reduce customer churn. {{churnzero.name}}, {{gainsight.name}}, {{planhat.name}}, {{staircase-ai.name}}, and {{totango.name}} compared on who each is built for, time to go live, MCP and starting price.'),
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-churn-reduction',
     ...(published ? { datePublished: published } : {}),
@@ -126,7 +132,7 @@ export default async function ChurnReductionGuidePage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Agents for Churn Reduction 2026',
+    name: yr('Best AI Agents for Churn Reduction 2026'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -173,7 +179,7 @@ export default async function ChurnReductionGuidePage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI agents for churn reduction (2026)
+        {yr('Best AI agents for churn reduction (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>
@@ -185,7 +191,7 @@ export default async function ChurnReductionGuidePage() {
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '2rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
-          <strong>Looking for the full customer success picture?</strong> See our broader guide: <Link href="/resources/guides/best-ai-customer-success-agents" style={{ color: '#2563EB' }}>Best AI Agents for Customer Success (2026)</Link>, covering health scoring, onboarding, playbook automation, and platform selection across the customer success platforms we list.
+          <strong>Looking for the full customer success picture?</strong> See our broader guide: <Link href="/resources/guides/best-ai-customer-success-agents" style={{ color: '#2563EB' }}>Best AI Agents for Customer Success</Link>, covering health scoring, onboarding, playbook automation, and platform selection across the customer success platforms we list.
         </p>
       </div>
 

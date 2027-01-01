@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { createClient } from '@/lib/supabase'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { buildRefMap, resolveTemplates } from '@/lib/templates'
 
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
@@ -14,7 +14,7 @@ const GUIDE_SLUGS = ['zapier']
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'How to Evaluate an AI Agent (2026): 8-Step Guide',
   description: '8-step B2B buyer framework for AI agents covering integration, accuracy, total cost, security and pilot design. Checklist included.',
   openGraph: {
@@ -32,6 +32,11 @@ export const metadata: Metadata = {
     description: '8-step B2B buyer framework for AI agents covering integration, accuracy, total cost, security and pilot design.',
   },
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/how-to-evaluate-an-ai-agent' },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('how-to-evaluate-an-ai-agent', baseMetadata)
 }
 
 const criteria = [
@@ -114,6 +119,7 @@ export default async function HowToEvaluateAnAIAgentPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const refs = await buildRefMap(supabase, GUIDE_SLUGS)
@@ -128,7 +134,7 @@ export default async function HowToEvaluateAnAIAgentPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'How to Evaluate an AI Agent (2026): 8-Step Guide',
+    headline: yr('How to Evaluate an AI Agent (2026): 8-Step Guide'),
     description: '8-step B2B buyer framework for AI agents covering integration, accuracy, total cost, security and pilot design. Checklist included.',
     url: 'https://theaiagentindex.com/resources/guides/how-to-evaluate-an-ai-agent',
     ...(published ? { datePublished: published } : {}),

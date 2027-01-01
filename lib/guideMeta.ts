@@ -1,4 +1,6 @@
 import { cache } from 'react'
+import type { Metadata } from 'next'
+import { metadataWithYear, withAuditYear } from '@/lib/titleYear'
 import { createClient } from '@/lib/supabase'
 import { EDITOR } from '@/lib/editor'
 
@@ -51,4 +53,15 @@ export function updatedLabel(ts: string | null | undefined): string | null {
   return 'Updated ' + d.toLocaleDateString('en-US', {
     month: 'long', year: 'numeric', timeZone: 'UTC',
   }) + ' by ' + EDITOR.name
+}
+
+/** A guide's metadata, with the year in its titles following the guide's last audit (lib/titleYear). */
+export async function guideMetadata(slug: string, base: Metadata): Promise<Metadata> {
+  const meta = await getGuideMeta(slug)
+  return metadataWithYear(base, meta?.last_audited_at)
+}
+
+/** The same rule for the headings and structured data inside a guide page. */
+export function guideYear(meta: GuideMeta | null): (text: string) => string {
+  return (text) => withAuditYear(text, meta?.last_audited_at)
 }

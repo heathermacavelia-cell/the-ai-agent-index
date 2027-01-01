@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -45,7 +45,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'AI Outbound Sales Agents: SDR vs Sequencer vs Data (2026)',
   description: 'Compare AI SDRs, sequencers and data tools for outbound, from Artisan Ava and 11x Alice to Instantly.ai, Apollo.io and Clay. Independently researched.',
   openGraph: {
@@ -65,11 +65,17 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-outbound-sales' },
 }
 
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-agents-for-outbound-sales', baseMetadata)
+}
+
 export default async function OutboundSalesGuidePage() {
   const meta = await getGuideMeta('best-ai-agents-for-outbound-sales')
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -82,7 +88,7 @@ export default async function OutboundSalesGuidePage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Agents for Outbound Sales (2026)',
+    headline: yr('Best AI Agents for Outbound Sales (2026)'),
     description: t('AI SDRs, sequencers and data tools for outbound sales compared, from {{artisan-ava.name}} and {{11x-alice.name}} to {{instantly-ai.name}}, {{apollo-io.name}} and {{clay.name}}.'),
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-outbound-sales',
     ...(published ? { datePublished: published } : {}),
@@ -94,7 +100,7 @@ export default async function OutboundSalesGuidePage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Agents for Outbound Sales (2026)',
+    name: yr('Best AI Agents for Outbound Sales (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -185,7 +191,7 @@ export default async function OutboundSalesGuidePage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI Agents for Outbound Sales (2026)
+        {yr('Best AI Agents for Outbound Sales (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>

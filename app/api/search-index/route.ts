@@ -2,6 +2,7 @@
 // Names and addresses only - nothing that is not already on a public page. The browser loads it once,
 // the first time a search box is clicked, and filters it locally, so typing sends no requests.
 export const dynamic = 'force-dynamic'
+import { withAuditYear } from '@/lib/titleYear'
 import { createClient } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 import type { Agency } from '@/types/agency'
@@ -27,14 +28,14 @@ export async function GET() {
     }
     const [agencyRes, guideRes] = await Promise.all([
       supabase.from('agencies').select('name, slug, headquarters, service_tags, listing_tier, verified_until, primary_service').eq('is_active', true).order('slug').limit(PAGE),
-      supabase.from('guides').select('title, slug').eq('is_active', true).order('slug').limit(PAGE),
+      supabase.from('guides').select('title, slug, last_audited_at').eq('is_active', true).order('slug').limit(PAGE),
     ])
     if (agencyRes.error || guideRes.error) throw new Error('lists')
     return NextResponse.json(
       {
         agents,
         agencies: (agencyRes.data ?? []).map((a) => [a.name, a.slug, a.headquarters ?? null]),
-        guides: (guideRes.data ?? []).map((g) => [g.title, g.slug]),
+        guides: (guideRes.data ?? []).map((g) => [withAuditYear(g.title, g.last_audited_at), g.slug]),
         // Agency list pages ("Voice Agent Agencies", "... in the USA"): the indexed ones only, same rule as the hub.
         agencyPages: agencyPageLinks((agencyRes.data ?? []) as Pick<Agency, 'headquarters' | 'service_tags' | 'listing_tier'>[])
           .filter((l) => l.indexed)

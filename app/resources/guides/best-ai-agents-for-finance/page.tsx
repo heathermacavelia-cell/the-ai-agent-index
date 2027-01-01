@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates } from '@/lib/templates'
@@ -50,7 +50,7 @@ export const dynamic = 'force-dynamic'
 
 const META_DESCRIPTION = 'Sierra and Ada for customer service, ChatGPT Deep Research for compliance research, Beam AI for operations. Security and audit criteria compared.'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'AI Agents for Banking: Service, Compliance, Operations (2026)',
   description: META_DESCRIPTION,
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-finance' },
@@ -68,6 +68,11 @@ export const metadata: Metadata = {
     title: 'AI Agents for Banking: Service, Compliance, Operations (2026)',
     description: META_DESCRIPTION,
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-agents-for-finance', baseMetadata)
 }
 
 const faqItems = [
@@ -197,6 +202,7 @@ export default async function BestAIAgentsForFinance() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -209,7 +215,7 @@ export default async function BestAIAgentsForFinance() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Agents for Banking and Finance (2026)',
+    headline: yr('Best AI Agents for Banking and Finance (2026)'),
     description: t('{{sierra.name}} and {{ada.name}} for customer service, {{chatgpt-deep-research.name}} for compliance research, {{beam-ai.name}} for operations. Security and audit criteria compared.'),
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-finance',
     author: EDITOR_PERSON,
@@ -231,7 +237,7 @@ export default async function BestAIAgentsForFinance() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Agents for Banking and Finance (2026)',
+    name: yr('Best AI Agents for Banking and Finance (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -270,7 +276,7 @@ export default async function BestAIAgentsForFinance() {
             <span style={{ fontSize: '0.75rem', color: '#6B7280', padding: '0.25rem 0.75rem', backgroundColor: '#F3F4F6', borderRadius: '9999px' }}>{updated}</span>
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1.5rem' }}>
-            Best AI Agents for Banking and Finance (2026)
+            {yr('Best AI Agents for Banking and Finance (2026)')}
           </h1>
 
           <p style={{ fontSize: '1.0625rem', color: '#374151', lineHeight: 1.75, marginBottom: '1.25rem' }}>
@@ -382,12 +388,12 @@ export default async function BestAIAgentsForFinance() {
             {[
               { href: '/ai-customer-support-agents/finance', label: 'AI Customer Support Agents for Finance' },
               { href: '/ai-customer-support-agents/insurance', label: 'AI Customer Support Agents for Insurance' },
-              { href: '/resources/guides/best-ai-agents-for-insurance', label: 'Best AI Agents for Insurance Companies (2026)' },
+              { href: '/resources/guides/best-ai-agents-for-insurance', label: 'Best AI Agents for Insurance Companies' },
               { href: '/ai-research-agents/finance', label: 'AI Research Agents for Finance' },
               { href: '/ai-workflow-agents/finance', label: 'AI Workflow Agents for Finance' },
-              { href: '/resources/guides/best-ai-agents-for-legal', label: 'Best AI Agents for Legal Teams (2026)' },
+              { href: '/resources/guides/best-ai-agents-for-legal', label: 'Best AI Agents for Legal Teams' },
               { href: '/resources/guides/best-ai-agents-for-customer-support', label: 'Best AI Agents for Customer Support' },
-              { href: '/resources/guides/best-ai-research-agents', label: 'Best AI Research Agents (2026)' },
+              { href: '/resources/guides/best-ai-research-agents', label: 'Best AI Research Agents' },
               { href: '/resources/guides/how-to-evaluate-an-ai-agent', label: 'How to Evaluate an AI Agent' },
             ].map((link) => (
               <Link key={link.href} href={link.href} style={{ fontSize: '0.875rem', color: '#2563EB', textDecoration: 'none' }}>&#x2192; {link.label}</Link>

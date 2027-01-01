@@ -225,7 +225,7 @@ export default async function AgentPage({ params }: Props) {
   // 2. Guides that belong to this agent's category
   const { data: relatedGuides } = await supabase
     .from('guides')
-    .select('slug, title')
+    .select('slug, title, last_audited_at')
     .eq('primary_category', agent.primary_category)
     .eq('is_active', true)
     .order('title')
@@ -495,7 +495,7 @@ export default async function AgentPage({ params }: Props) {
         hasStacks={hasStacks}
         relatedContent={{
           ownAlternatives: ownAlternativesRow ? { slug: ownAlternativesRow.slug, title: withAuditYear(ownAlternativesRow.title, ownAlternativesRow.last_audited_at) } : null,
-          guides: relatedGuides ?? [],
+          guides: (relatedGuides ?? []).map((g) => ({ slug: g.slug, title: withAuditYear(g.title, g.last_audited_at) })),
         }}
         agentNameMap={agentNameMap}
         integrationHubMap={integrationHubMap}

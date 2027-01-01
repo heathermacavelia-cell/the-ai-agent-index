@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
@@ -23,7 +23,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Multi-Agent Orchestration Guide (2026)',
   description: '3 orchestration patterns, frameworks compared, and when single-agent beats multi-agent. Error propagation fixes and cost controls included.',
   openGraph: {
@@ -45,11 +45,17 @@ export const metadata: Metadata = {
   },
 }
 
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('multi-agent-orchestration', baseMetadata)
+}
+
 export default async function MultiAgentOrchestrationPage() {
   const meta = await getGuideMeta('multi-agent-orchestration')
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const refs = await buildRefMap(supabase, GUIDE_SLUGS)
@@ -59,7 +65,7 @@ export default async function MultiAgentOrchestrationPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Multi-Agent Orchestration Guide (2026)',
+    headline: yr('Multi-Agent Orchestration Guide (2026)'),
     description: '3 orchestration patterns, frameworks compared, and when single-agent beats multi-agent. Error propagation fixes and cost controls included.',
     url: 'https://theaiagentindex.com/resources/guides/multi-agent-orchestration',
     ...(published ? { datePublished: published } : {}),
@@ -149,7 +155,7 @@ export default async function MultiAgentOrchestrationPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
-        Multi-agent orchestration: how it works in practice (2026)
+        {yr('Multi-agent orchestration: how it works in practice (2026)')}
       </h1>
 
       {/* Intro */}
@@ -231,7 +237,7 @@ export default async function MultiAgentOrchestrationPage() {
       </div>
 
       {/* Frameworks */}
-      <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>Framework comparison (2026)</h2>
+      <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '0.75rem', marginTop: '2.5rem' }}>{yr('Framework comparison (2026)')}</h2>
       <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.75, marginBottom: '1.25rem' }}>
         Framework choice should follow team capability and use case complexity. The most capable framework is not always the right one. Teams that over-engineer with LangGraph when <A s="zapier" r={refs} /> would have been sufficient waste weeks of engineering time for minimal additional capability. Start with the simplest tool that handles your use case, and move up the stack only when you hit concrete limitations. The Model Context Protocol (MCP) is increasingly used as the integration layer between agents and the tools they use, standardizing how agents connect to external tools and reducing the custom integration code required at each step.
       </p>

@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -55,7 +55,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'AI Agents for HR: Recruiting, HR Platforms, Payroll (2026)',
   description: 'Paradox, hireEZ and SeekOut for recruiting, Leena AI for employee support, Gusto and Deel for payroll, plus compliance checks. Independently researched.',
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-hr-teams' },
@@ -73,6 +73,11 @@ export const metadata: Metadata = {
     title: 'AI Agents for HR: Recruiting, HR Platforms, Payroll (2026)',
     description: 'Paradox, hireEZ and SeekOut for recruiting, Leena AI for employee support, Gusto and Deel for payroll, plus compliance checks. Independently researched.',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-agents-for-hr-teams', baseMetadata)
 }
 
 const faqItems = [
@@ -180,6 +185,7 @@ export default async function BestAIAgentsForHRTeams() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -192,7 +198,7 @@ export default async function BestAIAgentsForHRTeams() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Agents for HR Teams (2026)',
+    headline: yr('Best AI Agents for HR Teams (2026)'),
     description: 'Paradox, hireEZ and SeekOut for recruiting, Leena AI for employee support, Gusto and Deel for payroll, plus compliance checks.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-hr-teams',
     author: EDITOR_PERSON,
@@ -214,7 +220,7 @@ export default async function BestAIAgentsForHRTeams() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Agents for HR Teams (2026)',
+    name: yr('Best AI Agents for HR Teams (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -253,7 +259,7 @@ export default async function BestAIAgentsForHRTeams() {
             <span style={{ fontSize: '0.75rem', color: '#6B7280', padding: '0.25rem 0.75rem', backgroundColor: '#F3F4F6', borderRadius: '9999px' }}>{updated}</span>
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1.5rem' }}>
-            Best AI Agents for HR Teams (2026)
+            {yr('Best AI Agents for HR Teams (2026)')}
           </h1>
 
           <p style={{ fontSize: '1.0625rem', color: '#374151', lineHeight: 1.75, marginBottom: '1.25rem' }}>

@@ -3,7 +3,7 @@ import { EDITOR_PERSON } from '@/lib/editor'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { createClient } from '@/lib/supabase'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 
@@ -23,7 +23,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'AI Coding Agents vs Traditional IDEs: When to Use Each (2026)',
   description: 'Grok Build (formerly Cursor) and Claude Code for speed vs VS Code and JetBrains for comprehension. How to combine both, and where quality risks sit.',
   openGraph: {
@@ -43,6 +43,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/ai-coding-agents-vs-traditional-ides',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('ai-coding-agents-vs-traditional-ides', baseMetadata)
 }
 
 const sections = [
@@ -112,6 +117,7 @@ export default async function AICodingAgentsVsIDEsPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const refs = await buildRefMap(supabase, GUIDE_SLUGS)
@@ -121,7 +127,7 @@ export default async function AICodingAgentsVsIDEsPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'AI Coding Agents vs Traditional IDEs: Key Differences (2026)',
+    headline: yr('AI Coding Agents vs Traditional IDEs: Key Differences (2026)'),
     description: 'AI coding agents execute multi-step coding tasks autonomously. Traditional IDEs assist while you write. How they differ, when to use each, and how to combine both.',
     url: 'https://theaiagentindex.com/resources/guides/ai-coding-agents-vs-traditional-ides',
     ...(published ? { datePublished: published } : {}),
@@ -186,7 +192,7 @@ export default async function AICodingAgentsVsIDEsPage() {
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '3rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
           <strong>Related:</strong>{' '}
-          <Link href="/resources/guides/best-ai-coding-agents" style={{ color: '#2563EB' }}>Best AI Coding Agents in 2026</Link>
+          <Link href="/resources/guides/best-ai-coding-agents" style={{ color: '#2563EB' }}>Best AI Coding Agents</Link>
           {' '}&#x00B7;{' '}
           <Link href="/resources/guides/how-ai-coding-agents-work" style={{ color: '#2563EB' }}>How AI Coding Agents Work</Link>
         </p>

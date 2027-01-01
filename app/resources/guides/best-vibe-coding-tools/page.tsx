@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -44,7 +44,7 @@ export const dynamic = 'force-dynamic'
 
 const META_DESCRIPTION = 'Lovable and Replit for full apps, Bolt for Figma and design systems, CatDoes for iOS and Android. Free plans, credit costs and what to check before launch.'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Best Vibe Coding Tools: Lovable, Replit, Bolt and More (2026)',
   description: META_DESCRIPTION,
   openGraph: {
@@ -64,6 +64,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/best-vibe-coding-tools',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-vibe-coding-tools', baseMetadata)
 }
 
 // Prices are not shown here: the cards carry live pricing.
@@ -103,6 +108,7 @@ export default async function BestVibeCodingToolsPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -114,7 +120,7 @@ export default async function BestVibeCodingToolsPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best Vibe Coding Tools: Lovable, Replit, Bolt and More (2026)',
+    headline: yr('Best Vibe Coding Tools: Lovable, Replit, Bolt and More (2026)'),
     description: META_DESCRIPTION,
     url: 'https://theaiagentindex.com/resources/guides/best-vibe-coding-tools',
     ...(published ? { datePublished: published } : {}),
@@ -136,7 +142,7 @@ export default async function BestVibeCodingToolsPage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best Vibe Coding Tools (2026)',
+    name: yr('Best Vibe Coding Tools (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -177,7 +183,7 @@ export default async function BestVibeCodingToolsPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best vibe coding tools (2026)
+        {yr('Best vibe coding tools (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -45,7 +45,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Self-Serve vs Full-Platform Onboarding: AI Agents Compared (2026)',
   description: 'Self-serve onboarding hubs vs full customer success platforms: EverAfter, Vitally, Custify, Gainsight and Planhat compared.',
   openGraph: {
@@ -63,6 +63,11 @@ export const metadata: Metadata = {
     description: 'Self-serve onboarding hubs vs full customer success platforms: EverAfter, Vitally, Custify, Gainsight and Planhat compared.',
   },
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-customer-onboarding' },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-agents-for-customer-onboarding', baseMetadata)
 }
 
 const faqItems = [
@@ -97,6 +102,7 @@ export default async function CustomerOnboardingGuidePage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -109,7 +115,7 @@ export default async function CustomerOnboardingGuidePage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Agents for Customer Onboarding 2026',
+    headline: yr('Best AI Agents for Customer Onboarding 2026'),
     description: 'Self-serve onboarding hubs vs full customer success platforms: EverAfter, Vitally, Custify, Gainsight and Planhat compared.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-customer-onboarding',
     ...(published ? { datePublished: published } : {}),
@@ -131,7 +137,7 @@ export default async function CustomerOnboardingGuidePage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Agents for Customer Onboarding 2026',
+    name: yr('Best AI Agents for Customer Onboarding 2026'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -178,7 +184,7 @@ export default async function CustomerOnboardingGuidePage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI agents for customer onboarding (2026)
+        {yr('Best AI agents for customer onboarding (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>
@@ -190,7 +196,7 @@ export default async function CustomerOnboardingGuidePage() {
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '2rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
-          <strong>Managing churn beyond onboarding?</strong> See our companion guide: <Link href="/resources/guides/best-ai-agents-for-churn-reduction" style={{ color: '#2563EB' }}>Best AI Agents for Churn Reduction (2026)</Link>, covering health scoring, predictive forecasting, and automated intervention across the full customer lifecycle.
+          <strong>Managing churn beyond onboarding?</strong> See our companion guide: <Link href="/resources/guides/best-ai-agents-for-churn-reduction" style={{ color: '#2563EB' }}>Best AI Agents for Churn Reduction</Link>, covering health scoring, predictive forecasting, and automated intervention across the full customer lifecycle.
         </p>
       </div>
 
@@ -323,7 +329,7 @@ export default async function CustomerOnboardingGuidePage() {
           Also worth exploring
         </h3>
         <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.75, marginBottom: '0.75rem' }}>
-          Teams investing in onboarding automation should plan for what comes after the initial onboarding period ends. <A s="churnzero" r={refs} />, a customer success platform with AI agents and a Customer Intelligence Profile, and <A s="staircase-ai" r={refs} />, which analyzes emails, calls, Slack and tickets to surface churn risk and sentiment changes, keep watching account health through the renewal cycle. The accounts most likely to churn are often those where onboarding completed on paper but the customer never reached genuine product adoption, and health scoring is meant to catch that gap. See our guide: <Link href="/resources/guides/best-ai-agents-for-churn-reduction" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Agents for Churn Reduction (2026)</Link>.
+          Teams investing in onboarding automation should plan for what comes after the initial onboarding period ends. <A s="churnzero" r={refs} />, a customer success platform with AI agents and a Customer Intelligence Profile, and <A s="staircase-ai" r={refs} />, which analyzes emails, calls, Slack and tickets to surface churn risk and sentiment changes, keep watching account health through the renewal cycle. The accounts most likely to churn are often those where onboarding completed on paper but the customer never reached genuine product adoption, and health scoring is meant to catch that gap. See our guide: <Link href="/resources/guides/best-ai-agents-for-churn-reduction" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Agents for Churn Reduction</Link>.
         </p>
 
         <p style={{ fontSize: '0.875rem', color: '#9CA3AF', lineHeight: 1.6, marginTop: '2rem' }}>

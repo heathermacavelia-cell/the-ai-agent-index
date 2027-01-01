@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -57,7 +57,7 @@ export const dynamic = 'force-dynamic'
 
 const DESCRIPTION = 'Apollo.io for data and sequencing, Clay for waterfall enrichment, Instantly.ai and lemlist for outreach, plus buying-signal tools. Independently researched.'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Apollo.io vs Clay vs Instantly.ai: B2B Prospecting Compared (2026)',
   description: DESCRIPTION,
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-b2b-prospecting' },
@@ -75,6 +75,11 @@ export const metadata: Metadata = {
     title: 'Apollo.io vs Clay vs Instantly.ai: B2B Prospecting Compared (2026)',
     description: DESCRIPTION,
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-agents-for-b2b-prospecting', baseMetadata)
 }
 
 const articleLd = {
@@ -112,6 +117,7 @@ export default async function BestAIAgentsForB2BProspecting() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -123,7 +129,7 @@ export default async function BestAIAgentsForB2BProspecting() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Agents for B2B Prospecting 2026',
+    name: yr('Best AI Agents for B2B Prospecting 2026'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -139,7 +145,7 @@ export default async function BestAIAgentsForB2BProspecting() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ ...articleLd, ...(published ? { datePublished: published } : {}), ...(audited ? { dateModified: audited } : {}) }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ ...articleLd, headline: yr(articleLd.headline), ...(published ? { datePublished: published } : {}), ...(audited ? { dateModified: audited } : {}) }) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org',
@@ -168,7 +174,7 @@ export default async function BestAIAgentsForB2BProspecting() {
             <span style={{ fontSize: '0.75rem', fontWeight: 600, backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '0.25rem 0.75rem', borderRadius: '9999px', border: '1px solid #BFDBFE' }}>Independently Reviewed</span>
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem' }}>
-            Best AI agents for B2B prospecting (2026)
+            {yr('Best AI agents for B2B prospecting (2026)')}
           </h1>
           <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>
             AI agents now handle much of B2B prospecting: list building, data enrichment, personalized messaging, and follow-up sequences, work that used to sit with SDRs. This guide covers {listed.length} AI agents for B2B prospecting, grouped by the job they do: data and enrichment, outreach, buying signals, writing and workflow.

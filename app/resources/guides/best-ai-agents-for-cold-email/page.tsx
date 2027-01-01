@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -47,7 +47,7 @@ export const dynamic = 'force-dynamic'
 
 const META_DESCRIPTION = 'lemlist for multichannel outreach, Instantly.ai for sending at volume, Apollo.io for data plus sequencing, Lavender for email writing. Deliverability covered.'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'lemlist vs Instantly.ai vs Apollo.io: Cold Email Compared (2026)',
   description: META_DESCRIPTION,
   openGraph: {
@@ -67,6 +67,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-cold-email',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-agents-for-cold-email', baseMetadata)
 }
 
 // Features below are limited to what each audited listing states (re-checked against the rows 2026-10-31). Prices are not shown here: the cards carry live pricing.
@@ -116,6 +121,7 @@ export default async function BestAIAgentsForColdEmailPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -128,7 +134,7 @@ export default async function BestAIAgentsForColdEmailPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Agents for Cold Email Outreach (2026)',
+    headline: yr('Best AI Agents for Cold Email Outreach (2026)'),
     description: t('{{lemlist.name}}, {{instantly-ai.name}}, {{apollo-io.name}}, and {{lavender.name}} compared for cold email outreach in 2026.'),
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-cold-email',
     ...(published ? { datePublished: published } : {}),
@@ -150,7 +156,7 @@ export default async function BestAIAgentsForColdEmailPage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Agents for Cold Email Outreach 2026',
+    name: yr('Best AI Agents for Cold Email Outreach 2026'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -185,7 +191,7 @@ export default async function BestAIAgentsForColdEmailPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI agents for cold email outreach (2026)
+        {yr('Best AI agents for cold email outreach (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>

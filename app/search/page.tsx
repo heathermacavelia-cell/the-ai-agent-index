@@ -245,10 +245,10 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
   let coverGroups: CoverGroup[] = []
 
   if (tokens.length > 0) {
-    let gq = supabase.from('guides').select('slug, title, description').eq('is_active', true)
+    let gq = supabase.from('guides').select('slug, title, description, last_audited_at').eq('is_active', true)
     for (const t of tokens) gq = gq.or(buildOrFor(t, ['title', 'description']))
     const { data: gd } = await gq.limit(8)
-    guideResults = gd ?? []
+    guideResults = (gd ?? []).map((g: any) => ({ ...g, title: withAuditYear(g.title, g.last_audited_at) }))
 
     let cq = supabase
       .from('comparisons')
@@ -325,7 +325,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
         const t = () => AbortSignal.timeout(2000)
         const [gRes, caRes, cbRes, ccRes, altRes]: any[] = await Promise.all([
           guideSlugs.length > 0
-            ? supabase.from('guides').select('slug, title').eq('is_active', true).in('slug', guideSlugs).abortSignal(t())
+            ? supabase.from('guides').select('slug, title, last_audited_at').eq('is_active', true).in('slug', guideSlugs).abortSignal(t())
             : none,
           supabase.from('comparisons').select('slug, agent_a, agent_b, agent_c').eq('is_active', true).eq('agent_a', ag.name).limit(10).abortSignal(t()),
           supabase.from('comparisons').select('slug, agent_a, agent_b, agent_c').eq('is_active', true).eq('agent_b', ag.name).limit(10).abortSignal(t()),
@@ -335,7 +335,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
         const links: CoverLink[] = []
         const cat = ag.primary_category as string | null
         if (cat && SLUG_TO_CATEGORY[cat]) links.push({ href: '/' + cat, label: SLUG_TO_CATEGORY[cat], kind: 'Category' })
-        for (const g of gRes?.data ?? []) links.push({ href: '/resources/guides/' + g.slug, label: g.title, kind: 'Guide' })
+        for (const g of gRes?.data ?? []) links.push({ href: '/resources/guides/' + g.slug, label: withAuditYear(g.title, g.last_audited_at), kind: 'Guide' })
         for (const c of [...(caRes?.data ?? []), ...(cbRes?.data ?? []), ...(ccRes?.data ?? [])]) {
           links.push({
             href: '/compare/' + c.slug,

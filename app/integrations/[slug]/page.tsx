@@ -1,4 +1,5 @@
 import { trustLine } from '@/lib/trustLine'
+import { withAuditYear } from '@/lib/titleYear'
 import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -25,14 +26,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient()
   const { data: integration } = await supabase
     .from('integrations')
-    .select('name, description, meta_title, meta_description')
+    .select('name, description, meta_title, meta_description, updated_at')
     .eq('slug', params.slug)
     .eq('is_active', true)
     .single()
 
   if (!integration) return {}
 
-  const title = integration.meta_title ?? `Best AI Agents With ${integration.name} Integration (2026)`
+  const title = withAuditYear(integration.meta_title ?? `Best AI Agents With ${integration.name} Integration (2026)`, integration.updated_at)
   const description = trustLine(
     integration.meta_description ??
     `Find AI agents that integrate natively with ${integration.name}. Editorially reviewed with structured data on pricing, capabilities, and setup time. Independently researched.`,
@@ -98,7 +99,7 @@ export default async function IntegrationPage({ params }: Props) {
   const itemListSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: integration.meta_title ?? `Best AI Agents With ${integration.name} Integration (2026)`,
+    name: withAuditYear(integration.meta_title ?? `Best AI Agents With ${integration.name} Integration (2026)`, integration.updated_at),
     description:
       integration.description ??
       `AI agents that integrate with ${integration.name} for business automation. Editorially reviewed.`,
@@ -171,7 +172,7 @@ export default async function IntegrationPage({ params }: Props) {
           letterSpacing: '-0.02em',
         }}
       >
-        {integration.meta_title ?? `Best AI Agents With ${integration.name} Integration (2026)`}
+        {withAuditYear(integration.meta_title ?? `Best AI Agents With ${integration.name} Integration (2026)`, integration.updated_at)}
       </h1>
 
       {/* Lead paragraph — driven from DB description */}

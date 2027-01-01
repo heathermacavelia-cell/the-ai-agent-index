@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
@@ -23,7 +23,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'How AI Coding Agents Work (2026)',
   description: '6 core concepts: agent loops, context windows, codebase indexing, MCP, tool use, and human-in-the-loop controls explained.',
   openGraph: {
@@ -43,6 +43,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/how-ai-coding-agents-work',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('how-ai-coding-agents-work', baseMetadata)
 }
 
 const concepts = [
@@ -77,6 +82,7 @@ export default async function HowAICodingAgentsWorkPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const refs = await buildRefMap(supabase, GUIDE_SLUGS)
@@ -93,7 +99,7 @@ export default async function HowAICodingAgentsWorkPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'How AI Coding Agents Work (2026)',
+    headline: yr('How AI Coding Agents Work (2026)'),
     description: '6 core concepts: agent loops, context windows, codebase indexing, MCP, tool use, and human-in-the-loop controls explained.',
     url: 'https://theaiagentindex.com/resources/guides/how-ai-coding-agents-work',
     ...(published ? { datePublished: published } : {}),
@@ -159,7 +165,7 @@ export default async function HowAICodingAgentsWorkPage() {
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '1.75rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
           <strong>Related:</strong>{' '}
-          <Link href="/resources/guides/best-ai-coding-agents" style={{ color: '#2563EB' }}>Best AI Coding Agents in 2026</Link> and{' '}
+          <Link href="/resources/guides/best-ai-coding-agents" style={{ color: '#2563EB' }}>Best AI Coding Agents</Link> and{' '}
           <Link href="/resources/guides/ai-coding-agents-vs-traditional-ides" style={{ color: '#2563EB' }}>AI Coding Agents vs Traditional IDEs</Link> cover tool selection and deployment.
         </p>
       </div>
@@ -207,7 +213,7 @@ export default async function HowAICodingAgentsWorkPage() {
         </Link>
         <Link href="/resources/guides/best-ai-coding-agents" style={{ backgroundColor: 'white', borderRadius: '0.75rem', border: '1px solid #E5E7EB', padding: '1rem', textDecoration: 'none', display: 'block' }}>
           <p style={{ fontWeight: 600, fontSize: '0.875rem', color: '#111827', marginBottom: '0.25rem' }}>Best AI Coding Agents</p>
-          <p style={{ fontSize: '0.8125rem', color: '#6B7280' }}>Our picks for 2026 &#x2192;</p>
+          <p style={{ fontSize: '0.8125rem', color: '#6B7280' }}>Our picks &#x2192;</p>
         </Link>
         <Link href="/resources/guides/ai-coding-agents-vs-traditional-ides" style={{ backgroundColor: 'white', borderRadius: '0.75rem', border: '1px solid #E5E7EB', padding: '1rem', textDecoration: 'none', display: 'block' }}>
           <p style={{ fontWeight: 600, fontSize: '0.875rem', color: '#111827', marginBottom: '0.25rem' }}>Agents vs Traditional IDEs</p>

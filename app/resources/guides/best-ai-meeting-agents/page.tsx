@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -52,7 +52,7 @@ const lk = { color: '#2563EB', textDecoration: 'none', fontWeight: 500 } as cons
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Best AI Meeting Agents: Notes vs Revenue Intel (2026)',
   description: 'AI meeting agents compared: bot-based notetakers like Fathom, Fireflies.ai, Otter.ai and tl;dv vs bot-free tools like Granola and Shadow. HIPAA, Teams, APIs.',
   openGraph: {
@@ -72,11 +72,17 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-meeting-agents' },
 }
 
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-meeting-agents', baseMetadata)
+}
+
 export default async function MeetingAgentsGuidePage() {
   const meta = await getGuideMeta('best-ai-meeting-agents')
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -89,7 +95,7 @@ export default async function MeetingAgentsGuidePage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Meeting Agents (2026)',
+    headline: yr('Best AI Meeting Agents (2026)'),
     description: 'AI meeting agents compared: bot-based notetakers like Fathom, Fireflies.ai, Otter.ai and tl;dv vs bot-free tools like Granola and Shadow. HIPAA, Teams, APIs.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-meeting-agents',
     ...(published ? { datePublished: published } : {}),
@@ -101,7 +107,7 @@ export default async function MeetingAgentsGuidePage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Meeting Agents (2026)',
+    name: yr('Best AI Meeting Agents (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -208,7 +214,7 @@ export default async function MeetingAgentsGuidePage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI Meeting Agents (2026)
+        {yr('Best AI Meeting Agents (2026)')}
       </h1>
 
 
@@ -221,7 +227,7 @@ export default async function MeetingAgentsGuidePage() {
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '2rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
-          <strong>Looking for broader workflow automation?</strong> See our full guide: <Link href="/resources/guides/best-ai-workflow-agents" style={{ color: '#2563EB' }}>Best AI Agents for Workflow Automation (2026)</Link>, covering <A s="zapier" r={refs} />, <A s="make" r={refs} />, <A s="n8n" r={refs} />, <A s="lindy" r={refs} />, and the wider workflow automation category.
+          <strong>Looking for broader workflow automation?</strong> See our full guide: <Link href="/resources/guides/best-ai-workflow-agents" style={{ color: '#2563EB' }}>Best AI Agents for Workflow Automation</Link>, covering <A s="zapier" r={refs} />, <A s="make" r={refs} />, <A s="n8n" r={refs} />, <A s="lindy" r={refs} />, and the wider workflow automation category.
         </p>
       </div>
 

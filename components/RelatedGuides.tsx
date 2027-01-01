@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
+import { withAuditYear } from '@/lib/titleYear'
 
 /**
  * Plain links to guides. Category, alternatives and comparison pages show the guides in
@@ -13,6 +14,7 @@ const GENERAL_GUIDES = ['what-is-an-ai-agent', 'how-to-evaluate-an-ai-agent']
 interface GuideLink {
   slug: string
   title: string
+  last_audited_at: string | null
 }
 
 interface Props {
@@ -27,7 +29,7 @@ export default async function RelatedGuides({ category, slugs, heading = 'Relate
   const wanted = slugs ?? GENERAL_GUIDES
   const { data: fixed } = await supabase
     .from('guides')
-    .select('slug, title')
+    .select('slug, title, last_audited_at')
     .eq('is_active', true)
     .in('slug', wanted)
   const ordered = wanted
@@ -38,7 +40,7 @@ export default async function RelatedGuides({ category, slugs, heading = 'Relate
   if (category) {
     const { data } = await supabase
       .from('guides')
-      .select('slug, title')
+      .select('slug, title, last_audited_at')
       .eq('is_active', true)
       .eq('primary_category', category)
       .order('title')
@@ -55,7 +57,7 @@ export default async function RelatedGuides({ category, slugs, heading = 'Relate
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         {links.map((g) => (
           <Link key={g.slug} href={'/resources/guides/' + g.slug} style={{ fontSize: '0.875rem', color: '#2563EB', textDecoration: 'none' }}>
-            {g.title}
+            {withAuditYear(g.title, g.last_audited_at)}
           </Link>
         ))}
       </div>

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { VERTICAL_SLUG_SET, SEGMENT_SLUG_SET, customerSegmentFilterValues } from "@/lib/taxonomy";
 import { ratingPayload } from "@/lib/rating";
+import { withAuditYear } from "@/lib/titleYear";
 import { buildRefMap, collectTemplateSlugs, resolveTemplates, type RefMap } from "@/lib/templates";
 
 export const revalidate = 3600;
@@ -146,6 +147,8 @@ function renderRows(rows: any[], refs: RefMap): any[] {
     const resolve = (text: string): string => resolveTemplates(text, refs, stars);
 
     const next = { ...row };
+    // Same year the listing page shows: the year of the last audit, not the typed one.
+    if (typeof next.meta_title === "string") next.meta_title = withAuditYear(next.meta_title, next.last_verified_at);
     for (const f of TEXT_FIELDS) {
       if (typeof next[f] === "string") next[f] = resolve(next[f]);
     }

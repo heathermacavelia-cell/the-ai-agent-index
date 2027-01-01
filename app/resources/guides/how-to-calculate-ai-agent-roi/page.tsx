@@ -3,11 +3,11 @@ import { EDITOR_PERSON } from '@/lib/editor'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'How to Calculate AI Agent ROI (2026): 5 Steps',
   description: '5-step ROI framework with formula, cost table, and metrics by agent type. Includes worked example for a 5-person sales team. Independently researched.',
   openGraph: {
@@ -27,6 +27,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/how-to-calculate-ai-agent-roi',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('how-to-calculate-ai-agent-roi', baseMetadata)
 }
 
 const steps = [
@@ -80,12 +85,13 @@ export default async function AIAgentROIPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'How to Calculate AI Agent ROI (2026): 5 Steps',
+    headline: yr('How to Calculate AI Agent ROI (2026): 5 Steps'),
     description: '5-step ROI framework with formula, cost table, and metrics by agent type. Includes worked example for a 5-person sales team.',
     url: 'https://theaiagentindex.com/resources/guides/how-to-calculate-ai-agent-roi',
     ...(published ? { datePublished: published } : {}),

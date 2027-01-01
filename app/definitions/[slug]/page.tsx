@@ -1,5 +1,6 @@
 import { addNameAliases } from '@/lib/nameAliases'
 import { createClient } from '@/lib/supabase'
+import { withAuditYear } from '@/lib/titleYear'
 import { EDITOR_PERSON } from '@/lib/editor'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -15,9 +16,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient()
-  const { data: def } = await supabase.from('definitions').select('title, meta_title, meta_description').eq('slug', params.slug).eq('is_active', true).single()
+  const { data: def } = await supabase.from('definitions').select('title, meta_title, meta_description, updated_at').eq('slug', params.slug).eq('is_active', true).single()
   if (!def) return {}
-  const metaTitle = def.meta_title ?? def.title
+  // The page shows "Updated {date}" from updated_at, so the title's year follows the same date.
+  const metaTitle = withAuditYear(def.meta_title ?? def.title, def.updated_at)
   const metaDescription = def.meta_description ?? def.title
   const url = 'https://theaiagentindex.com/definitions/' + params.slug
   return {

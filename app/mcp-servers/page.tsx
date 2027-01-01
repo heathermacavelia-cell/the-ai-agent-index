@@ -3,10 +3,11 @@ export const dynamic = 'force-dynamic'
 import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { metadataWithYear } from '@/lib/titleYear'
 import McpServersList from '@/components/McpServersList'
 import McpMark from '@/components/McpMark'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'AI Agents With MCP Servers (2026): Verified Directory',
   description: 'Every business AI agent that exposes a verified MCP server, grouped by category. Checked against official docs, updated as vendors ship.',
   alternates: { canonical: 'https://theaiagentindex.com/mcp-servers' },
@@ -22,6 +23,20 @@ export const metadata: Metadata = {
     title: 'AI Agents With MCP Servers (2026): Verified Directory',
     description: 'Every business AI agent that exposes a verified MCP server, grouped by category. Independently researched.',
   },
+}
+
+// The list is live, so the year in the title is that of the newest check on a listing in it.
+export async function generateMetadata(): Promise<Metadata> {
+  const supabase = createClient()
+  const { data } = await supabase
+    .from('agents')
+    .select('last_verified_at')
+    .eq('is_active', true)
+    .in('mcp_status', ['server', 'both'])
+    .not('last_verified_at', 'is', null)
+    .order('last_verified_at', { ascending: false })
+    .limit(1)
+  return metadataWithYear(baseMetadata, data?.[0]?.last_verified_at)
 }
 
 export default async function McpServersPage() {

@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { createClient } from '@/lib/supabase'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 import { CATEGORIES, CATEGORY_COUNT_WORD } from '@/lib/categories'
 
@@ -26,8 +26,8 @@ export const dynamic = 'force-dynamic'
 
 // A function, not a constant, so the title can count the list of types further
 // down this file instead of carrying a typed number (it said "8" until 2026-12).
-export function generateMetadata(): Metadata {
-  return {
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('what-is-an-ai-agent', {
   title: GUIDE_TITLE,
   description: GUIDE_DESCRIPTION,
   openGraph: {
@@ -45,7 +45,7 @@ export function generateMetadata(): Metadata {
     description: GUIDE_DESCRIPTION,
   },
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/what-is-an-ai-agent' },
-}
+})
 }
 
 const agentTypes = [
@@ -159,6 +159,7 @@ export default async function WhatIsAnAIAgentPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const refs = await buildRefMap(supabase, GUIDE_SLUGS)
@@ -173,7 +174,7 @@ export default async function WhatIsAnAIAgentPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: GUIDE_TITLE,
+    headline: yr(GUIDE_TITLE),
     description: GUIDE_DESCRIPTION,
     url: 'https://theaiagentindex.com/resources/guides/what-is-an-ai-agent',
     ...(published ? { datePublished: published } : {}),

@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { createClient, createServiceClient } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
+import { latestDate, withAuditYear } from '@/lib/titleYear'
 import type { Metadata } from 'next'
 import type { Agency, AgencyReview } from '@/types/agency'
 import AgencyPageClient from '@/components/AgencyPageClient'
@@ -14,7 +15,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient()
-  const { data } = await supabase.from('agencies').select('id, name, meta_title, meta_description, slug, short_description, listing_tier, verified_until, primary_service, service_tags').eq('slug', params.slug).eq('is_active', true).maybeSingle()
+  const { data } = await supabase.from('agencies').select('id, name, meta_title, meta_description, slug, short_description, listing_tier, verified_until, primary_service, service_tags, last_verified_at, editorial_reviewed_at').eq('slug', params.slug).eq('is_active', true).maybeSingle()
   if (!data) return {}
   const url = 'https://theaiagentindex.com/agencies/' + data.slug
   // Basic listings (2026-12-09) are published without hand-written metadata: fall back
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : (data.name.length <= 34 ? data.name + ' | AI Automation Agency' : data.name)
   const sd: string = data.short_description ?? ''
   const fallbackDesc = sd.length <= 160 ? sd : sd.slice(0, 157).replace(/\s+\S*$/, '') + '...'
-  const title = data.meta_title ?? fallbackTitle
+  // "Review (2026)" follows our last review of the agency. Never reviewed = unchanged.
+  const title = withAuditYear(data.meta_title ?? fallbackTitle, latestDate([data.last_verified_at, data.editorial_reviewed_at]))
   const description = data.meta_description ?? fallbackDesc
   return {
     title: { absolute: title },

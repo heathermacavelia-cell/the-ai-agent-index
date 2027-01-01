@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -56,7 +56,7 @@ export const dynamic = 'force-dynamic'
 const TITLE = 'Best AI Video Agents for Training and Enablement (2026)'
 const META_DESCRIPTION = 'AI video for training and enablement: Synthesia, Colossyan, HeyGen, D-ID, Guidde, Second Nature and more. SCORM, role play, free plans and credits compared.'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: TITLE,
   description: META_DESCRIPTION,
   openGraph: {
@@ -76,6 +76,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/best-ai-video-agents-for-training',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-video-agents-for-training', baseMetadata)
 }
 
 // Prices are not shown here: the cards carry live pricing. Every cell was read on the vendor page.
@@ -121,6 +126,7 @@ export default async function BestAiVideoAgentsForTrainingPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -132,7 +138,7 @@ export default async function BestAiVideoAgentsForTrainingPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: TITLE,
+    headline: yr(TITLE),
     description: META_DESCRIPTION,
     url: 'https://theaiagentindex.com/resources/guides/best-ai-video-agents-for-training',
     ...(published ? { datePublished: published } : {}),
@@ -154,7 +160,7 @@ export default async function BestAiVideoAgentsForTrainingPage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Video Agents for Training and Enablement (2026)',
+    name: yr('Best AI Video Agents for Training and Enablement (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -197,7 +203,7 @@ export default async function BestAiVideoAgentsForTrainingPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI video agents for training and enablement (2026)
+        {yr('Best AI video agents for training and enablement (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>

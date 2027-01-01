@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { metadataWithYear } from '@/lib/titleYear'
 import { createClient } from '@/lib/supabase'
 import StackCard from '@/components/StackCard'
 import NewsletterSignup from '@/components/NewsletterSignup'
@@ -20,13 +21,24 @@ const baseMetadata: Metadata = {
 // Filtered views (?agent=, ?category=, ?difficulty=) already canonicalise to
 // /stacks; they are also kept out of the index so crawlers do not file thin or
 // empty filter pages (Bing Site Scan, 2026-10-23). Links on them are still followed.
-export function generateMetadata({
+export async function generateMetadata({
   searchParams,
 }: {
   searchParams: { category?: string; difficulty?: string; agent?: string }
-}): Metadata {
+}): Promise<Metadata> {
   const filtered = Boolean(searchParams.agent || searchParams.category || searchParams.difficulty)
-  return filtered ? { ...baseMetadata, robots: { index: false, follow: true } } : baseMetadata
+  // The year in the title is that of the newest change to a stack.
+  const supabase = createClient()
+  const { data } = await supabase
+    .from('stacks')
+    .select('updated_at')
+    .eq('is_active', true)
+    .eq('is_approved', true)
+    .not('updated_at', 'is', null)
+    .order('updated_at', { ascending: false })
+    .limit(1)
+  const dated = metadataWithYear(baseMetadata, data?.[0]?.updated_at)
+  return filtered ? { ...dated, robots: { index: false, follow: true } } : dated
 }
 
 const CATEGORIES = REGISTRY.map(c => ({ slug: c.slug, label: c.short }))

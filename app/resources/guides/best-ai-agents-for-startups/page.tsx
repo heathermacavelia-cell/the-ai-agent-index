@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -60,7 +60,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: '8 AI Agents for Lean Startup Teams (2026)',
   description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Grok Build for code. Chosen for startup budgets and setup speed. Independently researched.',
   openGraph: {
@@ -80,6 +80,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-startups',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-agents-for-startups', baseMetadata)
 }
 
 const principles = [
@@ -129,6 +134,7 @@ export default async function BestAIAgentsForStartupsPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -141,7 +147,7 @@ export default async function BestAIAgentsForStartupsPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Agents for Startups (2026)',
+    headline: yr('Best AI Agents for Startups (2026)'),
     description: 'Apollo.io for prospecting, Instantly.ai for email, Tidio for support, Grok Build for code. Chosen for startup budgets and setup speed.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-agents-for-startups',
     ...(published ? { datePublished: published } : {}),
@@ -163,7 +169,7 @@ export default async function BestAIAgentsForStartupsPage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Agents for Startups (2026)',
+    name: yr('Best AI Agents for Startups (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -200,7 +206,7 @@ export default async function BestAIAgentsForStartupsPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
-        Best AI Agents for Startups (2026)
+        {yr('Best AI Agents for Startups (2026)')}
       </h1>
 
       {/* Intro */}

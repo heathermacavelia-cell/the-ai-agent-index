@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -50,7 +50,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Best AI Scheduling Agents: Focus vs All-in-One (2026)',
   description: 'Reclaim.ai for focus time, Motion for auto-scheduling, Akiflow for daily planning, Lindy for Slack and email, Chili Piper for meeting booking.',
   openGraph: {
@@ -70,11 +70,17 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-scheduling-agents' },
 }
 
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-scheduling-agents', baseMetadata)
+}
+
 export default async function SchedulingAgentsGuidePage() {
   const meta = await getGuideMeta('best-ai-scheduling-agents')
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -87,7 +93,7 @@ export default async function SchedulingAgentsGuidePage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Scheduling Agents: Focus vs All-in-One (2026)',
+    headline: yr('Best AI Scheduling Agents: Focus vs All-in-One (2026)'),
     description: t('{{reclaim-ai.name}} for focus time, {{motion.name}} for auto-scheduling, {{akiflow.name}} for daily planning, {{lindy.name}} for scheduling in Slack and email, {{chili-piper.name}} for booking meetings from web forms.'),
     url: 'https://theaiagentindex.com/resources/guides/best-ai-scheduling-agents',
     ...(published ? { datePublished: published } : {}),
@@ -99,7 +105,7 @@ export default async function SchedulingAgentsGuidePage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Scheduling Agents (2026)',
+    name: yr('Best AI Scheduling Agents (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -190,7 +196,7 @@ export default async function SchedulingAgentsGuidePage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI Scheduling Agents (2026)
+        {yr('Best AI Scheduling Agents (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>
@@ -202,7 +208,7 @@ export default async function SchedulingAgentsGuidePage() {
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '2rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
-          <strong>Looking for meeting transcription and notes?</strong> See our companion guide: <Link href="/resources/guides/best-ai-meeting-agents" style={{ color: '#2563EB' }}>Best AI Meeting Agents (2026)</Link>, covering <A s="fathom" r={refs} />, <A s="fireflies-ai" r={refs} />, <A s="tldv" r={refs} />, <A s="granola" r={refs} />, and <A s="shadow" r={refs} /> for automatic meeting documentation after the call ends.
+          <strong>Looking for meeting transcription and notes?</strong> See our companion guide: <Link href="/resources/guides/best-ai-meeting-agents" style={{ color: '#2563EB' }}>Best AI Meeting Agents</Link>, covering <A s="fathom" r={refs} />, <A s="fireflies-ai" r={refs} />, <A s="tldv" r={refs} />, <A s="granola" r={refs} />, and <A s="shadow" r={refs} /> for automatic meeting documentation after the call ends.
         </p>
       </div>
 

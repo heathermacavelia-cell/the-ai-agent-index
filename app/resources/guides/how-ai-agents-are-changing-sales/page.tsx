@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
@@ -23,7 +23,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'How AI Agents Are Changing Sales (2026)',
   description: '7 structural shifts in B2B sales: automated prospecting, personalization at scale, automated follow-up, and the AI agents behind them.',
   openGraph: {
@@ -43,6 +43,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/how-ai-agents-are-changing-sales',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('how-ai-agents-are-changing-sales', baseMetadata)
 }
 
 const changes = (refs: RefMap) => [
@@ -109,6 +114,7 @@ export default async function HowAIAgentsAreChangingSalesPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const refs = await buildRefMap(supabase, GUIDE_SLUGS)
@@ -118,7 +124,7 @@ export default async function HowAIAgentsAreChangingSalesPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'How AI Agents Are Changing Sales (2026)',
+    headline: yr('How AI Agents Are Changing Sales (2026)'),
     description: '7 structural shifts in B2B sales: automated prospecting, personalization at scale, automated follow-up, and the AI agents behind them.',
     url: 'https://theaiagentindex.com/resources/guides/how-ai-agents-are-changing-sales',
     ...(published ? { datePublished: published } : {}),
@@ -175,7 +181,7 @@ export default async function HowAIAgentsAreChangingSalesPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        How AI agents are changing sales in 2026
+        {yr('How AI agents are changing sales in 2026')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -47,7 +47,7 @@ export const dynamic = 'force-dynamic'
 
 const DESCRIPTION = 'IDE, terminal and autonomous coding agents compared: Grok Build (Cursor), Claude Code, GitHub Copilot, Devin and more. SWE-bench context and tradeoffs.'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Best AI Coding Agents: IDE, Terminal and Autonomous (2026)',
   description: DESCRIPTION,
   openGraph: {
@@ -67,6 +67,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/best-ai-coding-agents',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-coding-agents', baseMetadata)
 }
 
 const evaluationCriteria = [
@@ -97,6 +102,7 @@ export default async function BestAICodingAgentsPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -109,7 +115,7 @@ export default async function BestAICodingAgentsPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'Best AI Coding Agents: IDE, Terminal and Autonomous (2026)',
+    headline: yr('Best AI Coding Agents: IDE, Terminal and Autonomous (2026)'),
     description: DESCRIPTION,
     url: 'https://theaiagentindex.com/resources/guides/best-ai-coding-agents',
     ...(published ? { datePublished: published } : {}),
@@ -154,7 +160,7 @@ export default async function BestAICodingAgentsPage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Coding Agents (2026)',
+    name: yr('Best AI Coding Agents (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -193,7 +199,7 @@ export default async function BestAICodingAgentsPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
-        Best AI Coding Agents in 2026
+        {yr('Best AI Coding Agents in 2026')}
       </h1>
 
       {/* Intro */}

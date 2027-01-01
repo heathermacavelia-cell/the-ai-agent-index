@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import { createClient } from '@/lib/supabase'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
 
 // Agent names in this guide's prose and FAQ come from the database, not from this file.
@@ -23,7 +23,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'AI Agent vs AI Assistant: The Practical Difference (2026)',
   description: 'Assistants respond to prompts. Agents act autonomously across tools. When to use each, a worked example, and a common mistake teams make.',
   openGraph: {
@@ -43,6 +43,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/ai-agent-vs-ai-assistant',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('ai-agent-vs-ai-assistant', baseMetadata)
 }
 
 const comparisons = [
@@ -112,6 +117,7 @@ export default async function AIAgentVsAIAssistantPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const { count: agentCount } = await supabase
@@ -126,7 +132,7 @@ export default async function AIAgentVsAIAssistantPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'AI Agent vs AI Assistant: The Practical Difference (2026)',
+    headline: yr('AI Agent vs AI Assistant: The Practical Difference (2026)'),
     description: 'AI agents and AI assistants are not the same thing, though more products now do both. This guide explains the distinction, when to use each, and how to choose the right tool for your use case.',
     url: 'https://theaiagentindex.com/resources/guides/ai-agent-vs-ai-assistant',
     ...(published ? { datePublished: published } : {}),

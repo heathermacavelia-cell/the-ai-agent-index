@@ -3,7 +3,7 @@ import { EDITOR_PERSON } from '@/lib/editor'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import { createClient } from '@/lib/supabase'
 import { buildRefMap, resolveTemplates } from '@/lib/templates'
 
@@ -14,7 +14,7 @@ const GUIDE_SLUGS = ['make', 'relevance-ai', 'zapier']
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'How to Build and Sell an AI Agent (2026)',
   description: '8-step playbook from validation to first 10 customers. 5 revenue models, pricing strategy, and distribution for AI agent builders. Independently researched.',
   openGraph: {
@@ -34,6 +34,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://theaiagentindex.com/resources/guides/how-to-build-and-sell-an-ai-agent',
   },
+}
+
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('how-to-build-and-sell-an-ai-agent', baseMetadata)
 }
 
 const steps = [
@@ -125,6 +130,7 @@ export default async function HowToBuildAndSellAnAIAgentPage() {
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const refs = await buildRefMap(supabase, GUIDE_SLUGS)
@@ -134,7 +140,7 @@ export default async function HowToBuildAndSellAnAIAgentPage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'How to Build and Sell an AI Agent (2026)',
+    headline: yr('How to Build and Sell an AI Agent (2026)'),
     description: '8-step playbook from validation to first 10 customers. 5 revenue models, pricing strategy, and distribution for AI agent builders.',
     url: 'https://theaiagentindex.com/resources/guides/how-to-build-and-sell-an-ai-agent',
     ...(published ? { datePublished: published } : {}),
@@ -188,7 +194,7 @@ export default async function HowToBuildAndSellAnAIAgentPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
-        How to Build and Sell an AI Agent (2026)
+        {yr('How to Build and Sell an AI Agent (2026)')}
       </h1>
 
       {/* Intro */}

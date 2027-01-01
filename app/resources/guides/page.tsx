@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { metadataWithYear, withAuditYear } from '@/lib/titleYear'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import ContentList from '@/components/ContentList'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'AI Agent Guides (2026) | The AI Agent Index',
   description: 'Practical guides on how to evaluate, build, and deploy AI agents for business automation. Covers sales, support, marketing, coding, HR, research, and more.',
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides' },
@@ -23,11 +24,24 @@ export const metadata: Metadata = {
   },
 }
 
+// The year in the title is that of the newest guide audit.
+export async function generateMetadata(): Promise<Metadata> {
+  const supabase = createClient()
+  const { data } = await supabase
+    .from('guides')
+    .select('last_audited_at')
+    .eq('is_active', true)
+    .not('last_audited_at', 'is', null)
+    .order('last_audited_at', { ascending: false })
+    .limit(1)
+  return metadataWithYear(baseMetadata, data?.[0]?.last_audited_at)
+}
+
 export default async function GuidesPage() {
   const supabase = createClient()
   const { data: guides } = await supabase
     .from('guides')
-    .select('slug, title, description')
+    .select('slug, title, description, last_audited_at')
     .eq('is_active', true)
     .order('created_at', { ascending: false })
 
@@ -52,7 +66,7 @@ export default async function GuidesPage() {
       <p style={{ color: '#6B7280', fontSize: '1rem', lineHeight: 1.6, maxWidth: '560px', marginBottom: '3rem' }}>
         Practical guides on evaluating, deploying, and building with AI agents for sales, support, marketing, research, coding, and operations.
       </p>
-      <ContentList items={guides ?? []} basePath="/resources/guides/" linkLabel="Read guide" />
+      <ContentList items={(guides ?? []).map(({ last_audited_at, ...g }) => ({ ...g, title: withAuditYear(g.title, last_audited_at) }))} basePath="/resources/guides/" linkLabel="Read guide" />
     </div>
   )
 }

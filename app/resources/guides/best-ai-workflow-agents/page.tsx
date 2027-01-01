@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -50,7 +50,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Best AI Workflow Agents: 4 Types Compared (2026)',
   description: 'No-code, developer-first, AI-first and browser automation agents compared, from Zapier and Make.com to n8n, Lindy and Skyvern. Independently researched.',
   openGraph: {
@@ -70,11 +70,17 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-workflow-agents' },
 }
 
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-workflow-agents', baseMetadata)
+}
+
 export default async function WorkflowAgentsGuidePage() {
   const meta = await getGuideMeta('best-ai-workflow-agents')
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -87,7 +93,7 @@ export default async function WorkflowAgentsGuidePage() {
       '@context': 'https://schema.org',
       '@type': 'Article',
       image: 'https://theaiagentindex.com/og-image-2026-11.png',
-      headline: 'Best AI Workflow Agents: 4 Types Compared (2026)',
+      headline: yr('Best AI Workflow Agents: 4 Types Compared (2026)'),
       description: 'No-code, developer-first, AI-first and browser automation agents compared, from Zapier and Make.com to n8n, Lindy and Skyvern.',
       url: 'https://theaiagentindex.com/resources/guides/best-ai-workflow-agents',
       ...(published ? { datePublished: published } : {}),
@@ -99,7 +105,7 @@ export default async function WorkflowAgentsGuidePage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Workflow Agents (2026)',
+    name: yr('Best AI Workflow Agents (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -200,7 +206,7 @@ export default async function WorkflowAgentsGuidePage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI Agents for Workflow Automation (2026)
+        {yr('Best AI Agents for Workflow Automation (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>
@@ -261,11 +267,11 @@ export default async function WorkflowAgentsGuidePage() {
             },
             {
               useCase: 'Meeting and conversation automation',
-              jsx: <>See our dedicated guide: <Link href="/resources/guides/best-ai-meeting-agents" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Meeting Agents (2026)</Link>, covering <A s="fathom" r={refs} />, <A s="fireflies-ai" r={refs} />, <A s="tldv" r={refs} />, <A s="granola" r={refs} />, and <A s="shadow" r={refs} /> for automatic transcription, summarization, and action item extraction.</>
+              jsx: <>See our dedicated guide: <Link href="/resources/guides/best-ai-meeting-agents" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Meeting Agents</Link>, covering <A s="fathom" r={refs} />, <A s="fireflies-ai" r={refs} />, <A s="tldv" r={refs} />, <A s="granola" r={refs} />, and <A s="shadow" r={refs} /> for automatic transcription, summarization, and action item extraction.</>
             },
             {
               useCase: 'Scheduling and calendar management',
-              jsx: <>See our dedicated guide: <Link href="/resources/guides/best-ai-scheduling-agents" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Scheduling Agents (2026)</Link>, covering <A s="reclaim-ai" r={refs} />, <A s="motion" r={refs} />, <A s="akiflow" r={refs} />, and <A s="lindy" r={refs} /> for autonomous calendar optimization and meeting booking.</>
+              jsx: <>See our dedicated guide: <Link href="/resources/guides/best-ai-scheduling-agents" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Scheduling Agents</Link>, covering <A s="reclaim-ai" r={refs} />, <A s="motion" r={refs} />, <A s="akiflow" r={refs} />, and <A s="lindy" r={refs} /> for autonomous calendar optimization and meeting booking.</>
             },
           ].map((item) => (
             <div key={item.useCase} style={{ backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.625rem', padding: '1rem' }}>

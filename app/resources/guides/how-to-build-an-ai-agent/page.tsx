@@ -3,11 +3,11 @@ import { EDITOR_PERSON } from '@/lib/editor'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'How to Build an AI Agent (2026): Code + Cost',
   description: 'TypeScript code, build vs buy framework, cost math at 1K tickets/day, and 5 production failure modes with fixes. Pre-deploy checklist included.',
   openGraph: {
@@ -29,17 +29,23 @@ export const metadata: Metadata = {
   },
 }
 
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('how-to-build-an-ai-agent', baseMetadata)
+}
+
 export default async function HowToBuildAnAIAgentPage() {
   const meta = await getGuideMeta('how-to-build-an-ai-agent')
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'How to Build an AI Agent (2026): Code + Cost',
+    headline: yr('How to Build an AI Agent (2026): Code + Cost'),
     description: 'TypeScript code, build vs buy framework, cost math at 1K tickets/day, and 5 production failure modes with fixes.',
     url: 'https://theaiagentindex.com/resources/guides/how-to-build-an-ai-agent',
     ...(published ? { datePublished: published } : {}),
@@ -115,7 +121,7 @@ export default async function HowToBuildAnAIAgentPage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
-        How to Build an AI Agent That Works in Production (2026)
+        {yr('How to Build an AI Agent That Works in Production (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#374151', lineHeight: 1.75, marginBottom: '1.25rem' }}>

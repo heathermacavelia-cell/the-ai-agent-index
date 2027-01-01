@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import GuideCitations from '@/components/GuideCitations'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import { getGuideMeta, isoDate, updatedLabel } from '@/lib/guideMeta'
+import { getGuideMeta, guideMetadata, guideYear, isoDate, updatedLabel } from '@/lib/guideMeta'
 import GuideAgentList from '@/components/GuideAgentList'
 import { getGuideGroups, type GuideGroup } from '@/lib/guideAgents'
 import { buildRefMap, resolveTemplates, type RefMap } from '@/lib/templates'
@@ -40,7 +40,7 @@ function A({ s, r }: { s: string; r: RefMap }) {
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'AI Customer Success Agents: Enterprise vs Mid-Market (2026)',
   description: 'Enterprise and mid-market customer success platforms compared, from Gainsight and ChurnZero to Vitally and Custify. Independently researched.',
   openGraph: {
@@ -60,11 +60,17 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://theaiagentindex.com/resources/guides/best-ai-customer-success-agents' },
 }
 
+// The year in the titles follows the guide's last audit.
+export async function generateMetadata(): Promise<Metadata> {
+  return guideMetadata('best-ai-customer-success-agents', baseMetadata)
+}
+
 export default async function CustomerSuccessAgentsGuidePage() {
   const meta = await getGuideMeta('best-ai-customer-success-agents')
   const published = isoDate(meta?.published_at)
   const audited = isoDate(meta?.last_audited_at)
   const updated = updatedLabel(meta?.last_audited_at)
+  const yr = guideYear(meta)
 
   const supabase = createClient()
   const groups = await getGuideGroups(GUIDE_GROUPS)
@@ -77,7 +83,7 @@ export default async function CustomerSuccessAgentsGuidePage() {
     '@context': 'https://schema.org',
     '@type': 'Article',
     image: 'https://theaiagentindex.com/og-image-2026-11.png',
-    headline: 'AI Customer Success Agents: Enterprise vs Mid-Market (2026)',
+    headline: yr('AI Customer Success Agents: Enterprise vs Mid-Market (2026)'),
     description: 'Enterprise and mid-market customer success platforms compared, from Gainsight and ChurnZero to Vitally and Custify.',
     url: 'https://theaiagentindex.com/resources/guides/best-ai-customer-success-agents',
     ...(published ? { datePublished: published } : {}),
@@ -89,7 +95,7 @@ export default async function CustomerSuccessAgentsGuidePage() {
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Best AI Customer Success Agents (2026)',
+    name: yr('Best AI Customer Success Agents (2026)'),
     numberOfItems: listed.length,
     itemListElement: listed.map((agent, i) => ({
       '@type': 'ListItem',
@@ -180,7 +186,7 @@ export default async function CustomerSuccessAgentsGuidePage() {
       </div>
 
       <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginBottom: '1rem', letterSpacing: '-0.02em' }}>
-        Best AI Agents for Customer Success (2026)
+        {yr('Best AI Agents for Customer Success (2026)')}
       </h1>
 
       <p style={{ fontSize: '1.0625rem', color: '#4B5563', lineHeight: 1.7, marginBottom: '0.75rem' }}>
@@ -192,7 +198,7 @@ export default async function CustomerSuccessAgentsGuidePage() {
 
       <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '0.75rem', padding: '1.25rem', marginBottom: '2rem' }}>
         <p style={{ fontSize: '0.875rem', color: '#0369A1', lineHeight: 1.6, margin: 0 }}>
-          <strong>Focused on churn specifically?</strong> See our targeted guide: <Link href="/resources/guides/best-ai-agents-for-churn-reduction" style={{ color: '#2563EB' }}>Best AI Agents for Churn Reduction (2026)</Link>, covering platforms for predictive health scoring and automated intervention.
+          <strong>Focused on churn specifically?</strong> See our targeted guide: <Link href="/resources/guides/best-ai-agents-for-churn-reduction" style={{ color: '#2563EB' }}>Best AI Agents for Churn Reduction</Link>, covering platforms for predictive health scoring and automated intervention.
         </p>
       </div>
 
@@ -229,7 +235,7 @@ export default async function CustomerSuccessAgentsGuidePage() {
             },
             {
               useCase: 'Churn prediction and at-risk account management',
-              jsx: <><A s="churnzero" r={refs} /> for teams that want AI agents, a Customer Intelligence Profile and automated intervention when accounts show risk. See our dedicated guide: <Link href="/resources/guides/best-ai-agents-for-churn-reduction" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Agents for Churn Reduction (2026)</Link>.</>
+              jsx: <><A s="churnzero" r={refs} /> for teams that want AI agents, a Customer Intelligence Profile and automated intervention when accounts show risk. See our dedicated guide: <Link href="/resources/guides/best-ai-agents-for-churn-reduction" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Agents for Churn Reduction</Link>.</>
             },
             {
               useCase: 'Mid-market SaaS CS teams',
@@ -237,7 +243,7 @@ export default async function CustomerSuccessAgentsGuidePage() {
             },
             {
               useCase: 'Customer onboarding and time-to-value',
-              jsx: <><A s="everafter" r={refs} /> for building customer-facing onboarding hubs that guide new accounts through setup, training, and early adoption without requiring CS manager involvement at every step. See our dedicated guide: <Link href="/resources/guides/best-ai-agents-for-customer-onboarding" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Agents for Customer Onboarding (2026)</Link>.</>
+              jsx: <><A s="everafter" r={refs} /> for building customer-facing onboarding hubs that guide new accounts through setup, training, and early adoption without requiring CS manager involvement at every step. See our dedicated guide: <Link href="/resources/guides/best-ai-agents-for-customer-onboarding" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Agents for Customer Onboarding</Link>.</>
             },
             {
               useCase: 'Relationship intelligence and communication signals',
@@ -296,7 +302,7 @@ export default async function CustomerSuccessAgentsGuidePage() {
           Also worth exploring
         </h3>
         <p style={{ fontSize: '0.9375rem', color: '#4B5563', lineHeight: 1.75, marginBottom: '0.75rem' }}>
-          Teams evaluating customer success tooling should also consider the adjacent AI Customer Support Agents category, which covers platforms like <A s="pylon" r={refs} /> and <A s="decagon" r={refs} /> that handle the reactive support side of the post-sale relationship. The line between customer success and customer support is blurring as AI takes on more of both, and many post-sale stacks combine a CS platform for proactive lifecycle management with a support platform for reactive ticket resolution. See our guide: <Link href="/resources/guides/best-ai-agents-for-customer-support" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Agents for Customer Support Teams (2026)</Link>.
+          Teams evaluating customer success tooling should also consider the adjacent AI Customer Support Agents category, which covers platforms like <A s="pylon" r={refs} /> and <A s="decagon" r={refs} /> that handle the reactive support side of the post-sale relationship. The line between customer success and customer support is blurring as AI takes on more of both, and many post-sale stacks combine a CS platform for proactive lifecycle management with a support platform for reactive ticket resolution. See our guide: <Link href="/resources/guides/best-ai-agents-for-customer-support" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Best AI Agents for Customer Support Teams</Link>.
         </p>
 
         <p style={{ fontSize: '0.875rem', color: '#9CA3AF', lineHeight: 1.6, marginTop: '2rem' }}>
