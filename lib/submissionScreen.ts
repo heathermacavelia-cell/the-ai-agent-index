@@ -117,7 +117,9 @@ export function screenSubmission(input: {
   let rawFileUrl = false;
   if (host && input.websiteUrl) {
     try {
-      rawFileUrl = /\.(html?|pdf|zip|txt|docx?)$/i.test(new URL(input.websiteUrl).pathname);
+      // .html and .htm are ordinary web pages on many vendor sites, so they are not flagged
+      // (2027-01-01: Voxvalley and Dokuflex were held back by this). Paste hosts are caught by RULE 1.
+      rawFileUrl = /\.(pdf|zip|txt|docx?)$/i.test(new URL(input.websiteUrl).pathname);
     } catch {
       /* ignore */
     }
