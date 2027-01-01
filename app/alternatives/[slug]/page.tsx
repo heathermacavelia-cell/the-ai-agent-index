@@ -1,5 +1,6 @@
 import { addNameAliases } from '@/lib/nameAliases'
 import { trustLine } from '@/lib/trustLine'
+import { auditYear, withAuditYear } from '@/lib/titleYear'
 import { categoryLower } from '@/lib/categories'
 import { EDITOR_PERSON } from '@/lib/editor'
 import { createClient } from '@/lib/supabase'
@@ -209,8 +210,8 @@ const getPageData = cache(async (slug: string) => {
   }
 })
 
-function buildMetaTitle(mainAgentName: string, alternatives: any[]): string {
-  const year = new Date().getFullYear()
+function buildMetaTitle(mainAgentName: string, alternatives: any[], auditedAt: string | null): string {
+  const year = auditYear(auditedAt) ?? new Date().getFullYear()
   const base = `Best ${mainAgentName} Alternatives (${year})`
   const names = alternatives.map(a => a.name)
 
@@ -252,7 +253,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const { alt, mainAgent, alternatives } = data
 
-  const metaTitle = alt.meta_title || buildMetaTitle(mainAgent.name, alternatives)
+  const metaTitle = withAuditYear(alt.meta_title, alt.last_audited_at) || buildMetaTitle(mainAgent.name, alternatives, alt.last_audited_at)
   const metaDescription = trustLine(alt.meta_description || buildMetaDescription(mainAgent.name, alternatives))
   const url = 'https://theaiagentindex.com/alternatives/' + params.slug
 

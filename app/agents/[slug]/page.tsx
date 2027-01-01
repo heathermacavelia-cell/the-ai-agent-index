@@ -2,6 +2,7 @@ import { createClient, createServiceClient } from '@/lib/supabase'
 import { fetchAllRows } from '@/lib/fetchAllRows'
 import { longDate } from '@/lib/siteStats'
 import { reviewedDate } from '@/lib/checkedLabel'
+import { auditYear, withAuditYear } from '@/lib/titleYear'
 import type { VendorBoxData } from '@/components/VendorListingBox'
 import { EDITOR_PERSON } from '@/lib/editor'
 import { canonicalPairSlug } from '@/lib/compareOrder'
@@ -62,11 +63,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? 'freemium'
     : null
 
-    const title = agent.meta_title
+    const title = withAuditYear(agent.meta_title, agent.last_verified_at)
     // A vendor-supplied listing is not a review and must not be titled as one.
     ?? (isVendorSupplied(agent)
       ? `${agent.name}: Pricing, Features and Alternatives | The AI Agent Index`
-      : `${agent.name} Review (2026): Pricing, Pros and Alternatives | The AI Agent Index`)
+      : `${agent.name} Review (${auditYear(agent.last_verified_at) ?? new Date().getFullYear()}): Pricing, Pros and Alternatives | The AI Agent Index`)
 
   const description = agent.meta_description
     ?? (isVendorSupplied(agent)

@@ -1,4 +1,5 @@
 import { trustLine } from '@/lib/trustLine'
+import { auditYear, withAuditYear } from '@/lib/titleYear'
 import { EDITOR_PERSON } from '@/lib/editor'
 import { PINNED_ORDER } from '@/lib/compareOrder'
 import McpMark from '@/components/McpMark'
@@ -174,7 +175,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [{ data: a }, { data: b }, { data: comp }, cMeta] = await Promise.all([
     supabase.from('agents').select('name, is_affiliate, last_verified_at').eq('slug', parsed.slugA).single(),
     supabase.from('agents').select('name, is_affiliate, last_verified_at').eq('slug', parsed.slugB).single(),
-    supabase.from('comparisons').select('verdict, meta_title, meta_description').eq('slug', params.slug).eq('is_active', true).maybeSingle(),
+    supabase.from('comparisons').select('verdict, meta_title, meta_description, last_audited_at').eq('slug', params.slug).eq('is_active', true).maybeSingle(),
     parsed.slugC
       ? supabase.from('agents').select('name, last_verified_at').eq('slug', parsed.slugC).eq('is_active', true).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -187,7 +188,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // comparison (Heather 2026-12-10), and its description does not call the data verified.
   const cRow = (cMeta as { data: { name: string; last_verified_at: string | null } | null }).data
   const hasUnaudited = !comp && (!a.last_verified_at || !b.last_verified_at || !!(cRow && !cRow.last_verified_at))
-  const year = new Date().getFullYear()
+  // An editorial comparison shows the year it was last audited, an automatic one the current year (2027-01-01).
+  const year = auditYear(comp?.last_audited_at) ?? new Date().getFullYear()
   const twoWay = (suffix: string) => `${a.name} vs ${b.name}${suffix}`
   const threeWay = (suffix: string) => `${a.name} vs ${b.name} vs ${parsed.slugC}${suffix}`
 
@@ -227,7 +229,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : hasUnaudited
       ? `Side-by-side comparison of ${a.name} vs ${b.name}: pricing, capabilities and deployment. Includes listing details that have not had our editorial audit.`
       : `Independent side-by-side comparison of ${a.name} vs ${b.name}: pricing, capabilities, and verified listing data.${disclosure} Updated ${year}.`
-  const title = comp?.meta_title ?? defaultTitle
+  const title = withAuditYear(comp?.meta_title, comp?.last_audited_at) ?? defaultTitle
   const description = trustLine(safe(comp?.meta_description ?? null)) ?? defaultDescription
   return {
     title: { absolute: title },
@@ -305,7 +307,7 @@ export default async function ComparePage({ params }: Props) {
       ? supabase.from('agents').select('*').eq('slug', parsed.slugC).eq('is_active', true).single()
       : Promise.resolve({ data: null }),
       // A switched-off editorial row (is_active = false) must not publish its verdict.
-      supabase.from('comparisons').select('verdict, verdict_3way, best_for_a, best_for_b, best_for_c, created_at, updated_at').eq('slug', params.slug).eq('is_active', true).maybeSingle(),
+      supabase.from('comparisons').select('verdict, verdict_3way, best_for_a, best_for_b, best_for_c, created_at, updated_at, last_audited_at').eq('slug', params.slug).eq('is_active', true).maybeSingle(),
   ])
 
   if (!a || !b) notFound()
@@ -348,7 +350,7 @@ export default async function ComparePage({ params }: Props) {
     }))
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://theaiagentindex.com'
-    const year = new Date().getFullYear()
+    const year = auditYear(comparison?.last_audited_at) ?? new Date().getFullYear()
   
     // Dates come from the DB, never new Date() at render. Computing dateModified as
     // new Date() told Google the page changed today, every day. The comparison row is
