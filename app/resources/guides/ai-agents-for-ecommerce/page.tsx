@@ -34,7 +34,7 @@ const GUIDE_GROUPS: GuideGroup[] = [
   },
   {
     heading: 'Research',
-    intro: 'A cited answer engine for competitor, product and trend research. Its terms limit every plan, including Free, to personal, non-commercial use, so business use belongs on Enterprise.',
+    intro: 'A cited answer engine for competitor, product and trend research. Its Enterprise plans commit to no training on your data.',
     slugs: ['perplexity-ai'],
   },
 ]
@@ -96,7 +96,7 @@ The B2B ecommerce context suits AI sales agents because the prospect pool is def
 
 For ecommerce specifically, research agents are useful for on-demand checks of competitor pricing, trend identification, customer sentiment synthesis from reviews and social data, and understanding what content is driving organic traffic in your category. The tools that suit this work access live web sources and provide citations, so outputs can be verified and acted on quickly rather than treated with the skepticism that non-cited AI outputs require.
 
-{{perplexity-ai.name}} is an answer engine that searches the live web and cites every claim inline, so each finding can be checked against its source before you act on it. Its terms limit every plan, including Free, to personal, non-commercial use, so a store using it for work belongs on Enterprise.`,
+{{perplexity-ai.name}} is an answer engine that searches the live web and cites every claim inline, so each finding can be checked against its source before you act on it. Its Enterprise plans commit to no training on your data, which matters if you upload store files.`,
   },
 ]
 
@@ -126,7 +126,7 @@ const evaluationCriteria = [
 const faqItems = [
   {
     q: 'What are the best AI agents for ecommerce stores in 2026?',
-    a: 'The right AI agent for an ecommerce store depends on the function. For customer support, {{gorgias.name}}, {{tidio.name}}, {{yuma-ai.name}}, {{kodif.name}} and {{richpanel.name}} are built for ecommerce support queues. For marketing content and campaigns, {{klaviyo-ai.name}}, {{jasper.name}} and {{copy-ai.name}} cover campaign and copy work. For B2B wholesale outreach, {{apollo-io.name}} and {{instantly-ai.name}} handle prospecting and email sequencing. For competitive research and trend monitoring, {{perplexity-ai.name}} returns cited answers from live web sources, on its Enterprise plan for business use. Customer support is a common starting point because its results are easy to measure.',
+    a: 'The right AI agent for an ecommerce store depends on the function. For customer support, {{gorgias.name}}, {{tidio.name}}, {{yuma-ai.name}}, {{kodif.name}} and {{richpanel.name}} are built for ecommerce support queues. For marketing content and campaigns, {{klaviyo-ai.name}}, {{jasper.name}} and {{copy-ai.name}} cover campaign and copy work. For B2B wholesale outreach, {{apollo-io.name}} and {{instantly-ai.name}} handle prospecting and email sequencing. For competitive research and trend monitoring, {{perplexity-ai.name}} returns cited answers from live web sources. Customer support is a common starting point because its results are easy to measure.',
   },
   {
     q: 'Can AI agents integrate with Shopify?',
@@ -287,7 +287,7 @@ export default async function AIAgentsForEcommercePage() {
             { condition: 'your primary need is handling customer support queries 24/7', recommendation: '{{gorgias.name}}, {{tidio.name}} or {{kodif.name}}', href: '/ai-customer-support-agents' },
             { condition: 'you need campaign content and marketing copy', recommendation: '{{klaviyo-ai.name}}, {{jasper.name}} or {{copy-ai.name}}', href: '/ai-marketing-agents' },
             { condition: 'you run a wholesale or B2B channel alongside your DTC store', recommendation: '{{apollo-io.name}} or {{instantly-ai.name}}', href: '/ai-sales-agents' },
-            { condition: 'you need on-demand competitive research', recommendation: '{{perplexity-ai.name}} on Enterprise', href: '/agents/perplexity-ai' },
+            { condition: 'you need on-demand competitive research', recommendation: '{{perplexity-ai.name}}', href: '/agents/perplexity-ai' },
             { condition: 'you need to automate a custom workflow across multiple tools', recommendation: 'Browse no-code AI builders', href: '/resources/guides/best-no-code-ai-agent-builders' },
           ].map((row, i) => (
             <div key={i} style={{ display: 'flex', gap: '1rem', padding: '0.875rem 1rem', backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '0.5rem', alignItems: 'flex-start', flexWrap: 'wrap' as const }}>

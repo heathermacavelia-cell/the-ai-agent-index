@@ -104,7 +104,7 @@ const principles = [
 const faqItems = [
   {
     q: 'What are the best AI agents for startups in 2026?',
-    a: 'The right AI agents for a startup depend on the function. For outbound sales, {{apollo-io.name}} covers prospecting data and sequencing, and {{instantly-ai.name}} covers cold email sending with automated warmup. For a CRM, {{hubspot-sales-hub.name}} has free tools to start with, and {{close-crm.name}} is built for selling by phone. For customer support, {{tidio.name}} answers common questions with its Lyro AI Agent and has a free plan that includes 50 Lyro conversations one time. For research, {{perplexity-ai.name}} gives cited answers from live web sources, on its Enterprise seats for company use. For content, {{jasper.name}} produces on-brand marketing copy. For development, {{cursor.name}} is an AI code editor and coding agent. The right starting point depends on your stage: research and code before product-market fit, then the function where the output has the clearest dollar value.',
+    a: 'The right AI agents for a startup depend on the function. For outbound sales, {{apollo-io.name}} covers prospecting data and sequencing, and {{instantly-ai.name}} covers cold email sending with automated warmup. For a CRM, {{hubspot-sales-hub.name}} has free tools to start with, and {{close-crm.name}} is built for selling by phone. For customer support, {{tidio.name}} answers common questions with its Lyro AI Agent and has a free plan that includes 50 Lyro conversations one time. For research, {{perplexity-ai.name}} gives cited answers from live web sources. For content, {{jasper.name}} produces on-brand marketing copy. For development, {{cursor.name}} is an AI code editor and coding agent. The right starting point depends on your stage: research and code before product-market fit, then the function where the output has the clearest dollar value.',
   },
   {
     q: 'How can startups use AI agents to grow faster?',
@@ -112,11 +112,11 @@ const faqItems = [
   },
   {
     q: 'Are AI agents affordable for pre-revenue startups?',
-    a: 'Often, yes. {{apollo-io.name}}, {{perplexity-ai.name}}, {{tidio.name}} and {{cursor.name}} each offer a free plan or tier, which is enough to test whether a tool fits before paying. The {{perplexity-ai.name}} terms limit every plan, including Free, to personal, non-commercial use, and the {{tidio.name}} free plan includes 50 Lyro conversations one time. {{instantly-ai.name}} and {{jasper.name}} are paid subscriptions. Current prices are on each listing; compare them against the cost of the hire the tool would replace or delay.',
+    a: 'Often, yes. {{apollo-io.name}}, {{perplexity-ai.name}}, {{tidio.name}} and {{cursor.name}} each offer a free plan or tier, which is enough to test whether a tool fits before paying. The {{tidio.name}} free plan includes 50 Lyro conversations one time. {{instantly-ai.name}} and {{jasper.name}} are paid subscriptions. Current prices are on each listing; compare them against the cost of the hire the tool would replace or delay.',
   },
   {
     q: 'When should a startup start using AI agents?',
-    a: 'The right time to start using AI agents is after you have validated your core product and found repeatable patterns worth scaling, typically after product-market fit, or at least after you understand what is working. Pre-PMF, the risk is automating the wrong things: building outbound sequences before you know who your best customers are, or automating content before you know what messaging resonates. The exception is research and development tools like {{perplexity-ai.name}} (Enterprise for company use) and {{cursor.name}}, which help the founding team at any stage and do not put automation between you and your customers.',
+    a: 'The right time to start using AI agents is after you have validated your core product and found repeatable patterns worth scaling, typically after product-market fit, or at least after you understand what is working. Pre-PMF, the risk is automating the wrong things: building outbound sequences before you know who your best customers are, or automating content before you know what messaging resonates. The exception is research and development tools like {{perplexity-ai.name}} and {{cursor.name}}, which help the founding team at any stage and do not put automation between you and your customers.',
   },
   {
     q: 'What is the biggest mistake startups make when adopting AI agents?',
@@ -248,7 +248,7 @@ export default async function BestAIAgentsForStartupsPage() {
         <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#111827', marginBottom: '1rem' }}>How to choose by stage</h2>
         <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '0.75rem' }}>
           {[
-            { condition: 'you are still looking for product-market fit', recommendation: '{{perplexity-ai.name}} on Enterprise for research, {{cursor.name}} for code', href: '/ai-research-agents' },
+            { condition: 'you are still looking for product-market fit', recommendation: '{{perplexity-ai.name}} for research, {{cursor.name}} for code', href: '/ai-research-agents' },
             { condition: 'you know your best customers and need pipeline', recommendation: '{{apollo-io.name}} and {{instantly-ai.name}}', href: '/ai-sales-agents' },
             { condition: 'your deals have outgrown a spreadsheet', recommendation: '{{hubspot-sales-hub.name}} for free tools to start, with agents from Starter, or {{close-crm.name}} if you sell by phone', href: '/resources/guides/best-ai-crm-agents' },
             { condition: 'the same support questions keep coming in', recommendation: '{{tidio.name}}', href: '/agents/tidio' },

@@ -64,7 +64,7 @@ const agentTypes = [
   {
     name: 'AI Research Agents',
     slug: 'ai-research-agents',
-    description: 'Conduct multi-step web and academic research, search literature databases, synthesize findings across sources, and produce structured reports with verifiable citations. For work use, read the terms first: {{perplexity-ai.name}}\'s terms say personal, non-commercial use, so business use belongs on its Enterprise plan.',
+    description: 'Conduct multi-step web and academic research, search literature databases, synthesize findings across sources, and produce structured reports with verifiable citations. For work use, check how each plan handles your data: {{perplexity-ai.name}} commits to no training on customer data on its Enterprise plans.',
     examples: ['perplexity-ai', 'elicit', 'chatgpt-deep-research', 'consensus'],
   },
   {
@@ -142,7 +142,7 @@ const faqItems = [
   },
   {
     q: 'What are examples of AI agents?',
-    a: 'Examples of commercial AI agents in 2026 include: AI sales agents like {{instantly-ai.name}} and {{apollo-io.name}} that run outbound prospecting; AI customer support agents like {{intercom-fin.name}} and {{zendesk-ai.name}} that resolve routine support tickets without human involvement; AI coding agents like {{cursor.name}} and {{claude-code.name}} that write and review code across entire codebases; AI research agents like {{perplexity-ai.name}} and {{elicit.name}} that search sources and synthesize findings (for work, note that {{perplexity-ai.name}}\'s terms say personal, non-commercial use, so business use belongs on its Enterprise plan); and AI marketing agents like {{jasper.name}} and {{copy-ai.name}} that generate content and run marketing workflows.',
+    a: 'Examples of commercial AI agents in 2026 include: AI sales agents like {{instantly-ai.name}} and {{apollo-io.name}} that run outbound prospecting; AI customer support agents like {{intercom-fin.name}} and {{zendesk-ai.name}} that resolve routine support tickets without human involvement; AI coding agents like {{cursor.name}} and {{claude-code.name}} that write and review code across entire codebases; AI research agents like {{perplexity-ai.name}} and {{elicit.name}} that search sources and synthesize findings; and AI marketing agents like {{jasper.name}} and {{copy-ai.name}} that generate content and run marketing workflows.',
   },
   {
     q: 'How do AI agents work technically?',
