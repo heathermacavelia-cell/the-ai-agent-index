@@ -39,7 +39,7 @@ const GUIDE_GROUPS: GuideGroup[] = [
   },
   {
     heading: 'Research',
-    intro: 'Cited answers from the live web for market, competitor and investor research. Its terms limit every plan, including Free, to personal, non-commercial use, so company use belongs on Enterprise.',
+    intro: 'Cited answers from the live web for market, competitor and investor research. Its Enterprise plans commit to no training on your data.',
     slugs: ['perplexity-ai'],
   },
   {
