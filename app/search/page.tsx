@@ -12,6 +12,7 @@ import { BROAD_TAGS, SLUG_TO_CATEGORY } from '@/lib/taxonomy'
 import { GUIDE_AGENTS } from '@/lib/guideAgents.generated'
 import { checkedLabel } from '@/lib/checkedLabel'
 import { pageOpenGraph } from '@/lib/og'
+import { withAuditYear } from '@/lib/titleYear'
 import type { Agency } from '@/types/agency'
 import { toPublicAgency, hasAgencyBadge, badgeName, paidAgencyLogo, primaryService } from '@/lib/agencyTier'
 import { SERVICE_LABELS, toSearchRow, searchAgencies, compareForSearch } from '@/lib/agencySearch'
@@ -265,7 +266,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
     // Body text (`content`) is searched too, so a page that discusses the agent is found. Title
     // matches rank first, then intro matches, then body-only matches (2026-11-13).
     try {
-      let aq = supabase.from('alternatives').select('slug, title, intro, content').eq('is_active', true)
+      let aq = supabase.from('alternatives').select('slug, title, intro, content, last_audited_at').eq('is_active', true)
       for (const t of tokens) aq = aq.or(buildOrFor(t, ['title', 'intro', 'content']))
       // Time-limited: ilike over long text timed out the whole search in May 2026 (commit 07c7d12c).
       // If this is ever slow, the alternatives section is skipped instead of holding up the page.
@@ -281,7 +282,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
         .map(({ content, ...rest }: any) => rest)
       // Resolve templates before the 120-character preview cut (same defect as the /alternatives hub, 2026-10-02).
       const altRefs = await buildRefMap(supabase, collectTemplateSlugs((ad ?? []).map((a: any) => a.intro)))
-      alternativeResults = (ad ?? []).map((a: any) => ({ ...a, intro: a.intro ? resolveTemplates(a.intro, altRefs) : a.intro }))
+      alternativeResults = (ad ?? []).map((a: any) => ({ ...a, title: withAuditYear(a.title, a.last_audited_at), intro: a.intro ? resolveTemplates(a.intro, altRefs) : a.intro }))
     } catch {
       alternativeResults = []
     }
@@ -329,7 +330,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
           supabase.from('comparisons').select('slug, agent_a, agent_b, agent_c').eq('is_active', true).eq('agent_a', ag.name).limit(10).abortSignal(t()),
           supabase.from('comparisons').select('slug, agent_a, agent_b, agent_c').eq('is_active', true).eq('agent_b', ag.name).limit(10).abortSignal(t()),
           supabase.from('comparisons').select('slug, agent_a, agent_b, agent_c').eq('is_active', true).eq('agent_c', ag.name).limit(10).abortSignal(t()),
-          supabase.from('alternatives').select('slug, title').eq('is_active', true).or(`agent_slug.eq.${ag.slug},agent_slugs.cs.{${ag.slug}}`).limit(10).abortSignal(t()),
+          supabase.from('alternatives').select('slug, title, last_audited_at').eq('is_active', true).or(`agent_slug.eq.${ag.slug},agent_slugs.cs.{${ag.slug}}`).limit(10).abortSignal(t()),
         ])
         const links: CoverLink[] = []
         const cat = ag.primary_category as string | null
@@ -342,7 +343,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
             kind: 'Comparison',
           })
         }
-        for (const a of altRes?.data ?? []) links.push({ href: '/alternatives/' + a.slug, label: a.title, kind: 'Alternatives' })
+        for (const a of altRes?.data ?? []) links.push({ href: '/alternatives/' + a.slug, label: withAuditYear(a.title, a.last_audited_at), kind: 'Alternatives' })
         const seen = new Set<string>()
         const unique = links.filter((l) => (seen.has(l.href) ? false : (seen.add(l.href), true)))
         coverGroups.push({ slug: ag.slug, name: ag.name, links: unique })

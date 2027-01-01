@@ -196,9 +196,9 @@ export default async function AgentPage({ params }: Props) {
  const isAffiliate = agent.is_affiliate ?? false
   // ----- Related content queries -----
   // 1. This agent's own alternatives page (if one exists)
-  const { data: ownAlternatives } = await supabase
+  const { data: ownAlternativesRow } = await supabase
     .from('alternatives')
-    .select('slug, title')
+    .select('slug, title, last_audited_at')
     .eq('agent_slug', params.slug)
     .eq('is_active', true)
     .maybeSingle()
@@ -494,7 +494,7 @@ export default async function AgentPage({ params }: Props) {
         similarAgents={similarWithCompare}
         hasStacks={hasStacks}
         relatedContent={{
-          ownAlternatives: ownAlternatives ?? null,
+          ownAlternatives: ownAlternativesRow ? { slug: ownAlternativesRow.slug, title: withAuditYear(ownAlternativesRow.title, ownAlternativesRow.last_audited_at) } : null,
           guides: relatedGuides ?? [],
         }}
         agentNameMap={agentNameMap}

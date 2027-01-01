@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import AlternativesList from '@/components/AlternativesList'
 import { buildRefMap, collectTemplateSlugs, resolveTemplates } from '@/lib/templates'
 import { pageOpenGraph } from '@/lib/og'
+import { withAuditYear } from '@/lib/titleYear'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +19,7 @@ export default async function AlternativesIndexPage() {
   const supabase = createClient()
   const { data: rawAlternatives } = await supabase
     .from('alternatives')
-    .select('slug, title, intro, agent_slug')
+    .select('slug, title, intro, agent_slug, last_audited_at')
     .eq('is_active', true)
     .order('created_at', { ascending: false })
 
@@ -27,7 +28,7 @@ export default async function AlternativesIndexPage() {
   // straight through published raw {{slug.name}} / {{slug.starting_price}} on the
   // hub (found live 2026-10-02). Same shared resolver as the alternatives page.
   const introRefs = await buildRefMap(supabase, collectTemplateSlugs((rawAlternatives ?? []).map((a) => a.intro)))
-  const alternatives = (rawAlternatives ?? []).map((a) => ({ ...a, intro: resolveTemplates(a.intro ?? '', introRefs) }))
+  const alternatives = (rawAlternatives ?? []).map((a) => ({ ...a, title: withAuditYear(a.title, a.last_audited_at), intro: resolveTemplates(a.intro ?? '', introRefs) }))
 
   const agentSlugs = (alternatives ?? []).map((a) => a.agent_slug).filter(Boolean)
   const { data: agents } = agentSlugs.length > 0

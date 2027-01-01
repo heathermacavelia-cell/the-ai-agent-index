@@ -47,6 +47,8 @@ const getPageData = cache(async (slug: string) => {
     .single()
 
   if (!alt) return null
+  // The heading, breadcrumb and JSON-LD all read alt.title: its year is the audit year (2027-01-01).
+  alt.title = withAuditYear(alt.title, alt.last_audited_at)
 
   const { data: mainAgent } = await supabase
     .from('agents')
@@ -127,10 +129,10 @@ const getPageData = cache(async (slug: string) => {
 
   const { data: ringPool } = await supabase
     .from('alternatives')
-    .select('slug, title, category')
+    .select('slug, title, category, last_audited_at')
     .eq('is_active', true)
 
-  const ringSorted = (ringPool ?? []).slice().sort((a: any, b: any) => {
+  const ringSorted = (ringPool ?? []).map((r: any) => ({ ...r, title: withAuditYear(r.title, r.last_audited_at) })).sort((a: any, b: any) => {
     if (a.category !== b.category) return String(a.category).localeCompare(String(b.category))
     return String(a.slug).localeCompare(String(b.slug))
   })
