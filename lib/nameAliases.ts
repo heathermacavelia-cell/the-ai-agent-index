@@ -26,6 +26,7 @@ const NAME_ALIASES: Record<string, string> = {
   'Superhuman Docs': 'coda-ai',
   'OpenJobs AI': 'openjobs-ai',
   'Metix AI': 'openjobs-ai',
+  'JetBrains AI Assistant': 'jetbrains-air',
 }
 
 /**

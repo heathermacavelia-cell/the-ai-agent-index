@@ -21,7 +21,6 @@ export const PINNED_ORDER = new Set([
   'undermind-vs-consensus',
   'undermind-vs-elicit',
   'zed-ai-vs-kilo-code',
-  'jetbrains-ai-assistant-vs-github-copilot',
   'zed-ai-vs-github-copilot',
   'scite-ai-vs-consensus',
 ])

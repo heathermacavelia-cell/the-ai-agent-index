@@ -132,6 +132,16 @@ const nextConfig = {
       { source: '/agents/aurionx', destination: '/ai-customer-support-agents', permanent: true },
       { source: '/agents/sweep-ai', destination: '/ai-coding-agents', permanent: true },
       { source: '/agents/lately', destination: '/ai-marketing-agents', permanent: true },
+      // JetBrains AI Assistant was folded into JetBrains Air (Heather, 2027-01-01):
+      // JetBrains ends its support on January 8, 2027 and Air replaces it. Specific
+      // compare pages come first, the two patterns below catch every other pair.
+      { source: '/agents/jetbrains-ai-assistant', destination: '/agents/jetbrains-air', permanent: true },
+      { source: '/compare/jetbrains-ai-assistant-vs-github-copilot', destination: '/compare/github-copilot-vs-jetbrains-air', permanent: true },
+      { source: '/compare/jetbrains-ai-assistant-vs-jetbrains-air', destination: '/agents/jetbrains-air', permanent: true },
+      { source: '/compare/jetbrains-air-vs-jetbrains-ai-assistant', destination: '/agents/jetbrains-air', permanent: true },
+      { source: '/compare/:a-vs-jetbrains-ai-assistant-vs-:b', destination: '/compare/:a-vs-jetbrains-air-vs-:b', permanent: true },
+      { source: '/compare/jetbrains-ai-assistant-vs-:other', destination: '/compare/jetbrains-air-vs-:other', permanent: true },
+      { source: '/compare/:other-vs-jetbrains-ai-assistant', destination: '/compare/:other-vs-jetbrains-air', permanent: true },
     ]
   },
 };
